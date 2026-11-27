@@ -11,7 +11,7 @@ import chartLayouts, { type ChartLayout } from '../utils/chart-layouts'
 import interactionOptions, { type InteractionOptions } from '../utils/interaction-options'
 import type { ShapeType } from '../interfaces/data-models/shape'
 
-export type Tab = 'archive' | 'start' | 'search find' | 'analysis' | 'draw' | 'select' | 'look feel' | 'show' | 'map'
+export type Tab = 'start' | 'search find' | 'analysis' | 'draw' | 'select' | 'look feel' | 'show' | 'map'
 export type Tool = 'search' | 'explore' | 'import' | 'activity'
 
 // Ids in the chart. A drawn relation points to where it ended. Without typeIds, any type that fits

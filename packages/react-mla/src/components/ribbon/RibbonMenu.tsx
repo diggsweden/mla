@@ -2,9 +2,10 @@
 //
 // SPDX-License-Identifier: EUPL-1.2
 
-import { useMemo } from 'react'
+import { type ReactNode, useMemo } from 'react'
 
-import ArchiveTabPanel from './tab/ArchiveTabPanel'
+import ArchiveMenu from './ArchiveMenu'
+import UndoRedo from './UndoRedo'
 import AnalysisTabPanel from './tab/AnalysisTabPanel'
 import LayoutTabPanel from './tab/LayoutTabPanel'
 import MapTabPanel from './tab/MapTabPanel'
@@ -19,9 +20,14 @@ import useAppStore, { type Tab } from '../../store/app-store'
 import useAnalysisStore from '../../store/analysis-store'
 import { useTranslation } from 'react-i18next'
 
-const ALL_TABS = ['archive', 'start', 'search find', 'analysis', 'draw', 'look feel', 'select', 'show', 'map'] as Tab[]
+const ALL_TABS = ['start', 'search find', 'analysis', 'draw', 'look feel', 'select', 'show', 'map'] as Tab[]
 
-function RibbonMenu () {
+interface Props {
+  // Shown first on the row of the tabs, like the name of the app
+  title?: ReactNode
+}
+
+function RibbonMenu (props: Props) {
   const { t } = useTranslation();
   const configuration = configService.getConfiguration()
 
@@ -43,8 +49,6 @@ function RibbonMenu () {
 
   function getTab (tab: Tab) {
     switch (tab) {
-      case 'archive':
-        return <ArchiveTabPanel />
       case 'start':
         return <StartTabPanel />
       case 'search find':
@@ -75,10 +79,6 @@ function RibbonMenu () {
 
   const tabs = useMemo(() => {
     let tabs = ALL_TABS;
-    if (configuration.Menu?.Archive?.Show === false) {
-      tabs = tabs.filter(t => t !== 'archive')
-    }
-
     if (configuration.Menu?.Draw?.Show === false) {
       tabs = tabs.filter(t => t !== 'draw')
     }
@@ -92,13 +92,41 @@ function RibbonMenu () {
     }
 
     return tabs
-  }, [configuration.Menu?.Archive?.Show, configuration.Menu?.Draw?.Show, configuration.MapConfiguration, searchToolsAvailable, exploreToolsAvailable])
+  }, [configuration.Menu?.Draw?.Show, configuration.MapConfiguration, searchToolsAvailable, exploreToolsAvailable])
+
+  // Left and right between the tabs, as for tabs everywhere
+  function onTabKey (e: React.KeyboardEvent) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
+      return
+    }
+    e.preventDefault()
+    const index = tabs.indexOf(activeTab) + (e.key === 'ArrowRight' ? 1 : -1)
+    const next = tabs[(index + tabs.length) % tabs.length]
+    showTab(next)
+    window.setTimeout(() => {
+      (e.currentTarget as HTMLElement | null)?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus()
+    })
+  }
 
   return <div className="m:flex m:flex-col m:select-none">
-    <div className="m:w-full m:ml-2 m:leading-6">
-      <ul>
+    {/* The title and the tabs on one row, with their text on the middle of it. The chosen tab has a line under it */}
+    <div className="m:w-full m:h-11 m:flex m:items-center m:leading-6">
+      {props.title}
+      {/* Arkiv, undo and redo come before the tabs, and a line keeps them apart */}
+      <div className="m:flex m:items-center m:gap-1">
+        {configuration.Menu?.Archive?.Show !== false && <ArchiveMenu />}
+        {configuration.Menu?.Start?.Undo !== false && <UndoRedo />}
+        <span aria-hidden="true" className="m:w-px m:h-5 m:bg-white/30 m:mx-2 m:self-center" />
+      </div>
+      <ul role="tablist" onKeyDown={onTabKey} className="m:flex m:items-stretch m:self-stretch m:min-w-0 m:overflow-x-auto">
         {tabs.map(tab =>
-          <li key={tab} className={'m:inline m:whitespace-nowrap m:cursor-pointer m:px-2 m:p-1 m:mx-1 ' + (activeTab === tab ? 'm:bg-gray-100 m:text-black' : 'm:hover:bg-slate-400 m:hover:text-black')} onClick={() => { showTab(tab) }}>{t(tab)}</li>
+          <li key={tab} role="presentation" className="m:flex">
+            <button type="button" role="tab" aria-selected={activeTab === tab} tabIndex={activeTab === tab ? 0 : -1} onClick={() => { showTab(tab) }}
+              className={'m:flex m:items-center m:px-3 m:pt-[3px] m:border-b-[3px] m:text-[14px] m:whitespace-nowrap m:cursor-pointer m:outline-none m:focus-visible:bg-white/15 ' +
+                (activeTab === tab ? 'm:border-white m:text-white m:font-semibold' : 'm:border-transparent m:text-[#dbe6f3] m:hover:text-white m:hover:bg-white/10')}>
+              {t(tab)}
+            </button>
+          </li>
         )}
       </ul>
     </div>

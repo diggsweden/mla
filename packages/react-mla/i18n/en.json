@@ -427,5 +427,8 @@
   "ungrouped": "Not grouped",
   "ungrouped help": "Not shown in the phase analysis. Drag a type here to take it out of its group.",
   "width per day": "Width per day",
-  "width per phase": "Width per phase"
+  "width per phase": "Width per phase",
+  "save as picture": "Save as picture",
+  "not supported": "Not supported by the browser",
+  "redo": "Redo"
 }

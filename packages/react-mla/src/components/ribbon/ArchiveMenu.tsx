@@ -2,18 +2,17 @@
 //
 // SPDX-License-Identifier: EUPL-1.2
 
-import { useRef, useState } from 'react'
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import useMainStore from '../../../store/main-store'
-import RibbonMenuButton from '../RibbonMenuButton'
-import RibbonMenuSection from '../RibbonMenuSection'
-import RibbonMenuDivider from '../RibbonMenuDivider'
-import { blobToBase64, canvasToBlob } from '../../../utils/utils'
-import { getContextValue, setContextValue } from '../../../utils/context'
-import queryService from '../../../services/queryService'
-import Modal from '../../common/Modal'
-import configService from '../../../services/configurationService'
-import ImportToolbox from '../toolbox/ImportToolbox'
+import useMainStore from '../../store/main-store'
+import useSearchStore from '../../store/search-state'
+import { blobToBase64, canvasToBlob } from '../../utils/utils'
+import { getContextValue, setContextValue } from '../../utils/context'
+import queryService from '../../services/queryService'
+import Modal from '../common/Modal'
+import Icon from '../common/Icon'
+import { Item, Section, Separator } from '../common/menu-parts'
+import configService from '../../services/configurationService'
 import { useTranslation } from 'react-i18next'
 import type { Network } from 'vis-network'
 
@@ -24,7 +23,8 @@ function getCanvas (network: Network): HTMLCanvasElement {
   return (network as unknown as { canvas: { frame: { canvas: HTMLCanvasElement } } }).canvas.frame.canvas
 }
 
-function ArchiveTabPanel () {
+// The menu Arkiv in the header: open and save the chart, save it as a picture, and the imports of the configuration
+function ArchiveMenu () {
   const config = configService.getConfiguration()
   const { t } = useTranslation();
 
@@ -44,6 +44,45 @@ function ArchiveTabPanel () {
   const filename = getContextValue(context, 'filename')
 
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const setImportTool = useSearchStore(state => state.setImportTool)
+  const imports = config.Menu?.Archive?.Import === false ? [] : configService.getImportServices()
+
+  const [show, setShow] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
+
+  // The first choice has the focus when the menu opens, so that it is used with the keys
+  useEffect(() => {
+    if (show) {
+      menu.current?.querySelector<HTMLElement>('[data-menu-item]:not([aria-disabled])')?.focus({ preventScroll: true })
+    }
+  }, [show])
+
+  function close () {
+    setShow(false)
+    button.current?.focus({ preventScroll: true })
+  }
+
+  function run (action: () => void) {
+    return () => {
+      setShow(false)
+      action()
+    }
+  }
+
+  // Up and down between the choices, and Escape closes it
+  function onKeyDown (e: KeyboardEvent) {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      close()
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      const items = Array.from(menu.current?.querySelectorAll<HTMLElement>('[data-menu-item]') ?? [])
+      const index = items.indexOf(e.target as HTMLElement)
+      items[(index + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus()
+    }
+  }
 
   function saveRemote (name?: string) {
     if (loading) {
@@ -232,7 +271,10 @@ function ArchiveTabPanel () {
   }
 
   const inputClass = (newFilename.length > 0 ? 'm:border-gray-300 ' : 'm:border-red-500 m:bg-red-200 ') + 'm:p-1 m:mb-3 m:bg-white m:border m:text-gray-900 m:rounded-lg m:focus:ring-blue-500 m:block m:w-full';
-  return <div className="m:flex m:text-center m:h-full m:p-1">
+  const remoteSave = config.Save != null && config.Save.length > 0 && config.Save !== 'file'
+  const saveImageAction = config.SaveImage === 'file' ? saveImage : config.SaveImage != null && config.SaveImage.length > 0 ? () => { saveImageRemote() } : undefined
+  const noFile = fileApiSupported ? undefined : t('not supported')
+  return <div className="m:relative m:self-center">
     <input
       type="file"
       accept="application/json"
@@ -240,33 +282,36 @@ function ArchiveTabPanel () {
       onChange={event => { fileChange(event) }}
       hidden
     />
-    <RibbonMenuSection title={t('diagram')} >
-      {config.Save === 'file' && (
-        <RibbonMenuButton label={t('save')} onClick={saveAsFile} disabled={!fileApiSupported} iconName="save" />
-      )}
-      {config.Save && config.Save.length > 0 && config.Save !== 'file' && <div>
-        <RibbonMenuButton label={t('save')} disabled={loading} onClick={() => { saveRemote(filename) }} iconName="save" />
-        {filename && filename?.length > 0 && (
-          <RibbonMenuButton label={t('save as')} disabled={loading} onClick={showSaveAs} iconName="move_to_inbox" />
-        )}
+    <button ref={button} type="button" aria-haspopup="menu" aria-expanded={show} onClick={() => { setShow(!show) }}
+      className={'m:flex m:items-center m:gap-0.5 m:h-8 m:pl-2.5 m:pr-1.5 m:rounded-md m:text-[14px] m:cursor-pointer m:text-white ' + (show ? 'm:bg-white/20' : 'm:hover:bg-white/15')}>
+      {t('archive')}
+      <Icon name="keyboard_arrow_down" className="m:w-4 m:h-4" />
+    </button>
+    {show && <div className="m:fixed m:inset-0 m:z-40" onClick={() => { setShow(false) }} onContextMenu={(e) => { e.preventDefault(); setShow(false) }} />}
+    {show &&
+      <div ref={menu} role="menu" aria-label={t('archive')} onKeyDown={onKeyDown}
+        className="m:absolute m:left-0 m:top-full m:mt-1 m:z-50 m:w-56 m:bg-white m:border m:border-gray-300 m:rounded-lg m:shadow-[0_10px_28px_rgba(28,36,48,0.18),0_2px_6px_rgba(28,36,48,0.08)] m:p-1 m:flex m:flex-col m:text-gray-900">
+        {config.Open === 'file' &&
+          <Item icon="file_open" label={t('open') + '…'} reason={noFile} onClick={() => { setShow(false); fileInputRef.current?.click() }} />}
+        {config.Save === 'file' &&
+          <Item icon="save" label={t('save')} reason={noFile} onClick={run(saveAsFile)} />}
+        {remoteSave && <>
+          <Item icon="save" label={t('save')} reason={loading ? t('saving') : undefined} onClick={run(() => { saveRemote(filename) })} />
+          {filename && filename.length > 0 &&
+            <Item icon="move_to_inbox" label={t('save as') + '…'} reason={loading ? t('saving') : undefined} onClick={run(showSaveAs)} />}
+        </>}
+        {saveImageAction != null && <>
+          <Separator />
+          <Item icon="add_a_photo" label={t('save as picture')} onClick={run(saveImageAction)} />
+        </>}
+        {imports.length > 0 && <>
+          <Separator />
+          <Section label={t('import')} />
+          {imports.map(e => (
+            <Item key={e.Id} icon={e.Icon ?? 'upload_file'} label={e.Name} title={e.Description} onClick={run(() => { setImportTool(e.Id) })} />
+          ))}
+        </>}
       </div>}
-
-      {config.Open === 'file' && (
-        <RibbonMenuButton label={t('open')} onClick={() => fileInputRef?.current?.click()} disabled={!fileApiSupported} iconName="outlined_file_open" />
-      )}
-    </RibbonMenuSection>
-    <RibbonMenuDivider />
-
-    <RibbonMenuSection title={t('share')} >
-      {config.SaveImage === 'file' && (
-        <RibbonMenuButton label={t('as picture')} onClick={ saveImage } iconName="outlined_add_a_photo" />
-      )}
-      {config.SaveImage && config.SaveImage !== '' && config.SaveImage.length > 0 && config.SaveImage !== 'file' && (
-        <RibbonMenuButton label={t('as picture')} onClick={() => { saveImageRemote() }} iconName="outlined_add_a_photo" />
-      )}
-    </RibbonMenuSection>
-    <RibbonMenuDivider />
-    <ImportToolbox show={config.Menu?.Archive?.Import} />
     <Modal mode="save" show={showSave} title={t('save as')} onNegative={closeSave} onPositive={() => { saveRemote(newFilename) }}>
       <div className="m:text-start m:px-4 m:py-1">
         <span className="m:mb-1 m:text-sm m:font-medium m:text-gray-900">{t('filename')}</span>
@@ -285,4 +330,4 @@ function ArchiveTabPanel () {
 
   </div>
 }
-export default ArchiveTabPanel
+export default ArchiveMenu
