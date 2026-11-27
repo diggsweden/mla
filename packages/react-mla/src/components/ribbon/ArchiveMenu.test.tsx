@@ -6,8 +6,8 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
 import { page } from 'vitest/browser'
 import React from 'react'
-import { MLA } from '../../../MLA'
-import * as config from '../../../../../../tools/test/default.json'
+import { MLA } from '../../MLA'
+import * as config from '../../../../../tools/test/default.json'
 
 type PickerWindow = Window & { showSaveFilePicker?: unknown }
 const originalPicker = (window as PickerWindow).showSaveFilePicker
@@ -20,10 +20,10 @@ afterEach(() => {
 
 async function clickSave () {
   render(<MLA config={JSON.stringify(config)} />)
-  const archiveTab = page.getByText('Archive', { exact: true })
-  await expect.element(archiveTab).toBeInTheDocument()
-  await archiveTab.click()
-  const saveButton = page.getByRole('button', { name: 'Save' })
+  const archive = page.getByRole('button', { name: 'Archive' })
+  await expect.element(archive).toBeInTheDocument()
+  await archive.click()
+  const saveButton = page.getByRole('menuitem', { name: 'Save' })
   await expect.element(saveButton).toBeInTheDocument()
   await saveButton.click()
 }

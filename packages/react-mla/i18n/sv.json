@@ -427,5 +427,8 @@
   "ungrouped": "Ej grupperade",
   "ungrouped help": "Visas inte i fasanalysen. Dra en typ hit för att ta den ur sin grupp.",
   "width per day": "Bredd per dag",
-  "width per phase": "Bredd per fas"
+  "width per phase": "Bredd per fas",
+  "save as picture": "Spara som bild",
+  "not supported": "Stöds inte av webbläsaren",
+  "redo": "Gör om"
 }

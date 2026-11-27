@@ -32,8 +32,7 @@ export default function App () {
   return (
     <AppShortcuts className="m:h-full m:w-full m:max-h-full m:max-w-full m:text-base m:flex m:flex-col">
         <header className="m:flex-none m:w-full m:border-b m:border-gray-300 m:text-white m:bg-primary">
-          <h1 className="m:pt-2 m:pb-2 m:pl-4">MLA - {title}</h1>
-            <RibbonMenu />
+          <RibbonMenu title={<h1 className="m:flex-none m:whitespace-nowrap m:pl-4 m:pr-3 m:text-[15px] m:font-bold m:tracking-wide" title={'MLA - ' + title}>MLA</h1>} />
         </header>
         <section className="m:flex-1 m:flex m:min-h-0 m:relative">
           <Chart className="m:h-full m:flex-1 m:relative m:overflow-hidden">
