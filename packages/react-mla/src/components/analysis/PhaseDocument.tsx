@@ -37,7 +37,6 @@ function dayLabel (date: DateTime, first: DateTime): number {
   return Math.floor(date.startOf('day').diff(first.startOf('day'), 'days').days) + 1
 }
 
-// The phase analysis: one column per phase with its activities and notes, and one row per chosen entity through the phases
 function PhaseDocument (props: Props) {
   const { t, i18n } = useTranslation()
   const { phases, activities, groups, actors, setup, settings } = props
@@ -58,7 +57,6 @@ function PhaseDocument (props: Props) {
 
   const phaseRange = (p: Phase, i: number) => {
     const last = p.until?.minus({ days: 1 }) ?? byPhase[i].at(-1)?.date
-    // Day and month in the language of MLA, short enough to fit beside the name
     const short = (d: DateTime) => d.toLocal().setLocale(i18n.language).toFormat('d MMM')
     const from = short(p.from)
     const to = last != null ? short(last) : undefined
@@ -74,7 +72,7 @@ function PhaseDocument (props: Props) {
       <div className="m:sticky m:top-0 m:z-[3] m:flex m:bg-white m:border-b m:border-gray-300">
         <div className={rowLabel + ' m:z-[4] m:flex m:items-center m:pl-4 ' + sectionLabel} style={{ width: LABEL_W }}>{setup.PhaseLabel ?? t('phase')}</div>
         {phases.map((p, i) => (
-          // The band is in the middle of its cell, so that the arrow, in the middle of the cell, is in the middle of the band also when another band is taller
+          // Centered in its cell, so that the arrow stays in the middle when another band is taller
           <div key={p.id} className="m:relative m:shrink-0 m:py-2.5 m:pr-3.5 m:pl-2.5 m:flex m:flex-col m:justify-center" style={{ width: PHASE_W }}>
             <div className={'m:flex m:justify-between m:items-baseline m:gap-2 m:px-3 m:py-2.5 m:rounded' + (p.color ? '' : ' m:bg-blue-50 m:text-blue-950')}
               style={p.color ? phaseStyle(p.color) : undefined}>

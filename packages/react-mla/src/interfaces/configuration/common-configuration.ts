@@ -30,7 +30,7 @@ interface IBasePropertyConfiguration {
 interface IPropertyConfiguration extends IBasePropertyConfiguration {
   FieldOptions?: IPropertyValueSelect[]
   FieldValidation?: string
-  // What is shown when a value does not match FieldValidation. Without it, a general text is shown
+  // Shown when a value does not match FieldValidation, instead of a general text
   FieldValidationMessage?: string
   Required?: boolean
 }

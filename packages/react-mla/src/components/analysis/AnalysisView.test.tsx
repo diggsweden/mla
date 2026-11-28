@@ -11,18 +11,16 @@ import useAnalysisStore from '../../store/analysis-store'
 import { initServices, person } from '../../test-utils/setup'
 import { activity, at, link } from '../../test-utils/analysis'
 
-// Points at the count of warnings at the bottom, and gives the box with their texts
 async function warnings (screen: RenderResult, count: string) {
   await screen.getByRole('button', { name: count }).hover()
   return screen.getByRole('tooltip')
 }
 
-// The test configuration is in English
 beforeAll(async () => {
   await initServices()
 })
 
-// Anna calls Bo, then Bo and Cecilia break in with the car; the phases are Planering and Genomförande
+// Anna calls Bo, then Bo and Cecilia break in with the car
 beforeEach(() => {
   useAnalysisStore.getState().load(undefined)
   useAnalysisStore.setState({ view: undefined, selectionOpen: true, settingsOpen: { timeline: true, phase: true } })
@@ -55,7 +53,6 @@ describe('the phase analysis', () => {
     await expect.element(screen.getByText('Akt', { exact: true })).toBeInTheDocument()
     await expect.element(screen.getByLabelText('Ingripandepunkter, Genomförande')).toBeInTheDocument()
     await expect.element(screen.getByRole('heading', { name: 'Rekvisita' })).toBeInTheDocument()
-    // The car is a prop, the people are actors
     await expect.element(screen.getByText('ABC 123 Volvo').first()).toBeInTheDocument()
     await expect.element(screen.getByText('Bo Lind (gärningsman), Cecilia Ek (gärningsman), ABC 123 Volvo (fordon)')).toBeInTheDocument()
   })
@@ -94,7 +91,6 @@ describe('the time line', () => {
     await expect.element(screen.getByRole('heading', { name: 'Chosen actors' })).toBeInTheDocument()
     await expect.element(screen.getByText('Anna Berg').first()).toBeInTheDocument()
     await expect.element(screen.getByLabelText('2 Inbrott')).toBeInTheDocument()
-    // Who takes part is shown when an event is pointed at, not in the list
     expect(screen.getByText('Anna Berg → Bo Lind').elements()).toHaveLength(0)
   })
 
@@ -102,7 +98,7 @@ describe('the time line', () => {
     useAnalysisStore.getState().open('timeline')
     useAnalysisStore.getState().setChosen('timeline', ['annaperson', 'boperson'])
     const screen = await render(<AnalysisView />)
-    // The pointer is first moved away, as an earlier test can have left it where the event is drawn, and it is then not moved onto it
+    // An earlier test can leave the pointer on the event, and hover then does not move it
     await screen.getByRole('heading', { name: 'Selection' }).hover()
     await screen.getByLabelText('2 Inbrott').hover()
     const info = screen.getByRole('tooltip')
@@ -110,7 +106,6 @@ describe('the time line', () => {
     await expect.element(info.getByText('2024-05-05 02:30')).toBeInTheDocument()
     await expect.element(info.getByText('Bo Lind')).toBeInTheDocument()
     await expect.element(info.getByText('Gärningsman').first()).toBeInTheDocument()
-    // Cecilia takes part but is not in the time line
     await expect.element(info.getByText('Cecilia Ek (not chosen)')).toBeInTheDocument()
 
     await screen.getByRole('heading', { name: 'Chosen actors' }).hover()
@@ -133,7 +128,6 @@ describe('the time line', () => {
     useAnalysisStore.getState().open('timeline')
     const screen = await render(<AnalysisView />)
     const period = screen.getByRole('region', { name: 'Period' })
-    // Until it is chosen, it shows the days of the events
     await expect.element(period.getByLabelText('From')).toHaveValue('2024-05-01')
     await expect.element(period.getByLabelText('To')).toHaveValue('2024-05-05')
 
@@ -182,7 +176,6 @@ describe('events made in the chart without a date', () => {
 
     await expect.element(screen.getByRole('button', { name: 'Remove Anna Berg' })).toBeInTheDocument()
     await expect.element(screen.getByRole('checkbox', { name: 'Möte, No date' })).toBeDisabled()
-    // The warnings are a count at the bottom, and their full texts are shown when it is pointed at
     const shown = await warnings(screen, '2 warnings')
     await expect.element(shown.getByText(/1 event has no date/)).toBeInTheDocument()
     await expect.element(shown.getByText(/1 link to the events is of another link type/)).toBeInTheDocument()
@@ -216,10 +209,8 @@ describe('the basis of the time line', () => {
     const screen = await render(<AnalysisView />)
 
     await expect.element((await warnings(screen, '1 warning')).getByText(/1 link to the events is of another link type/)).toBeInTheDocument()
-    // The name of the field also has the option that is chosen in it
     await screen.getByLabelText(/^Linked by/).selectOptions('All link types')
     await expect.element(screen.getByRole('button', { name: 'Remove Cecilia Ek' })).toBeInTheDocument()
-    // The phase analysis keeps its own
     expect(useAnalysisStore.getState().getSetup().LinkTypeId).toBe('LT6')
   })
 })

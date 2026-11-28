@@ -8,30 +8,26 @@ import { useTranslation } from 'react-i18next'
 interface Props {
   id?: string
   ref?: Ref<HTMLInputElement>
-  // The date as the field holds it, like 2025-02-12, or nothing
+  // yyyy-MM-dd
   value?: string
-  // The date that was chosen, or nothing when the field was emptied. A half typed date is not a date, and is not told
+  // '' when emptied. A half typed date has no value and is not reported
   onChange: (value: string) => void
-  // Whether what is in the field is valid: a date that is half typed is not, nor an empty one that must be filled in
   onValidity?: (valid: boolean) => void
   required?: boolean
   readOnly?: boolean
   min?: string
   max?: string
-  // The name of the field: what the button that empties it says, and the name of the field when it has no label of its own
+  // Used for the clear button, and as the label when there is no label element
   name: string
   label?: boolean
   describedBy?: string
   className?: string
-  // What is said under a half typed date
   invalidMessage?: string
-  // Whether the button that empties it is there, when it is not only when there is a date. A field that shows a date it falls back to
-  // has nothing to empty when it shows that one
+  // Overrides when the clear button is shown, for a field that falls back to a date
   clearable?: boolean
   onKeyDown?: (e: KeyboardEvent<HTMLInputElement>) => void
 }
 
-// A small button at the right end of a field, after its own buttons, that empties it
 export function ClearButton (props: { label: string, onClick: () => void }) {
   return (
     <button type="button" aria-label={props.label} title={props.label} onClick={props.onClick}
@@ -41,18 +37,15 @@ export function ClearButton (props: { label: string, onClick: () => void }) {
   )
 }
 
-// A field of a date, the same everywhere: the format of the browser, but not in an empty field that does not have the focus,
-// where it looked like a date that was already chosen; a half typed date that is said to be wrong, also when it is left;
-// and a button that empties it, when it does not have to be filled in
+// Hides the browser's format in an empty field, which looked like a chosen date, and tells about a half typed date also when it is left
 export default function DateField (props: Props) {
   const { t } = useTranslation()
   const own = useId()
   const id = props.id ?? own
   const input = useRef<HTMLInputElement | null>(null)
-  // A half typed date has no value, so it is only known by the field
+  // A half typed date has no value, so only the input knows about it
   const [half, setHalf] = useState(false)
 
-  // The field is reached also by the one who gave a ref
   const setRef = (element: HTMLInputElement | null) => {
     input.current = element
     if (typeof props.ref === 'function') props.ref(element)
@@ -85,7 +78,6 @@ export default function DateField (props: Props) {
           data-empty={empty ? true : undefined}
           onChange={(e) => { check(e); props.onChange(e.target.value) }}
           onKeyUp={check} onBlur={check} onKeyDown={props.onKeyDown}
-          // Room at the right end for the button that empties it, so that the one of the calendar is beside it
           className={props.className + (clearable ? ' m:pr-7' : '')} />
         {clearable &&
           <ClearButton label={t('clear field', { name: props.name })} onClick={clear} />}

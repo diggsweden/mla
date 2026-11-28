@@ -49,7 +49,6 @@ function Shell (props: { children: ReactNode, tabs?: ReactNode }) {
   )
 }
 
-// What a view is built on: the type that is an activity, the type of link to the ones that take part, and the role
 function SourceFields (props: { source: AnalysisSource, onChange: (patch: Partial<AnalysisSource>) => void }) {
   const { t } = useTranslation()
   const { source, onChange } = props
@@ -80,7 +79,6 @@ function SourceFields (props: { source: AnalysisSource, onChange: (patch: Partia
   )
 }
 
-// What the time line is built on, and what it shows
 export function TimelineSettingsPanel () {
   const { t } = useTranslation()
   const settings = useAnalysisStore((s) => s.timeline)
@@ -114,7 +112,6 @@ export function TimelineSettingsPanel () {
   )
 }
 
-// How the phase analysis is set up, and what it shows
 export function PhaseSettingsPanel () {
   const { t } = useTranslation()
   const [tab, setTab] = useState<'setup' | 'view'>('setup')

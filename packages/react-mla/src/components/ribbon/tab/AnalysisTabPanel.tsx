@@ -34,7 +34,7 @@ function AnalysisTabPanel () {
   const analysisView = useAnalysisStore((state) => state.view)
   const openView = useAnalysisStore((state) => state.open)
   const closeView = useAnalysisStore((state) => state.close)
-  // The time line, the phase analysis and the event flow are shown one at a time
+  // Only one of the time line, the phase analysis and the event flow is shown at a time
   const toggleView = (view: 'phase' | 'timeline') => {
     if (analysisView === view) {
       closeView()

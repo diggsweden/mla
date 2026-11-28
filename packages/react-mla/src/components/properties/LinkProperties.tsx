@@ -14,21 +14,17 @@ import Icon from '../common/Icon'
 import Property from '../common/Property'
 import { type IPropertyConfiguration } from '../../interfaces/configuration'
 import { getId, isSameType } from '../../utils/utils'
-import { type LinkDirection, nameOf } from '../modal/link-utils'
+import { type LinkDirection, nameOf, toDirection, toLinkDirection } from '../modal/link-utils'
 import LaterValue from './LaterValue'
 import DetailsHeading, { sectionLabel } from './DetailsHeading'
 
 interface Props {
   link: ILink
-  // When an older version is shown: what the latest version has instead, by the field
+  // The values of the latest version, when an older one is shown
   later?: Record<string, string>
 }
 
-// The way a link points, seen from its start and its end, and back
-const toChoice: Record<Direction, LinkDirection> = { TO: 'end', FROM: 'start', BOTH: 'both', NONE: 'none' }
-const toDirection: Record<LinkDirection, Direction> = { end: 'TO', start: 'FROM', both: 'BOTH', none: 'NONE' }
-
-// One of the two entities of the relation: a click opens it in the panel, and the chart shows which it is while the pointer is on it
+// Highlights the entity in the chart while hovered
 function End (props: { entity: IEntity, linkId: string }) {
   const { t } = useTranslation()
   const view = viewService.getView(props.entity.TypeId, props.entity.GlobalType)
@@ -49,7 +45,6 @@ function End (props: { entity: IEntity, linkId: string }) {
   )
 }
 
-// A short arrow down between the two entities, with heads the way the relation points
 function ShortArrow (props: { direction: LinkDirection }) {
   const down = props.direction === 'end' || props.direction === 'both'
   const up = props.direction === 'start' || props.direction === 'both'
@@ -62,7 +57,6 @@ function ShortArrow (props: { direction: LinkDirection }) {
   )
 }
 
-// The way the relation points, chosen with four small buttons. Their names, like "Toward Bo Lind", are in their tooltips
 function DirectionChoice (props: { direction: LinkDirection, first: IEntity, second: IEntity, onChange: (direction: LinkDirection) => void }) {
   const { t } = useTranslation()
   const choices: Array<{ value: LinkDirection, label: string, icon: ReactNode }> = [
@@ -85,7 +79,6 @@ function DirectionChoice (props: { direction: LinkDirection, first: IEntity, sec
   )
 }
 
-// The properties of a relation: which two entities it is between and which way it points, and its fields
 function LinkProperties (props: Props) {
   const { t } = useTranslation()
   const { link } = props
@@ -115,7 +108,7 @@ function LinkProperties (props: Props) {
   }
 
   const fieldHelp = useAppStore((state) => state.fieldHelp)
-  const direction = toChoice[link.Direction ?? 'NONE']
+  const direction = toLinkDirection[link.Direction ?? 'NONE']
   const properties = configService.getProperties(link)
 
   return (

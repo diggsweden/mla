@@ -36,7 +36,7 @@ const noTool = {
   result: undefined
 }
 
-// A search that failed is a result with its error, which the panel shows with a way to try again
+// Shown in the panel with a way to retry, instead of an alert
 function noResult (error: unknown): IQueryResponse {
   console.error(error)
   return { Entities: [], Links: [], Events: [], ErrorMessage: error instanceof Error ? error.message : String(error) }
@@ -86,8 +86,7 @@ const useSearchStore = create<SearchState>((set, get) => ({
   },
   explore: async () => {
     useAppStore.getState().setTool('explore')
-    // The service gets only the selected of the types it takes, so that it never gets what it is not meant to see.
-    // A service of an area of the map takes no entities
+    // Only the selected of the types the service takes are sent to it. A service of an area takes no entities
     const types = get().exploreTool?.Parameters.EntityTypes ?? []
     const query = useMainStore.getState().selectedEntities.filter(e => types.some(t => t.TypeId === e.TypeId))
     const shape = useAppStore.getState().selectedGeoFeature

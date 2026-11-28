@@ -13,13 +13,14 @@ import type { IEntity, ILink, LinkDashStyle } from '../../interfaces/data-models
 import type { IColor } from '../../interfaces/configuration/theme-configuration'
 import { getId } from '../../utils/utils'
 import { shortestPath } from '../../utils/dijkstra'
+import { control } from '../../utils/shortcut'
 import {
   endsOf, neighboursOf, selectType, serviceChoices, setContourColor, setIconColor, setLinkStyle, setShownOnMap
 } from '../../utils/chart-actions'
-import { allows, nameOf } from '../modal/link-utils'
+import { allows, nameOf, toDirection, toLinkDirection } from '../modal/link-utils'
 import { DirectionButtons } from '../modal/link-parts'
-import type { LinkDirection } from '../modal/link-utils'
 import ColorPalette from './ColorPalette'
+import { Item, Section, Separator } from './menu-parts'
 import Icon from './Icon'
 
 interface Props {
@@ -28,75 +29,6 @@ interface Props {
   paste?: () => void
 }
 
-// Ctrl on Windows and Linux, ⌘ on a Mac, as the shortcuts take either
-const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
-const control = (key: string) => (isMac ? '⌘' : 'Ctrl+') + key
-
-const toChoice: Record<ILink['Direction'], LinkDirection> = { TO: 'end', FROM: 'start', BOTH: 'both', NONE: 'none' }
-const toDirection: Record<LinkDirection, ILink['Direction']> = { end: 'TO', start: 'FROM', both: 'BOTH', none: 'NONE' }
-
-interface ItemProps {
-  icon?: string
-  // Drawn instead of the icon, like the look of a line
-  picture?: ReactNode
-  iconColor?: string
-  label: string
-  // A shortcut or a number, to the right
-  hint?: string
-  // Why it cannot be chosen. It is then shown grayed out, with the reason, instead of being left out
-  reason?: string
-  title?: string
-  danger?: boolean
-  checked?: boolean
-  // A menu of its own, opened to the side
-  submenu?: boolean
-  open?: boolean
-  onClick?: () => void
-  // The pointer came onto it, or it was clicked: opens its menu, or closes the one of another
-  onOpen?: (e: SyntheticEvent) => void
-}
-
-const sectionLabel = 'm:px-2.5 m:pt-2 m:pb-0.5 m:text-[10.5px] m:font-bold m:tracking-wider m:uppercase m:text-gray-500'
-
-function Section (props: { label: string }) {
-  return <div role="presentation" className={sectionLabel}>{props.label}</div>
-}
-
-function Separator () {
-  return <div role="separator" className="m:h-px m:bg-gray-200 m:my-1 m:-mx-1" />
-}
-
-function Item (props: ItemProps) {
-  const disabled = props.reason != null
-  const color = props.danger ? 'm:text-red-700' : disabled ? 'm:text-gray-400' : 'm:text-gray-900'
-  return (
-    <button type="button" role="menuitem" data-menu-item="" aria-disabled={disabled || undefined} title={props.reason ?? props.title}
-      aria-haspopup={props.submenu || undefined} aria-expanded={props.submenu ? props.open === true : undefined}
-      onMouseEnter={props.onOpen}
-      onClick={(e) => {
-        if (props.submenu) {
-          props.onOpen?.(e)
-        } else if (!disabled) {
-          props.onClick?.()
-        }
-      }}
-      className={'m:flex m:items-center m:gap-2.5 m:h-7 m:px-2.5 m:rounded m:text-left m:text-[13px] m:w-full m:cursor-pointer m:outline-none ' + color + ' ' +
-        (disabled ? 'm:cursor-default ' : '') +
-        (props.open ? 'm:bg-blue-50 ' : '') +
-        (props.danger ? 'm:hover:bg-red-50 m:focus-visible:bg-red-50' : 'm:hover:bg-blue-50 m:focus-visible:bg-blue-50')}>
-      <span className={'m:w-4 m:h-4 m:shrink-0 m:flex m:items-center m:justify-center ' + (disabled ? 'm:opacity-50' : '')}>
-        {props.picture ?? (props.icon != null && <Icon name={props.icon} color={props.iconColor} className="m:w-4 m:h-4" />)}
-      </span>
-      <span className="m:flex-1 m:truncate">{props.label}</span>
-      {props.checked && <Icon name="check" className="m:w-4 m:h-4 m:text-primary" />}
-      {disabled && <span className="m:text-[11.5px] m:text-gray-400 m:truncate m:max-w-[45%]">{props.reason}</span>}
-      {!disabled && props.hint != null && <span className="m:text-[12px] m:text-gray-500 m:tabular-nums">{props.hint}</span>}
-      {props.submenu && <Icon name="chevron_right" className="m:w-4 m:h-4 m:text-gray-400" />}
-    </button>
-  )
-}
-
-// A menu to the side of the row it was opened from, or to the other side when there is no room
 function Submenu (props: { anchor: HTMLElement | null, children: ReactNode, onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useState<{ left: number, top: number } | undefined>()
@@ -116,7 +48,6 @@ function Submenu (props: { anchor: HTMLElement | null, children: ReactNode, onCl
       props.onClose()
       props.anchor?.focus()
     } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      // Up and down between its choices, when it has any
       const items = Array.from(ref.current?.querySelectorAll<HTMLElement>('[data-menu-item]') ?? [])
       if (items.length === 0) return
       e.preventDefault()
@@ -135,7 +66,6 @@ function Submenu (props: { anchor: HTMLElement | null, children: ReactNode, onCl
   )
 }
 
-// How a line of the style looks, as the chart draws it
 const DASHES: Record<LinkDashStyle, string | undefined> = { LINE: undefined, DASHED: '4 2', DOTTED: '1.5 2' }
 function LinePicture (props: { style: LinkDashStyle }) {
   return (
@@ -145,7 +75,6 @@ function LinePicture (props: { style: LinkDashStyle }) {
   )
 }
 
-// The header of the menu: what it is for, as in the panel of properties
 function Header (props: { icon?: string, color?: string, text?: string, name: string, type?: string }) {
   return (
     <div className="m:flex m:items-center m:gap-2.5 m:px-2.5 m:pt-1.5 m:pb-2.5 m:mb-1 m:-mx-1 m:border-b m:border-gray-200">
@@ -160,7 +89,6 @@ function Header (props: { icon?: string, color?: string, text?: string, name: st
   )
 }
 
-// The types of the entities, with how many of each: "2 Person · 1 Bolag"
 function typeCounts (entities: IEntity[]): string {
   const counts = new Map<string, number>()
   for (const e of entities) {
@@ -170,8 +98,6 @@ function typeCounts (entities: IEntity[]): string {
   return [...counts].map(([name, count]) => count + ' ' + name).join(' · ')
 }
 
-// The menu of the chart and the map, opened with the right button. It is for what was right clicked: the entities, the relations,
-// the shapes, an area of the map or the empty chart. Choices that are there but cannot be used say why
 export default function ContextMenu (props: Props) {
   const { t } = useTranslation()
   const position = useAppStore((state) => state.contextmenuPosition)
@@ -213,8 +139,7 @@ export default function ContextMenu (props: Props) {
 
   const open = position != null
 
-  // Inside the window, and with the first choice in focus. The name that the chart shows next to the mouse is hidden,
-  // since the menu is over the chart and the chart does not see the mouse leave
+  // The chart does not see the mouse leave under the menu, so its tooltip is hidden here
   useLayoutEffect(() => {
     if (!open || menu.current == null) {
       setPlace(undefined)
@@ -228,7 +153,6 @@ export default function ContextMenu (props: Props) {
     document.querySelectorAll<HTMLElement>('.vis-tooltip').forEach(e => { e.style.visibility = 'hidden' })
   }, [open, position])
 
-  // The focus is put on the first choice once the menu is seen, so that the keys work in it. It is shown only when the keys are used
   const shown = place != null
   useEffect(() => {
     if (shown) {
@@ -253,7 +177,7 @@ export default function ContextMenu (props: Props) {
     }
   }
 
-  // A click outside closes the menu, and is passed on to the chart, so that a right click there opens it again for what is there
+  // Passed on to the chart, so that a right click elsewhere opens the menu there
   function hide (e: React.MouseEvent) {
     e.preventDefault()
     hideContextMenu()
@@ -274,7 +198,6 @@ export default function ContextMenu (props: Props) {
     return () => { setSubmenu(undefined) }
   }
 
-  // Up and down between the choices, right into a menu at the side, Escape out
   function onKeyDown (e: KeyboardEvent) {
     if (e.key === 'Escape') {
       e.preventDefault()
@@ -358,7 +281,6 @@ export default function ContextMenu (props: Props) {
 
   let content: ReactNode
   if (geoFeature != null) {
-    // An area or a point of the map
     content = (
       <>
         <Header icon="location_on" name={geoFeature.Point != null ? geoFeature.Point.lat.toFixed(5) + ', ' + geoFeature.Point.lng.toFixed(5) : t('area')} />
@@ -374,7 +296,6 @@ export default function ContextMenu (props: Props) {
       </>
     )
   } else if (selectedEntities.length > 0) {
-    // One entity alone, and not with relations or shapes, has its own name in the header and can be drawn from
     const one = selectedEntities.length === 1 && count === 1 ? selectedEntities[0] : undefined
     const view = one != null ? viewService.getView(one.TypeId, one.GlobalType) : undefined
     const rule = one != null ? viewService.getRule(one, useAppStore.getState().currentViewConfiguration) : undefined
@@ -437,7 +358,6 @@ export default function ContextMenu (props: Props) {
     const styles: Array<{ style: LinkDashStyle, label: string }> = [
       { style: 'LINE', label: t('solid') }, { style: 'DASHED', label: t('dashed') }, { style: 'DOTTED', label: t('dotted') }
     ]
-    // The style of the lines, when they all have the same
     const current = new Set(selectedLinks.map(l => l.Style ?? 'LINE'))
     const currentStyle = current.size === 1 ? styles.find(s => current.has(s.style)) : undefined
     const linkName = (link: ILink) => link.LabelShort?.trim() || configService.getTypeName(link)
@@ -448,7 +368,7 @@ export default function ContextMenu (props: Props) {
           : <Header text={String(selectedLinks.length)} name={t('n relations', { count: selectedLinks.length })} />}
         {one != null && from != null && to != null &&
           <div className="m:px-2.5 m:pt-1.5 m:pb-2" onMouseEnter={closeSubmenu()}>
-            <DirectionButtons compact direction={toChoice[one.Direction ?? 'NONE']} first={from} second={to}
+            <DirectionButtons compact direction={toLinkDirection[one.Direction ?? 'NONE']} first={from} second={to}
               onChange={(d) => { updateLink({ ...one, Direction: toDirection[d] }) }} />
           </div>}
         <Separator />
@@ -473,7 +393,6 @@ export default function ContextMenu (props: Props) {
   } else if (selectedShapeIds.length > 0) {
     content = <>{edit}</>
   } else {
-    // The empty chart: what is made here is placed where it was clicked
     const entityTypes = config.Domain.EntityTypes.filter(e => e.Internal !== true)
     content = (
       <>
@@ -483,7 +402,6 @@ export default function ContextMenu (props: Props) {
             const view = viewService.getView(type.TypeId, type.GlobalType)
             return (
               <Item key={type.TypeId} icon={view.Icon} iconColor={view.Color} label={type.Name} title={type.Description}
-                // The dialog of the type opens, and the entity is placed where the menu was opened when it is made
                 onClick={run(() => { requestEntity({ typeId: type.TypeId, position: chartPosition }) })} />
             )
           })}

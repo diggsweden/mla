@@ -338,8 +338,7 @@ function Chart (props: Props) {
     dropEntity(network?.DOMtoCanvas({ x: event.clientX - offset.x, y: event.clientY - offset.y }) ?? null)
   }, [network, dropShape])
 
-  // A right click on something that is not selected selects only it, and keeps the selection when it is part of it.
-  // On a shape, the shape was selected when the button was pressed. Elsewhere, nothing is selected
+  // A right click keeps the selection when it is part of it. A shape was already selected when the button was pressed
   const selectAt = useCallback<PointCallback>((id, point) => {
     if (id != null) {
       if (!selectedIds.includes(id)) {

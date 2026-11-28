@@ -17,7 +17,6 @@ import TimelineDocument from './TimelineDocument'
 import { CollapsedPanel, Warnings } from './PanelParts'
 import DateField from '../common/DateField'
 
-// The time line and the phase analysis, shown instead of the chart: the choice to the left, the document, and the settings to the right
 function AnalysisView (props: { className?: string }) {
   const { t } = useTranslation()
   const view = useAnalysisStore((s) => s.view)
@@ -42,20 +41,17 @@ function AnalysisView (props: { className?: string }) {
   const viewConfig = useAppStore((s) => s.currentViewConfiguration)
 
   const setup = useMemo(() => storedSetup ?? useAnalysisStore.getState().getSetup(), [storedSetup])
-  // Each view has its own basis: the time line its own, the phase analysis the one of its setup
   const timelineSource = timeline.Source
   const basis = useMemo(() => (view === 'timeline' ? (timelineSource ?? useAnalysisStore.getState().getTimelineSource()) : setup), [view, timelineSource, setup])
   const source = useMemo(() => ({ activityTypeId: basis.EntityTypeId, linkTypeId: basis.LinkTypeId, rolePropertyId: basis.LinkPropertyId }), [basis.EntityTypeId, basis.LinkTypeId, basis.LinkPropertyId])
   const allActivities = useMemo(() => getActivities(entities, links, source, viewConfig), [entities, links, source, viewConfig])
-  // Each view covers the days the user chose for it, or else all
   const { From: periodFrom, To: periodTo } = view === 'timeline' ? timeline : phase
   const activities = useMemo(() => inPeriod(allActivities, periodFrom, periodTo), [allActivities, periodFrom, periodTo])
-  // Activities without a date, such as one just made in the chart, can not be placed in time, but who takes part in them can be chosen
+  // Activities without a date can not be placed in time, but their actors can still be chosen
   const undated = useMemo(() => getUndatedActivities(entities, links, source, viewConfig), [entities, links, source, viewConfig])
   const otherLinks = useMemo(() => countOtherLinks(entities, links, source), [entities, links, source])
   const phases = useMemo(() => getPhases(phaseEvents), [phaseEvents])
 
-  // Every entity in the chart can be chosen, also one that is not linked to an activity yet
   const actors = useMemo(() => {
     const result: Record<string, Actor> = {}
     for (const [key, versions] of Object.entries(entities)) {
@@ -66,7 +62,7 @@ function AnalysisView (props: { className?: string }) {
     }
     return result
   }, [entities, basis.EntityTypeId, viewConfig])
-  // Until the user chooses, the ones that take part in the activities are chosen, in the order they first take part
+  // Until the user chooses, the actors are chosen in the order they first take part
   const linkedKeys = useMemo(() => getActorKeys([...allActivities, ...undated]), [allActivities, undated])
   const actorKeys = Object.keys(actors)
 
@@ -80,7 +76,6 @@ function AnalysisView (props: { className?: string }) {
     return view === 'timeline' ? t('n events', { count: n }) : t('n activities', { count: n })
   }
 
-  // What is chosen: what the user chose, of what is still there, or else all
   const stored = view === 'timeline' ? timelineChosen : phaseChosen
   const chosen = (stored ?? linkedKeys).filter(key => actors[key] != null)
   const typeOf = (key: string) => actors[key]?.entity.TypeId
@@ -98,7 +93,6 @@ function AnalysisView (props: { className?: string }) {
     .sort((a, b) => actors[a].name.localeCompare(actors[b].name, 'sv'))
     .map(key => ({ key, groupName: groupOfKey(key)?.title }))
 
-  // A group is reordered in the places its entities have in the common order
   function reorder (groupId: string, keys: string[]) {
     const group = groups.find(g => g.id === groupId)
     if (group == null) return
@@ -109,7 +103,7 @@ function AnalysisView (props: { className?: string }) {
     setChosen(view!, withNew.map(key => (inGroup.has(key) ? queue.shift()! : key)))
   }
 
-  // All dates go from the first phase or activity to the last; the time line counts its phases only when it shows them
+  // The time line counts its phases only when it shows them
   const rangePhases = view === 'timeline' && !timeline.ShowPhases ? [] : phases
   const range = periodOf(periodFrom, periodTo, allActivities, rangePhases)
 
@@ -136,7 +130,6 @@ function AnalysisView (props: { className?: string }) {
   }
   const shownActivities = view === 'timeline' ? activities.filter(a => !excluded.includes(a.key)) : activities
 
-  // The phases that are in the period the user chose for the phase analysis
   const periodPhases = periodFrom || periodTo ? phases.filter(p => phasesOutside([p], range.first, range.last).length === 0) : phases
 
   const setPeriod = (patch: { From?: string, To?: string }) => {
@@ -154,7 +147,7 @@ function AnalysisView (props: { className?: string }) {
       </div>
       <div className="m:grid m:grid-cols-2 m:gap-2">
         <label className="m:flex m:flex-col m:gap-0.5 m:text-[12px] m:font-semibold m:text-gray-700">{t('from')}
-          {/* Without a date of its own, it shows the first date there is, and has nothing to empty */}
+          {/* Without a chosen date it shows the first one, and there is nothing to clear */}
           <DateField name={t('from')} label={false} value={periodFrom ?? whole.first?.toISODate() ?? ''} max={periodTo} className={dayField} clearable={periodFrom != null}
             onChange={(value) => { setPeriod({ From: value || undefined }) }} />
         </label>

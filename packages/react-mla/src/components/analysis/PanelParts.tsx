@@ -6,7 +6,6 @@ import { type ReactNode, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Icon from '../common/Icon'
 
-// The icon of an entity in the color of its type, as in the chart
 export function ActorBadge (props: { icon: string, color: string }) {
   return (
     <span aria-hidden="true" className="m:w-7 m:h-7 m:shrink-0 m:rounded-full m:bg-white m:border m:border-gray-300 m:flex m:items-center m:justify-center">
@@ -40,13 +39,11 @@ export function GripIcon () {
   )
 }
 
-// Two arrows that point the way the panel goes when it is hidden
 export function CollapseIcon (props: { towards: 'left' | 'right' }) {
   const d = props.towards === 'left' ? 'M10 3L6 7l4 4M6 3L2 7l4 4' : 'M4 3l4 4-4 4M8 3l4 4-4 4'
   return <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
 }
 
-// The heading of a panel, with the button that hides it
 export function PanelHeading (props: { title: string, help?: string, hideLabel: string, side: 'left' | 'right', onHide: () => void }) {
   return (
     <div className="m:shrink-0 m:px-4 m:pt-3.5 m:pb-2.5">
@@ -61,7 +58,6 @@ export function PanelHeading (props: { title: string, help?: string, hideLabel: 
   )
 }
 
-// The narrow strip of a hidden panel, with the button that shows it again
 export function CollapsedPanel (props: { label: string, showLabel: string, side: 'left' | 'right', onShow: () => void }) {
   return (
     <div className={'m:w-12 m:shrink-0 m:bg-white m:flex m:flex-col m:items-center m:pt-3 m:border-gray-300 ' + (props.side === 'left' ? 'm:border-r' : 'm:border-l')}>
@@ -84,8 +80,7 @@ function WarningIcon () {
   )
 }
 
-// What the user should know about the document, as a symbol and a count. The full texts open above it when it is pointed at or has focus,
-// and stay open after a click until it is clicked again or Escape is pressed
+// Stays open after a click until it is clicked again or Escape is pressed
 export function Warnings (props: { texts: string[] }) {
   const { t } = useTranslation()
   const id = useId()

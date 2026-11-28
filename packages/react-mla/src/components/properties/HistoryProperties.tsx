@@ -60,8 +60,7 @@ function HistoryProperties (props: Props) {
     return []
   }, [entity, link])
 
-  // The kind of time is known from the dates: the same date from and to is a moment, and other dates a validity.
-  // Without dates there is nothing to tell it by, so the kind the user chose is kept until a date is given
+  // Without dates the kind can not be told from them, so the choice is kept until a date is given
   const noDates = current != null && current.DateFrom == null && current.DateTo == null
   const [chosenKind, setChosenKind] = useState<'moment' | 'validity'>('moment')
   const isEvent = useMemo(() => {
@@ -98,8 +97,7 @@ function HistoryProperties (props: Props) {
             max = history[i + 1].DateFrom
           }
 
-          // A date is needed only where the version meets another one: the start, when there is one before it, and the end,
-          // when there is one after it. The first version can have begun at any time, and the latest holds until further notice
+          // A date is only needed where the version meets another one
           requiredFirst = i > 0
           requiredLast = i < history.length - 1
 
@@ -219,7 +217,6 @@ function HistoryProperties (props: Props) {
     }
   }
 
-  // Open from the start when there is a time or more than one version, and the period is changed on request
   const [open, setOpen] = useState(history.length > 1 || current?.DateFrom != null || current?.DateTo != null)
   const [editing, setEditing] = useState(history.length === 1 && current?.DateFrom == null && current?.DateTo == null)
 
@@ -230,10 +227,8 @@ function HistoryProperties (props: Props) {
   const field = 'm:w-full m:box-border m:bg-white m:border m:border-gray-300 m:text-gray-900 m:text-[14px] m:rounded-md m:px-2 m:h-8 m:disabled:bg-gray-50 m:disabled:text-gray-400'
   const label = 'm:text-[12px] m:font-semibold m:text-gray-900'
   const configs = configService.getProperties(current).map(p => p.propertyConfiguration)
-  // Newest first, as the latest is the one that holds now
   const versions = [...history].reverse()
   const latest = history.at(-1)
-  // A moment is one version, with a date or none yet
   const canBeMoment = history.length === 1 && (current.DateFrom != null || noDates)
 
   function changeOf (version: IChartBase): string {
@@ -258,13 +253,12 @@ function HistoryProperties (props: Props) {
     summary = t('valid during', { period: periodText(current) })
   }
 
-  // The same field of a date as everywhere. It gives the date as the browser does, at midnight UTC, as the dates are made from it
+  // Gives the date as valueAsDate did, at midnight UTC
   const dateInput = (value: DateTime | undefined, onChange: (date: Date | null) => void, extra: { min?: string, max?: string, required?: boolean, label: string }) => (
     <DateField name={extra.label} label={false} value={toDateString(value) ?? ''} min={extra.min} max={extra.max} required={extra.required} className={field}
       onChange={(date) => { onChange(date === '' ? null : new Date(date)) }} />
   )
-  // A day without a time is kept at the start of the day, or at its end for the last one, as the summaries take it.
-  // The field is then empty, instead of showing a time that looks chosen
+  // A day without a time is stored at 00:00, or 23:59 for an end, so that time is shown as empty
   const timeInput = (value: DateTime | undefined, onChange: (value: string) => void, extra: { min?: string, max?: string, label: string, noTime: string }) => {
     const time = value != null ? toTimeString(value) : undefined
     const shown = time != null && time !== extra.noTime ? time : ''
@@ -290,7 +284,6 @@ function HistoryProperties (props: Props) {
 
         {open && (
           <div className="m:flex m:flex-col m:gap-3 m:px-4 m:pb-1">
-            {/* A calm choice, so that the direction of a relation is the only strong color in the panel */}
             <div role="radiogroup" aria-label={t('kind of time')} className="m:grid m:grid-cols-2 m:gap-1 m:p-[3px] m:bg-gray-100 m:rounded-md">
               <button type="button" role="radio" aria-checked={isEvent} disabled={!isEvent && !canBeMoment} title={!isEvent && !canBeMoment ? t('moment needs one version') : undefined}
                 onClick={() => { if (!isEvent) { setChosenKind('moment'); if (!noDates) setEvent(current) } }}

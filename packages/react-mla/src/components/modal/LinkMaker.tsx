@@ -14,17 +14,14 @@ import Modal from '../common/Modal'
 import LinkDialog from './LinkDialog'
 import { type LinkDirection, allows } from './link-utils'
 
-// Makes the relations that are asked for, from the ribbon, the menu of the chart or by drawing one: it opens the dialog
-// for the relation, or says that no type of relation can be between the two. It is always there, whatever tab is shown
+// Mounted at the root, so that the dialog opens whatever tab is shown
 export default function LinkMaker () {
   const { t } = useTranslation()
   const addLink = useMainStore((state) => state.addLink)
   const setSelected = useMainStore((state) => state.setSelected)
   const setLinkTool = useAppStore((state) => state.setLinkTool)
 
-  // The relation being made: between which two entities, in the order the user gave them, of which types, and which way it points
   const [linkToMake, setLinkToMake] = useState<{ first: IEntity, second: IEntity, types: ILinkConfiguration[], direction?: LinkDirection } | undefined>()
-  // Two entities that no type of relation can be between
   const [noLinkTypes, setNoLinkTypes] = useState<{ from: IEntity, to: IEntity } | undefined>()
 
   const onRequest = useEffectEvent((request: LinkRequest) => {
@@ -42,7 +39,7 @@ export default function LinkMaker () {
       setNoLinkTypes({ from, to })
       return
     }
-    // A drawn relation points to the entity it ended on, until the user chooses otherwise
+    // A drawn relation points to where it ended, until the user chooses otherwise
     setLinkToMake({ first: from, second: to, types, direction: request.drawn === true ? 'end' : undefined })
   })
   useEffect(() => useAppStore.subscribe((state, previous) => {
@@ -55,7 +52,7 @@ export default function LinkMaker () {
     addLink(link)
     window.setTimeout(() => { setSelected([getId(link)]) }, 100)
     setLinkToMake(undefined)
-    // A relation is drawn, so the tool is done. A cancelled one leaves it on, to draw it again
+    // The tool is turned off when a relation is made, but kept on when it is cancelled
     setLinkTool(false)
   }
 

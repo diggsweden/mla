@@ -4,13 +4,11 @@
 
 import { useTranslation } from 'react-i18next'
 
-// The parts that the tools of the left panel share
 
 export const sectionLabel = 'm:text-[12px] m:font-bold m:tracking-wider m:uppercase m:text-gray-600'
 export const primaryButton = 'm:w-full m:h-[34px] m:rounded-md m:bg-primary m:text-white m:text-[13px] m:font-semibold m:cursor-pointer m:enabled:hover:brightness-110 m:disabled:opacity-50 m:disabled:cursor-default'
 export const secondaryButton = 'm:text-[12px] m:font-semibold m:px-2.5 m:py-1 m:rounded m:border m:border-gray-300 m:bg-white m:text-gray-900 m:hover:bg-gray-100 m:cursor-pointer'
 
-// While the service is asked: cards that look like the results to come
 export function LoadingResults () {
   const { t } = useTranslation()
   return (
@@ -29,7 +27,7 @@ export function LoadingResults () {
   )
 }
 
-// A message of a service that found something, such as a word on the data. It is not an error, so it is told calmly
+// Not an error, so it is shown calmly
 export function ResultNotice (props: { message: string }) {
   const { t } = useTranslation()
   return (
@@ -43,7 +41,6 @@ export function ResultNotice (props: { message: string }) {
   )
 }
 
-// An error of the service, with its own text, and a way to try again
 export function ResultError (props: { message: string, onRetry?: () => void }) {
   const { t } = useTranslation()
   return (
@@ -58,7 +55,6 @@ export function ResultError (props: { message: string, onRetry?: () => void }) {
   )
 }
 
-// When the service found nothing
 export function NoResults () {
   const { t } = useTranslation()
   return (

@@ -53,7 +53,7 @@ export default function App () {
             <MapView className={(map ? '' : 'm:hidden ') + 'm:h-full m:w-full m:flex-1'} />
           </ErrorBoundary>)}
 
-          {/* The time line and the phase analysis cover the chart, which keeps its state underneath */}
+          {/* The analysis views cover the chart, which keeps its state underneath */}
           <ErrorBoundary>
             <AnalysisView className="m:absolute m:inset-0 m:z-20" />
           </ErrorBoundary>

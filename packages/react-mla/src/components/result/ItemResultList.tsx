@@ -24,7 +24,6 @@ interface ItemResultProps {
   result: IQueryResponse
   seeds?: IEntity[]
   className?: string
-  // Asks the service again, when it failed
   onRetry?: () => void
 }
 
@@ -211,14 +210,12 @@ function ItemResultList (props: ItemResultProps) {
 
   const groupKeys = Object.keys(mainEntities)
   const empty = (groupKeys.length + eventGroups.length) === 0
-  // What the service found, before any of it was added: a text with it is a message, and a text without it is an error
+  // A text with hits is a message, a text without them is an error
   const found = result.Entities.length > 0 || (result.Events?.length ?? 0) > 0
   const hasSeedGroups = groupKeys.some(k => k !== last)
-  // The cards that are shown, also an entity that was fetched for and is in the result again
   const shown = Object.values(mainEntities).reduce((n, groups) => n + groups.length, 0) + eventGroups.length
 
   return <div className={props.className}>
-    {/* A service may tell something with what it found, which is then a message and not an error */}
     {result.ErrorMessage && (found ? <ResultNotice message={result.ErrorMessage} /> : <ResultError message={result.ErrorMessage} onRetry={props.onRetry} />)}
     {!empty &&
       <div className="m:flex m:items-center m:justify-between m:px-3 m:pt-3 m:pb-1.5">

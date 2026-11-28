@@ -274,7 +274,7 @@ class ViewService {
     }
 
     if (conf?.propertyConfiguration.FieldType === 'Date') {
-      // A date without a time zone is a local date, and it is shown in local time
+      // A date without a time zone is a local date
       return conf.property?.Value ? toDateAndTimeString(DateTime.fromISO(conf.property?.Value?.toString())) : ''
     }
 

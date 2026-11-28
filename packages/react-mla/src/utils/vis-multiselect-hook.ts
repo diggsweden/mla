@@ -83,7 +83,6 @@ const canvasify = (network: Network, DOMx: number, DOMy: number) => {
 
 const correctRange = (start: number, end: number) => start < end ? [start, end] : [end, start]
 
-// A right click selects what is under the mouse, by its id in the chart, or nothing. The point is where it is in the chart
 export type PointCallback = (id: string | undefined, point: { x: number, y: number }) => void
 
 function useMultiselect (containerRef: RefObject<HTMLElement | null>, network: Network | undefined, selectCallback: (startX: number, endX: number, startY: number, endY: number, ctxMenu: boolean) => void, pointCallback: PointCallback) {
@@ -109,7 +108,7 @@ function useMultiselect (containerRef: RefObject<HTMLElement | null>, network: N
       selectCallback(startX - 5, endX + 5, startY - 5, endY + 5, false)
     }
 
-    // The entity under the mouse, or else the relation. Only that is selected, not the relations of the entity too
+    // Only what is under the mouse, not also the relations of a node as selectNodes does
     const selectPoint = () => {
       const rect = DOMRect.current
       const dom = { x: rect.startX, y: rect.startY }

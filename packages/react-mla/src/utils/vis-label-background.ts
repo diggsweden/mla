@@ -17,13 +17,9 @@ interface Body {
 
 const fixed = new WeakSet<object>()
 
-// The margin of the background around the text, so that the text does not touch its edge
 export const LABEL_MARGIN = { x: 4, top: 2, bottom: 4 }
 
-// vis-network moves the text of a label by its vadjust, but draws the background of the label where the text would be without it.
-// The chart moves the labels of the entities up to their icons, so the background was below the text: the top of the text stuck out
-// and the background stuck out under it, which is seen over a shape with a color and most of all on a label of more than one line.
-// The background is moved as much as the text, and has a small margin around it. All labels share the same class, so it is done once, when the first label is drawn
+// vis-network moves the text of a label by its vadjust, but not its background. All labels share one class, so it is patched once
 export function alignLabelBackgrounds (network: Network) {
   const fix = () => {
     const body = (network as unknown as { body?: Body }).body

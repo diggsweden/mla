@@ -483,7 +483,7 @@ const useMainStore = create<MainState>((set, get) => ({
       PhaseEvents: Object.values(get().phaseEvents),
       GeoFeatures: Object.values(get().geoFeatures),
       Shapes: get().shapes,
-      // The time line and the phase analysis; left out when they have not been used, so that the file is the same as before
+      // Left out when the analysis views have not been used, so that the file is unchanged
       Analysis: useAnalysisStore.getState().serialize(),
       context: get().context
     }
@@ -522,7 +522,6 @@ const useMainStore = create<MainState>((set, get) => ({
       })
     }
 
-    // Files from before the time line and the phase analysis have no Analysis, and keep the setup there is
     if (parsed.Analysis != null && typeof parsed.Analysis === 'object') {
       useAnalysisStore.getState().load(parsed.Analysis)
     }

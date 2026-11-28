@@ -11,7 +11,6 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-// Draws two entities with a relation that points to the second one, and gives where the line was drawn to in the first frame
 async function draw (fix: boolean) {
   const container = document.createElement('div')
   container.style.width = '400px'
@@ -30,7 +29,6 @@ async function draw (fix: boolean) {
   network.redraw()
   await new Promise(resolve => setTimeout(resolve, 50))
   network.destroy()
-  // The line is the first thing that is drawn
   return ends[0]
 }
 
@@ -45,8 +43,7 @@ describe('the line of a relation with an arrow', () => {
   })
 })
 
-// Draws two entities that are only their names, with a relation that points to the second, and gives what was drawn, in order:
-// a fill is the head of the arrow, a text is a name
+// A fill is the arrow head, a text is a name
 async function drawOrder (fix: boolean) {
   const container = document.createElement('div')
   container.style.width = '400px'
@@ -71,7 +68,6 @@ async function drawOrder (fix: boolean) {
 
 describe('the head of an arrow', () => {
   test('is drawn with its line, under the names of the entities', async () => {
-    // Each frame draws the arrow, then the two names
     const drawn = await drawOrder(true)
     expect(drawn.join(',')).toMatch(/^arrow,name,name(,arrow,name,name)*$/)
   })

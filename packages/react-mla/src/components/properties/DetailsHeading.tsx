@@ -9,7 +9,6 @@ import { helpOf } from '../../utils/properties'
 
 export const sectionLabel = 'm:text-[12px] m:font-bold m:tracking-wider m:uppercase m:text-gray-600'
 
-// The heading of the fields in the panel, with the button that shows the explanations of all of them, when any has one
 export default function DetailsHeading (props: { configs: IPropertyConfiguration[] }) {
   const { t } = useTranslation()
   const shown = useAppStore((state) => state.fieldHelp)

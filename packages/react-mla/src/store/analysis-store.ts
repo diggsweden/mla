@@ -6,7 +6,6 @@ import { create } from 'zustand'
 import configService from '../services/configurationService'
 import useMainStore from './main-store'
 
-// The analysis views that are shown instead of the chart
 export type AnalysisView = 'timeline' | 'phase'
 export type LineText = 'title' | 'role' | 'none'
 
@@ -16,9 +15,8 @@ export interface AnalysisGroup {
   EntityTypeIds: string[]
 }
 
-// What the views are built on, and how the phase analysis is set up. It starts from a preset of the configuration
 export interface AnalysisSetup {
-  // The name of the preset it was made from, or '' when the user has changed it
+  // '' when the user has changed it
   Preset: string
   EntityTypeId: string
   LinkTypeId?: string
@@ -29,14 +27,13 @@ export interface AnalysisSetup {
   EmptyPhaseText?: string
 }
 
-// What a view is built on: the type of entity that is an activity, the type of link to the ones that take part, and the property of that link that is the role
 export interface AnalysisSource {
   EntityTypeId: string
   LinkTypeId?: string
   LinkPropertyId?: string
 }
 
-// The days a view covers, as yyyy-MM-dd. Without them it covers the days of all its activities
+// yyyy-MM-dd. Without them a view covers all its activities
 export interface Period {
   From?: string
   To?: string
@@ -44,7 +41,6 @@ export interface Period {
 
 export interface TimelineSettings extends Period {
   Title: string
-  // The time line's own basis, or the one of the configuration while it has not been changed
   Source?: AnalysisSource
   ShowPhases: boolean
   ShowDate: boolean
@@ -64,12 +60,12 @@ export interface PhaseSettings extends Period {
   LongLabel: boolean
 }
 
-// What is kept in the project file. Every part is optional, so that a file without it, or with only some of it, can be read
+// Every part is optional, so that older files and partial ones can be read
 export interface AnalysisFile {
   Setup?: Partial<AnalysisSetup>
   Timeline?: { Chosen?: string[] | null, Excluded?: string[], Settings?: Partial<TimelineSettings> }
   Phase?: { Chosen?: string[] | null, Settings?: Partial<PhaseSettings> }
-  // The notes of each phase, by the id of the phase and the name of the row
+  // By the id of the phase and the name of the row
   Notes?: Record<string, Record<string, string>>
 }
 
@@ -93,10 +89,9 @@ const DEFAULT_PHASE: PhaseSettings = {
   LongLabel: false
 }
 
-// The settings are kept per view, so that opening them in one view does not open them in the other
 const PANEL_KEYS = { selection: 'mla.analysis.selectionOpen', settings: (view: AnalysisView) => 'mla.analysis.settingsOpen.' + view }
 
-// Whether a panel is open is the user's own choice on this computer, not part of the analysis. Until it is made, the panel is as given
+// Kept in localStorage, not in the project file
 export function readPanel (key: string, open: boolean): boolean {
   try {
     const stored = window.localStorage.getItem(key)
@@ -110,17 +105,17 @@ function writePanel (key: string, open: boolean) {
   try {
     window.localStorage.setItem(key, String(open))
   } catch {
-    // The choice is then only kept until the page is closed
+    // Only kept until the page is closed
   }
 }
 
-// The period of a view in a file, where only a day written as yyyy-MM-dd is kept
+// Only a day written as yyyy-MM-dd is kept
 function period (settings?: Partial<Period>): Period {
   const day = (value: unknown) => (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined)
   return { From: day(settings?.From), To: day(settings?.To) }
 }
 
-// The setup of a preset of the configuration, or of the configuration without presets: one group per type of entity
+// Without presets, one group per type of entity
 export function presetSetup (presetName?: string): AnalysisSetup {
   const config = configService.getConfiguration()
   const phase = config.TimeAnalysis?.PhaseAnalysis
@@ -147,10 +142,9 @@ export function presetSetup (presetName?: string): AnalysisSetup {
 interface AnalysisState {
   view?: AnalysisView
   setup?: AnalysisSetup
-  // The chosen entities in their order, or null when nothing has been chosen yet: then all that take part are shown
+  // null until the user chooses, and then all that take part are shown
   timelineChosen: string[] | null
   phaseChosen: string[] | null
-  // The activities that are left out of the time line
   excluded: string[]
   notes: Record<string, Record<string, string>>
   timeline: TimelineSettings
@@ -162,7 +156,6 @@ interface AnalysisState {
   close: () => void
   getSetup: () => AnalysisSetup
   getTimelineSource: () => AnalysisSource
-  // A change of the setup makes it the user's own
   changeSetup: (patch: Partial<AnalysisSetup>) => void
   applyPreset: (name: string) => void
   setChosen: (view: AnalysisView, keys: string[]) => void
@@ -171,7 +164,6 @@ interface AnalysisState {
   setTimeline: (patch: Partial<TimelineSettings>) => void
   setPhase: (patch: Partial<PhaseSettings>) => void
   setSelectionOpen: (open: boolean) => void
-  // Opens or closes the settings of the view that is shown
   setSettingsOpen: (open: boolean) => void
   serialize: () => AnalysisFile | undefined
   load: (file?: AnalysisFile) => void
@@ -189,7 +181,6 @@ const useAnalysisStore = create<AnalysisState>((set, get) => ({
   timeline: { ...DEFAULT_TIMELINE },
   phase: { ...DEFAULT_PHASE },
   selectionOpen: readPanel(PANEL_KEYS.selection, true),
-  // The settings are set once and the document is read many times, so it gets the room
   settingsOpen: { timeline: readPanel(PANEL_KEYS.settings('timeline'), false), phase: readPanel(PANEL_KEYS.settings('phase'), false) },
 
   open: (view) => { set({ view }) },
@@ -243,7 +234,7 @@ const useAnalysisStore = create<AnalysisState>((set, get) => ({
     set({ settingsOpen: { ...get().settingsOpen, [view]: open } })
   },
 
-  // Nothing is written when the views have not been used, so that such a file is the same as before
+  // Nothing is written when the views have not been used, so that such a file is unchanged
   serialize: () => {
     const s = get()
     const untouched = s.setup == null && s.timelineChosen == null && s.phaseChosen == null && s.excluded.length === 0 &&
@@ -261,7 +252,7 @@ const useAnalysisStore = create<AnalysisState>((set, get) => ({
     }
   },
 
-  // A file from before the views, or one with parts missing or wrong, gets the defaults for what it lacks
+  // Older files, and missing or wrong parts, get the defaults
   load: (file) => {
     const list = (value: unknown): string[] | null => (Array.isArray(value) ? value.filter((x): x is string => typeof x === 'string') : null)
     const setup = file?.Setup != null && typeof file.Setup === 'object' && typeof file.Setup.EntityTypeId === 'string'

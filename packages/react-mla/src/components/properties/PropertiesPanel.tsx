@@ -26,7 +26,6 @@ interface Props {
   className?: string
 }
 
-// What an item in the chart is called, and what it is, as the panel and its list show it
 interface Described {
   id: string
   kind: 'entity' | 'link' | 'event'
@@ -35,7 +34,6 @@ interface Described {
   icon: string
   color?: string
   source?: string
-  // What the header says under the name, when it is not the type
   subtitle?: string
 }
 
@@ -43,7 +41,6 @@ function describe (id: string, t: (key: string) => string): Described | undefine
   const state = useMainStore.getState()
   const entity = state.getCurrentEntity(id)
   if (entity != null) {
-    // The icon and color the chart gives it, also by the rules of the view
     const view = viewService.getView(entity.TypeId, entity.GlobalType)
     const rule = viewService.getRule(entity, useAppStore.getState().currentViewConfiguration)
     return { id, kind: 'entity', name: nameOf(entity), type: configService.getTypeName(entity), icon: rule?.Icon ?? view.Icon, color: entity.Color ?? rule?.Color ?? view.Color, source: entity.SourceSystemId }
@@ -52,15 +49,13 @@ function describe (id: string, t: (key: string) => string): Described | undefine
   if (link != null) {
     const from = state.getCurrentEntity(link.FromEntityId + link.FromEntityTypeId)
     const to = state.getCurrentEntity(link.ToEntityId + link.ToEntityTypeId)
-    // A relation is named by its own label, or its type, and the line below tells which entities it is between and which way it points,
-    // so that it is not taken for one of them
+    // The line below names its entities, so that a relation is not taken for one of them
     const typeName = configService.getTypeName(link)
     const own = link.LabelShort?.trim()
     const name = own ? own : typeName
     const arrow = link.Direction === 'TO' ? ' → ' : link.Direction === 'FROM' ? ' ← ' : link.Direction === 'BOTH' ? ' ↔ ' : ' – '
     const between = from != null && to != null ? nameOf(from) + arrow + nameOf(to) : typeName
-    // In the header, where the panel shows whom it is between, the type is enough. It does not say the name again,
-    // as for a type that is called Relation, and then says whom it is between
+    // The header does not repeat the name, as for a type called Relation
     const kind = own && own !== typeName ? typeName : t('a relation')
     return { id, kind: 'link', name, type: own && own !== typeName ? typeName + ' · ' + between : between, subtitle: kind !== name ? kind : between, icon: 'link', source: link.SourceSystemId }
   }
@@ -100,7 +95,6 @@ function Badge (props: { icon: string, color?: string, size?: number }) {
   )
 }
 
-// The version of an item that is shown, when it is not the latest: when it holds, and what the latest has in its fields instead
 function olderVersion (item: IChartBase, history: IChartBase[] | undefined, yes: string, no: string) {
   const latest = history?.at(-1)
   if (latest == null || latest.InternalId === item.InternalId) {
@@ -112,7 +106,6 @@ function olderVersion (item: IChartBase, history: IChartBase[] | undefined, yes:
   return { latest, later }
 }
 
-// The panel of properties to the right of the chart: what is selected, one at a time, or a list when more are
 function PropertiesPanel (props: Props) {
   const { t } = useTranslation()
   const config = configService.getConfiguration()
@@ -123,7 +116,7 @@ function PropertiesPanel (props: Props) {
   const entityCount = useMainStore((state) => Object.keys(state.entities).length)
   const linkCount = useMainStore((state) => Object.keys(state.links).length)
   const setDate = useMainStore((state) => state.setDateAndTime)
-  // The panel changes with the data too, such as a name that is changed, and with the date, which decides the version that is shown
+  // Re-render on data changes, and on the date, which decides the version shown
   useMainStore((state) => state.entities)
   useMainStore((state) => state.links)
   useMainStore((state) => state.currentDate)
@@ -134,12 +127,11 @@ function PropertiesPanel (props: Props) {
   const setClosed = useAppStore((state) => state.setPropertiesClosed)
   const setFocusedId = useAppStore((state) => state.setFocusedId)
 
-  // The one of several selected that is opened from the list, and the one the pointer is on in the list
   const [opened, setOpened] = useState<string>()
   const [hovered, setHovered] = useState<string>()
   const [confirmDelete, setConfirmDelete] = useState(false)
 
-  // Selecting something opens a closed panel again. A click on the chart that selects nothing leaves it closed
+  // A click on the chart that selects nothing leaves a closed panel closed
   const [selection, setSelection] = useState(selectedIds)
   if (selection !== selectedIds) {
     setSelection(selectedIds)
@@ -151,7 +143,6 @@ function PropertiesPanel (props: Props) {
   const showList = many && display == null
   const visible = !closed && (selectedIds.length > 0 || pinned)
 
-  // The chart shows which of the selected the panel is about
   const focus = hovered ?? display
   useEffect(() => {
     setFocusedId(focus)
@@ -168,7 +159,6 @@ function PropertiesPanel (props: Props) {
   const older = item != null ? olderVersion(item, history, t('yes'), t('no')) : undefined
   const index = display ? selectedIds.indexOf(display) : -1
 
-  // The selected, entities first and then relations and events, each with a heading when there is more than one kind
   const describedAll = showList ? selectedIds.map(id => describe(id, t)).filter((d): d is Described => d != null) : []
   const listGroups = ([
     { kind: 'entity', title: t('n entities', { count: describedAll.filter(d => d.kind === 'entity').length }) },
@@ -213,7 +203,7 @@ function PropertiesPanel (props: Props) {
 
   return (
     <aside aria-label={t('properties panel')} className={'m:flex m:flex-col m:ease-in-out m:duration-300 m:bg-white ' + (visible
-      // A soft shadow to the left lifts the panel off the chart, only while it is seen, so that a hidden one leaves no trace at the edge
+      // Only while visible, so that a hidden panel leaves no shadow at the edge
       ? 'm:translate-x-0 m:shadow-[-8px_0_20px_-6px_rgba(28,36,48,0.22)] '
       : 'm:translate-x-full ') + props.className}>
       <div className="m:flex m:items-center m:gap-2 m:px-3 m:py-2.5 m:border-b m:border-gray-200 m:select-none">
@@ -275,7 +265,6 @@ function PropertiesPanel (props: Props) {
         {link && <LinkProperties key={link.InternalId} link={link} later={older?.later} />}
         {item && config.TimeAnalysis &&
           <HistoryProperties
-            // Each item starts with its own open and closed parts
             key={getId(item)}
             className="m:w-full"
             entityId={entity ? getId(entity) : undefined}

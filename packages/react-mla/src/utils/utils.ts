@@ -53,7 +53,7 @@ function filterEntityIntegrations (integrations: IQueryIntegration[], selectedTy
     }
 
     if (integration.Parameters.EntityConfiguration === 'OR') {
-      // Exactly one of the types the service takes is selected, in a number it takes. Other types are not sent to it and do not matter
+      // OR: exactly one of the types is selected, in a number it takes. Other types are not sent
       const present = integration.Parameters.EntityTypes.filter(c => selectedTypes.includes(c.TypeId))
       return present.length === 1 && configFulfilled(selectedTypes, present[0])
     } else {

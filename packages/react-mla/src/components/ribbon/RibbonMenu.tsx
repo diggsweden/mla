@@ -31,7 +31,7 @@ function RibbonMenu () {
   const setShapeTool = useAppStore((state) => state.setShapeTool)
 
   function showTab (tab: Tab) {
-    // The phase analysis and the event flow belong to the analysis tab: another tab shows the chart again
+    // Another tab than Analysis shows the chart again
     if (tab !== 'analysis') {
       useAnalysisStore.getState().close()
     }

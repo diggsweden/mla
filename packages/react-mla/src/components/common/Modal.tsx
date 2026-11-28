@@ -18,16 +18,13 @@ interface ModalProps {
   wide?: boolean
   children?: React.ReactNode
   sidebar?: React.ReactNode
-  // The text of the button that does what the dialog is for, instead of Save
   positiveLabel?: string
-  // The dialog keeps to the height of the window: its heading and buttons are always seen, and its content scrolls between them.
-  // The content then gives which part of it scrolls
+  // Keeps the heading and buttons in view, and lets the content choose which part scrolls
   fitScreen?: boolean
-  // A note beside the buttons, such as what is left to fill in
   footerNote?: React.ReactNode
 }
 
-// The buttons at the bottom of a dialog: the same size wherever the dialog is opened, and wide enough to be easy to hit
+// A dialog inherits the font size of where it is rendered, smaller in the ribbon
 const footerButton = 'm:text-[14px] m:leading-5 m:min-w-20 m:py-1.5'
 
 function Modal (props: ModalProps) {
@@ -84,14 +81,12 @@ function Modal (props: ModalProps) {
                 </div>}
                 <div className={'m:grow m:flex m:flex-col m:justify-between' + (props.fitScreen ? ' m:min-h-0' : '')}>
                   {props.children}
-                  {/* The buttons have their own size of text, as a dialog takes the size of where it is opened, like the smaller one of the ribbon */}
                   {props.mode !== 'ok' && props.onPositive && props.onNegative &&
                     <div className="m:flex m:justify-end m:items-center m:p-3 m:gap-x-2 m:border-t m:border-gray-200 m:shrink-0">
                       {props.footerNote != null && <div className="m:mr-auto m:text-left">{props.footerNote}</div>}
                       <Button dataModalHide='defaultModal' disabled={props.valid != null ? !props.valid : false} onClick={props.onPositive} className={footerButton}>
                         {props.positiveLabel ?? (props.mode === 'save' ? t('save') : t('yes'))}
                       </Button>
-                      {/* Cancelling is always possible, also when what is filled in is not valid */}
                       <Button dataModalHide='defaultModal' onClick={props.onNegative} type="secondary" className={footerButton}>
                         {props.mode === 'save' ? t('cancel') : t('no')}
                       </Button>

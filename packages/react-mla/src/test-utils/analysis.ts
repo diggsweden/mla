@@ -8,7 +8,7 @@ import { person } from './setup'
 
 export const at = (iso: string) => DateTime.fromISO(iso)
 
-// An activity of the test configuration: Händelse with Rubrik and Beskrivning
+// Händelse with Rubrik and Beskrivning
 export function activity (id: string, title: string, date: DateTime, extra: Partial<IEntity> = {}): IEntity {
   return person(id, { handelseE1: title, handelseE2: title + ' (beskrivning)' }, { TypeId: 'handelse', DateFrom: date, DateTo: date, ...extra })
 }

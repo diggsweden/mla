@@ -16,7 +16,7 @@ import { initServices, person } from '../../test-utils/setup'
 import type { IPropertyConfiguration } from '../../interfaces/configuration'
 import queryService from '../../services/queryService'
 
-// The test configuration is in English, and has the search Sök person with Personnummer, which takes only digits
+// The test configuration has Sök person, whose Personnummer takes only digits
 beforeAll(async () => {
   await initServices()
 })
@@ -82,7 +82,6 @@ describe('the results', () => {
     await expect.element(screen.getByRole('button', { name: 'Add Anna Berg to the chart' })).toBeInTheDocument()
     await screen.unmount()
 
-    // A service that failed and found nothing can be asked again
     const failed = await render(<ItemResultList result={{ Entities: [], Links: [], Events: [], ErrorMessage: '503 Service Unavailable' }} onRetry={retry} />)
     await expect.element(failed.getByRole('alert').getByText('503 Service Unavailable')).toBeInTheDocument()
     await failed.getByRole('button', { name: 'Try again' }).click()
@@ -125,7 +124,6 @@ describe('a fetch', () => {
     })
     const screen = await render(<ExploreTool />)
     await expect.element(screen.getByText('Fetching for 1 selected')).toBeInTheDocument()
-    // The name is made from the properties when the entity is added
     await expect.element(screen.getByText('Anna', { exact: true })).toBeInTheDocument()
     expect(screen.getByText(/Storgatan/).elements()).toHaveLength(0)
   })

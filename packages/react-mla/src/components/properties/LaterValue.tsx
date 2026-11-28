@@ -5,7 +5,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-// A field of an older version: when the latest version has another value, the field gets a light yellow tone and the value below it
+// Marks a field of an older version whose value differs in the latest one
 function LaterValue (props: { later?: string, children: ReactNode }) {
   const { t } = useTranslation()
   if (props.later == null) {
