@@ -32,7 +32,6 @@ interface History {
   event?: IPhaseEvent
 }
 
-// The background and text of a phase: its own color, softened, or the one phases have always had
 const phaseColors = (event?: IPhaseEvent) => (event?.Color != null ? phaseStyle(event.Color) : { background: 'rgb(68, 105, 149)', color: '#ffffff' })
 
 function ActivityTool (props: Props) {
@@ -234,9 +233,7 @@ function ActivityTool (props: Props) {
 
   return (
     <div className={props.className}>
-      {/* The time interval of the timeline, which this flow follows */}
       <TimeIntervalPicker />
-      {/* With an activity type, the flow shows its activities, and the changes of the other entities and relations when asked to */}
       {type &&
         <label className="m:flex m:items-center m:gap-2 m:px-3 m:py-2.5 m:border-b m:border-gray-200 m:text-[12px] m:cursor-pointer">
           <input type="checkbox" checked={showAll} onChange={() => { setShowAll(!showAll) }} className="m:w-4 m:h-4 m:accent-primary" />
@@ -247,7 +244,6 @@ function ActivityTool (props: Props) {
         {historyView.map(function (m, i) {
           if (m.separator && m.rubrik) {
             return (
-              // A phase has its own color, or the one of the theme
               <li key={i} className="m:flex m:items-center m:gap-2 m:mb-2 m:mt-1 m:rounded-md" style={{ background: phaseColors(m.event).background, color: phaseColors(m.event).color }}>
                 <button type="button" title={t('show phase')} onClick={() => { if (m.event != null) setEventTime(m.event, i) }}
                   className="m:flex m:flex-1 m:items-baseline m:justify-between m:gap-2 m:min-w-0 m:pl-2.5 m:py-1.5 m:text-left m:cursor-pointer">
@@ -261,7 +257,6 @@ function ActivityTool (props: Props) {
               </li>
             )
           } else if (m.separator) {
-            // The date the chart shows now
             return (
               <li key={i} ref={ref} className="m:flex m:items-center m:gap-2 m:my-1.5 m:cursor-default">
                 <span className="m:flex-1 m:h-0.5 m:bg-primary" />

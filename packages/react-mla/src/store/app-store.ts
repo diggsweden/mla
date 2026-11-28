@@ -14,17 +14,15 @@ import type { ShapeType } from '../interfaces/data-models/shape'
 export type Tab = 'archive' | 'start' | 'search find' | 'analysis' | 'draw' | 'select' | 'look feel' | 'show' | 'map'
 export type Tool = 'search' | 'explore' | 'import' | 'activity'
 
-// A relation to be made between two entities, by their ids in the chart. A drawn one points to the entity it ended on,
-// and it can be of the types given, or else of any type that can be between the two
+// Ids in the chart. A drawn relation points to where it ended. Without typeIds, any type that fits
 export interface LinkRequest { from: string, to: string, typeIds?: string[], drawn?: boolean }
 
-// An entity to be made. Every request has its own key, so that the dialog starts over also for the same type
+// Each request has its own key, so that the dialog starts over also for the same type
 export interface EntityRequest { typeId: string, position?: { x: number, y: number }, key: number }
 let entityRequests = 0
 
 interface AppState {
   contextmenuPosition: { x: number, y: number } | undefined
-  // Where in the chart the menu was opened, for what is made there
   contextmenuChartPosition: { x: number, y: number } | undefined
   showContextMenu: (x: number, y: number, chart?: { x: number, y: number }) => void
   hideContextMenu: () => void
@@ -53,27 +51,24 @@ interface AppState {
   // The type of shape that is drawn on the chart next, and the text that is being written
   shapeTool: ShapeType | undefined
   setShapeTool: (type?: ShapeType) => void
-  // The panel of properties: fastened open also when nothing is selected, or closed until something else is selected
+  // Pinned keeps the panel open when nothing is selected, closed hides it until the next selection
   propertiesPinned: boolean
   setPropertiesPinned: (pinned: boolean) => void
   propertiesClosed: boolean
   setPropertiesClosed: (closed: boolean) => void
-  // The explanations of the fields in the panel, all shown or each opened by itself. Kept on the computer
+  // Kept in localStorage
   fieldHelp: boolean
   setFieldHelp: (shown: boolean) => void
-  // The one of the selected items that the panel shows, or that the pointer is on in its list, which the chart shows more clearly
+  // The selected item that the panel shows or that is hovered in its list
   focusedId: string | undefined
   setFocusedId: (id?: string) => void
-  // A relation is drawn by dragging from one entity to another
   linkTool: boolean
   setLinkTool: (on: boolean) => void
-  // The entity a relation is drawn from when it was started from the menu: the line follows the mouse until another entity is clicked
+  // Set when drawing is started from the context menu
   linkFrom: string | undefined
   startLinkFrom: (id: string) => void
-  // The entities a relation is to be made between, by their ids in the chart, until it is made or cancelled
   drawnLink: LinkRequest | undefined
   setDrawnLink: (link?: LinkRequest) => void
-  // An entity to be made, by its type, and where in the chart when it was asked for from there, until it is made or cancelled
   entityRequest: EntityRequest | undefined
   requestEntity: (request?: { typeId: string, position?: { x: number, y: number } }) => void
   editingShapeId: string | undefined
@@ -90,7 +85,6 @@ interface AppState {
   setHistoryMode: (value: boolean) => void
 }
 
-// Whether the panel of properties is fastened is the user's own choice on this computer
 const PINNED_KEY = 'mla.properties.pinned'
 const HELP_KEY = 'mla.properties.help'
 function readFlag (key: string): boolean {

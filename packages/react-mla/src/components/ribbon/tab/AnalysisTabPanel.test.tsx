@@ -10,7 +10,6 @@ import useAppStore from '../../../store/app-store'
 import useAnalysisStore from '../../../store/analysis-store'
 import { initServices } from '../../../test-utils/setup'
 
-// The test configuration is in English
 beforeAll(async () => {
   await initServices()
 })
@@ -49,7 +48,6 @@ describe('the time line, the phase analysis and the event flow', () => {
     expect(useAppStore.getState().historyMode).toBe(true)
     expect(useAppStore.getState().selectedTool).toBe('activity')
 
-    // Closing the time line again leaves the views closed
     await screen.getByRole('button', { name: 'Timeline' }).click()
     expect(useAppStore.getState().historyMode).toBe(false)
     expect(useAnalysisStore.getState().view).toBeUndefined()

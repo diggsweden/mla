@@ -9,16 +9,14 @@ import configService from '../services/configurationService'
 import useMainStore from '../store/main-store'
 import { filterEntityIntegrations, getId } from './utils'
 
-// What is done to the selected entities and relations, from the ribbon and from the menu of the chart
+// Shared by the ribbon and the context menu
 
-// The color of the icons of the entities and of the lines of the relations, or the color of the view when it is reset
 export function setIconColor (entities: IEntity[], links: ILink[], color: string | undefined) {
   const { updateEntity, updateLink } = useMainStore.getState()
   updateEntity(...entities.map(e => produce(e, draft => { draft.Color = color })))
   updateLink(...links.map(e => produce(e, draft => { draft.Color = color })))
 }
 
-// A ring of the color around the entities, and the relations marked with it
 export function setContourColor (entities: IEntity[], links: ILink[], color: string | undefined) {
   const { updateEntity, updateLink } = useMainStore.getState()
   updateEntity(...entities.map(e => produce(e, draft => {
@@ -32,7 +30,7 @@ export function setLinkStyle (links: ILink[], style: LinkDashStyle | undefined) 
   useMainStore.getState().updateLink(...links.map(e => produce(e, draft => { draft.Style = style })))
 }
 
-// Shows or hides the entities on the map, in all their versions. Only those with a position can be on it
+// In all their versions. Only those with a position can be on the map
 export function setShownOnMap (entities: IEntity[], show: boolean) {
   const state = useMainStore.getState()
   const change = [] as IEntity[]
@@ -46,7 +44,6 @@ export function setShownOnMap (entities: IEntity[], show: boolean) {
   state.updateEntity(...change)
 }
 
-// Adds all entities of the type to the selection
 export function selectType (typeId: string) {
   const state = useMainStore.getState()
   const ids = Object.values(state.entities).filter(e => e[0].TypeId === typeId).map(e => getId(e[0]))
@@ -55,7 +52,7 @@ export function selectType (typeId: string) {
 
 interface ChartEdge { id?: string | number, from?: string | number, to?: string | number, hidden?: boolean }
 
-// The entities next to the selected ones in the chart, and the relations to them, as ids in the chart. Hidden ones are left out
+// Ids in the chart, hidden ones left out
 export function neighboursOf (ids: string[], edges: ChartEdge[]): string[] {
   const selected = new Set(ids)
   const result = new Set<string>()
@@ -72,12 +69,10 @@ export function neighboursOf (ids: string[], edges: ChartEdge[]): string[] {
   return [...result]
 }
 
-// The entities at the ends of the relations, as ids in the chart
 export function endsOf (links: ILink[]): string[] {
   return [...new Set(links.flatMap(l => [l.FromEntityId + l.FromEntityTypeId, l.ToEntityId + l.ToEntityTypeId]))]
 }
 
-// A service that fetches from the selected entities: how many of them it is sent, and why it cannot be used when it cannot
 export interface ServiceChoice {
   service: IQueryIntegration
   count: number
@@ -86,8 +81,7 @@ export interface ServiceChoice {
 
 type Translate = (key: string, options?: Record<string, unknown>) => string
 
-// The services that take any of the types of the selected entities. Those that cannot be used with what is selected say why,
-// by the number of each type they take, and for those that take one type or another, that it is one of them at a time
+// A service that can not be used with the selection says why, by the Min and Max of its types, or that OR takes one type at a time
 export function serviceChoices (services: IQueryIntegration[], entities: IEntity[], t: Translate): ServiceChoice[] {
   const types = entities.map(e => e.TypeId)
   const typeName = (typeId: string) => configService.getEntityConfiguration(typeId)?.Name ?? typeId

@@ -8,13 +8,12 @@ import useMainStore, { type IntervalType } from '../../store/main-store'
 import { toDateString } from '../../utils/date'
 import DateField from '../common/DateField'
 
-// The day of a date input, yyyy-MM-dd, as the start of that day where the user is
+// yyyy-MM-dd as the start of that day in local time
 function dayOf (value: string): DateTime | undefined {
   const date = DateTime.fromISO(value)
   return value !== '' && date.isValid ? date : undefined
 }
 
-// The period of the time line: the day it starts and the length of the step, or a period of its own
 function TimeIntervalPicker () {
   const { t } = useTranslation()
   const date = useMainStore((state) => state.currentDate)
@@ -29,7 +28,6 @@ function TimeIntervalPicker () {
   const field = 'm:w-full m:box-border m:bg-white m:border m:border-gray-300 m:text-gray-900 m:text-[14px] m:rounded m:px-1.5 m:py-1 m:focus:ring-blue-500 m:focus:border-blue-500 m:read-only:bg-gray-100'
 
   return (
-    // The same room at the sides as the flow below it, and the same fields of dates as everywhere
     <section aria-label={t('select time interval')} className="m:grid m:grid-cols-2 m:gap-x-2 m:gap-y-1 m:px-3 m:pt-3 m:pb-3 m:border-b m:border-gray-200">
       <label htmlFor="interval-from" className={label}>{t('from')}</label>
       <label htmlFor="interval-to" className={label}>{t('to')}</label>

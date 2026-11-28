@@ -35,7 +35,6 @@ function label (thing: IChartBase) {
   return thing.LabelShort == null || thing.LabelShort === '' ? viewService.getShortName(thing) : thing.LabelShort
 }
 
-// The icon and the color of an entity, as the chart shows it
 function Badge (props: { entity: IEntity, size: number }) {
   const view = viewService.getView(props.entity.TypeId, props.entity.GlobalType)
   return (
@@ -45,7 +44,6 @@ function Badge (props: { entity: IEntity, size: number }) {
   )
 }
 
-// What is related to an entity of the result: the label of the link, its direction and the entity, and what is related to that in turn
 function Related (props: InternalProps) {
   const { t } = useTranslation()
   const { item } = props
@@ -107,7 +105,6 @@ function ItemResult (props: Props) {
         <Badge entity={props.item.primary} size={26} />
         <span className="m:flex m:flex-col m:min-w-0 m:flex-1">
           <span className="m:text-[13px] m:font-semibold m:truncate">{label(props.item.primary)}</span>
-          {/* The link to what it was fetched for, such as a role, after the type */}
           <span className="m:text-[11px] m:text-gray-600 m:truncate">{configService.getTypeName(props.item.primary) + (props.item.links[0] != null ? ' · ' + (label(props.item.links[0]) || t('linked')) : '')}</span>
         </span>
         {canAdd &&

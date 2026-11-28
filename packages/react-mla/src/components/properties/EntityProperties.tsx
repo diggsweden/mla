@@ -19,7 +19,7 @@ import { useTranslation } from 'react-i18next'
 
 interface Props {
   entity: IEntity
-  // When an older version is shown: what the latest version has instead, by the field
+  // The values of the latest version, when an older one is shown
   later?: Record<string, string>
 }
 

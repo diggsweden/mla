@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: EUPL-1.2
 
-// The red, green and blue of a color written as #rgb, #rrggbb or rgb(r, g, b), or undefined for any other color
+// #rgb, #rrggbb or rgb(r, g, b), else undefined
 function channels (color: string): [number, number, number] | undefined {
   const value = color.trim()
   const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value)
@@ -17,11 +17,9 @@ function channels (color: string): [number, number, number] | undefined {
   return undefined
 }
 
-// How much of its own color a phase shows, mixed with white, so that it looks soft
 export const PHASE_OPACITY = 0.1
 
-// The color of text that can be read on a background: black on light colors and white on dark ones.
-// A background that is partly transparent is read as it looks over white
+// A partly transparent background is read as it looks over white
 export function textColorOn (background: string, opacity = 1): string {
   const rgb = channels(background)
   if (rgb == null) {
@@ -32,18 +30,15 @@ export function textColorOn (background: string, opacity = 1): string {
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
   })
   const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-  // The text that has the most contrast with the background
   return luminance > 0.179 ? '#111827' : '#ffffff'
 }
 
-// A color as it looks when it is partly transparent over white, or the color as it is when it can not be read.
-// It is solid, so that nothing behind it shows through
+// Solid, so that nothing behind it shows through
 export function overWhite (color: string, opacity: number): string {
   const rgb = channels(color)
   return rgb == null ? color : `rgb(${rgb.map(c => Math.round(c * opacity + 255 * (1 - opacity))).join(', ')})`
 }
 
-// The background and the text of a phase with a color of its own
 export function phaseStyle (color: string): { background: string, color: string } {
   return { background: overWhite(color, PHASE_OPACITY), color: textColorOn(color, PHASE_OPACITY) }
 }

@@ -8,13 +8,13 @@ interface IPhaseGroupConfiguration {
   EntityTypeIds: string[]
 }
 
-// A setup that the user can start from, such as Crime scripting. Everything in it can be changed in the view
+// A setup the user can start from, such as Crime scripting
 interface IPhasePresetConfiguration {
   Name: string
   Labels?: {
     // The heading of the phases, such as Akt
     Phase?: string
-    // The text of a phase without activities, such as Kunskapslucka
+    // Shown in a phase without activities, such as Kunskapslucka
     EmptyPhase?: string
   }
   Groups?: IPhaseGroupConfiguration[]
@@ -22,7 +22,7 @@ interface IPhasePresetConfiguration {
   NoteRows?: string[]
 }
 
-// Phases that are added together with Lägg till fas
+// Phases that are added together from the phase dialog
 interface IPhaseTemplateConfiguration {
   Name: string
   Phases: string[]

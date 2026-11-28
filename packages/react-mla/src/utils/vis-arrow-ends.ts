@@ -27,10 +27,7 @@ interface Body {
   emitter?: { on: (event: string, callback: (ctx: CanvasRenderingContext2D) => void) => void }
 }
 
-// With arrowStrikethrough off, vis-network ends a line where its arrow starts, but finds that point only when it draws the arrows,
-// which is after the lines. A line is so drawn to where the arrow was in the frame before, or to the middle of the entity when the edge is new
-// or was just changed, as when it is selected and grows wider. When only one frame is drawn, the line then sticks out in front of the arrow.
-// The ends of the lines are found before the lines are drawn, the same way vis-network finds them
+// With arrowStrikethrough off, vis-network ends a line where its arrow starts, but finds that point only after the lines are drawn. A line drawn in a single frame, as when an edge is selected, then sticks out in front of the arrow
 export function alignArrowEnds (network: Network) {
   const body = (network as unknown as { body?: Body }).body
   body?.emitter?.on('beforeDrawing', (ctx) => {
@@ -43,7 +40,7 @@ export function alignArrowEnds (network: Network) {
       if (values.hidden === true || values.arrowStrikethrough !== false) {
         continue
       }
-      // A curve is found from the ends of the line, so both ends are first set back to the entities, as vis-network does
+      // A curve is computed from the ends, so both are reset first, as vis-network does
       type.fromPoint = type.from
       type.toPoint = type.to
       const viaNode = type.getViaNode()
@@ -60,8 +57,7 @@ interface Renderer {
   _drawArrows?: (ctx: CanvasRenderingContext2D) => void
 }
 
-// vis-network draws the lines, then the entities with their names, and the arrows last, so that an arrow was drawn over the name
-// of an entity that its line went under. The arrows are drawn with their lines instead, under the entities
+// vis-network draws the arrows after the entities, over the labels that their lines go under
 export function drawArrowsWithLines (network: Network) {
   const renderer = (network as unknown as { renderer?: Renderer }).renderer
   const drawEdges = renderer?._drawEdges

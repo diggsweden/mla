@@ -4,8 +4,7 @@
 
 import { type RefObject, useEffect } from 'react'
 
-// Calls the callback when one of the keys is pressed in the element, except when typing in an input.
-// Control is Ctrl, or ⌘ on a Mac
+// Calls the callback when one of the keys is pressed in the element, except when typing in an input. Control is Ctrl or ⌘
 export default function useKeyDown (callback: () => void, ref: RefObject<HTMLElement | null>, keys: string[], requireControl?: boolean) {
   useEffect(() => {
     const element = ref.current

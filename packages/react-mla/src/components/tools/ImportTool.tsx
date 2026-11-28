@@ -8,7 +8,6 @@ import useSearchStore from '../../store/search-state'
 import { useTranslation } from 'react-i18next'
 import { LoadingResults, primaryButton } from './ToolParts'
 
-// An import of a file, which the function of the import in the configuration reads: the file is dropped or chosen, and what it held is shown as results
 function ImportTool () {
   const { t } = useTranslation()
   const selectedTool = useSearchStore((state) => state.importTool)

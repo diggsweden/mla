@@ -17,7 +17,6 @@ interface Props {
   actors: Record<string, Actor>
   phases: Phase[]
   settings: TimelineSettings
-  // The first and the last day the user chose, which the axis then goes from and to
   from?: DateTime
   to?: DateTime
 }
@@ -26,30 +25,27 @@ const LABEL_W = 270
 const LANE_H = 76
 const LINE_Y = 45
 const DATE_W = 80
-// The space before the first day, so that an event early on the first day, its ring and its date, are not hidden under the names
+// Room before the first day, so that an early event is not hidden under the names
 const PAD = 48
 const PHASE_COLORS = ['m:bg-blue-50 m:text-blue-950', 'm:bg-red-50 m:text-red-900', 'm:bg-gray-100 m:text-gray-700']
 
 const centre = (lane: number) => lane * LANE_H + LINE_Y + 1
 
-// The events of the chosen actors in order of time: one line per actor, each event on its time, with its relations to the actors as strokes
 function TimelineDocument (props: Props) {
   const { t, i18n } = useTranslation()
   const { activities, lanes, actors, phases, settings } = props
-  // The event the pointer or the keyboard is on, whose information is shown
   const [hover, setHover] = useState<{ key: string, style: CSSProperties }>()
   const hovered = hover?.key
   const tipId = useId()
   const show = (key: string, ring: HTMLElement) => { setHover({ key, style: placeInfo(ring) }) }
   const hide = () => { setHover(undefined) }
 
-  // The information stays where it was put, so it is closed when the time line is scrolled
+  // The info is placed once, so it is closed when the time line is scrolled
   useEffect(() => {
     if (hover == null) return
     window.addEventListener('scroll', hide, true)
     return () => { window.removeEventListener('scroll', hide, true) }
   }, [hover])
-  // Day and month in the language of MLA
   const locale = i18n.language
   const DAY_W = settings.DayWidth
   const laneOf = new Map(lanes.map((key, i) => [key, i]))
@@ -71,11 +67,9 @@ function TimelineDocument (props: Props) {
   const xOf = (d: DateTime) => d.toLocal().diff(start, 'days').days * DAY_W
   const label = (key: string) => (settings.LongLabel ? actors[key]?.longName : actors[key]?.name) ?? key
 
-  // More hours on the axis the wider a day is
   const step = DAY_W >= 900 ? 1 : DAY_W >= 450 ? 3 : 6
   const hours = Array.from({ length: 23 }, (_, i) => i + 1).filter(h => h % step === 0)
 
-  // A label that would cover the one before it on the same line is lifted one step
   const lastLabelX = new Map<string, number[]>()
 
   const drawn = shown.map(a => {
@@ -98,7 +92,7 @@ function TimelineDocument (props: Props) {
       lastLabelX.set(key, levels)
       return level
     }
-    // The date never sits on a stroke: above the ring when the strokes go down, below when they go up, beside it when both
+    // Keep the date off the strokes
     const goesUp = others.some(r => r.lane < main)
     const goesDown = others.some(r => r.lane > main)
     let dateStyle: CSSProperties
@@ -112,7 +106,6 @@ function TimelineDocument (props: Props) {
       dateStyle = { left: x + 17, top: centre(main) - 8, textAlign: 'left', zIndex: 10 }
     }
 
-    // The arrow heads: at the actor when the relation points to it, at the ring when it points to the event
     const arrows: Array<{ down: boolean, y: number }> = []
     if (settings.ShowArrows) {
       for (const r of others) {
@@ -126,7 +119,6 @@ function TimelineDocument (props: Props) {
       }
     }
 
-    // What a stroke stands for, centred on it, half way between two lines
     const towards = (from: number, to: number) => centre(from) + (to > from ? LANE_H / 2 : -LANE_H / 2)
     let tags: Array<{ text: string, y: number }> = []
     if (settings.LineText === 'title' && others.length > 0) {
@@ -186,7 +178,6 @@ function TimelineDocument (props: Props) {
 
         <div className="m:relative m:z-0" style={{ marginLeft: PAD, width: plotW, height: lanes.length * LANE_H }}>
           {lanes.map((key, i) => (
-            // The line of the actor goes from its name out to the right, and the rings of its events sit on it
             <div key={key} className="m:absolute m:right-0 m:h-0.5 m:rounded-sm m:bg-gray-400" style={{ left: -18 - PAD, top: i * LANE_H + LINE_Y }} />
           ))}
           {drawn.map(d => (
@@ -222,7 +213,6 @@ function TimelineDocument (props: Props) {
 
 const INFO_W = 320
 
-// The nearest element that scrolls, whose edges the information has to stay inside
 function scrollArea (element: HTMLElement): HTMLElement | undefined {
   for (let parent = element.parentElement; parent != null; parent = parent.parentElement) {
     if (/(auto|scroll)/.test(getComputedStyle(parent).overflow)) return parent
@@ -230,8 +220,7 @@ function scrollArea (element: HTMLElement): HTMLElement | undefined {
   return undefined
 }
 
-// Where the information about an event goes: beside its ring on the side where there is room in what can be seen,
-// and opening downwards in the upper half and upwards in the lower half
+// Beside the ring where there is room, opening downwards in the upper half and upwards in the lower
 function placeInfo (ring: HTMLElement): CSSProperties {
   const r = ring.getBoundingClientRect()
   const area = scrollArea(ring)?.getBoundingClientRect() ?? new DOMRect(0, 0, window.innerWidth, window.innerHeight)
@@ -244,7 +233,6 @@ function placeInfo (ring: HTMLElement): CSSProperties {
   }
 }
 
-// Everything about an event: what it is, when, and who takes part in which role, also those that are not in the time line
 function EventInfo (props: { id: string, activity: Activity, actors: Record<string, Actor>, lanes: Map<string, number>, style: CSSProperties }) {
   const { t } = useTranslation()
   const { activity: a, actors } = props

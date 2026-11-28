@@ -58,7 +58,6 @@ describe('the relations of an activity', () => {
     const anna = person('anna', { personE2: 'Anna' })
     const bo = person('bo', { personE2: 'Bo' })
     useMainStore.getState().addEntity(call, anna, bo)
-    // Anna's link points to the call, and the call's link points to Bo
     useMainStore.getState().addLink(
       link('l1', 'LT6', call, anna, { LT6E1: 'Ringer' }, 'FROM'),
       link('l2', 'LT6', call, bo, { LT6E1: 'Svarar' }, 'TO')
@@ -72,7 +71,6 @@ describe('the relations of an activity', () => {
     const call = activity('c', 'Samtal', at('2024-05-01T10:00'))
     const anna = person('anna', { personE2: 'Anna' })
     useMainStore.getState().addEntity(call, anna)
-    // The link goes from Anna to the call and points that way
     useMainStore.getState().addLink(link('l1', 'LT6', anna, call, {}, 'TO'))
     expect(read()[0].relations[0].direction).toBe('from')
   })
@@ -170,7 +168,7 @@ describe('the period of a view', () => {
     expect(inPeriod(read(), '2024-05-01', '2024-05-03').map(a => a.title)).toEqual(['Första', 'Sista'])
     expect(inPeriod(read(), '2024-05-01', undefined).map(a => a.title)).toEqual(['Första', 'Sista', 'Efter'])
     expect(inPeriod(read(), undefined, undefined)).toHaveLength(4)
-    // The numbers stay those of all the activities, so that they are the same in every view
+    // The numbers are the same in every view
     expect(inPeriod(read(), '2024-05-01', '2024-05-03').map(a => a.n)).toEqual([2, 3])
   })
 

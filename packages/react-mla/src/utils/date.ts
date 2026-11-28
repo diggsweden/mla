@@ -68,8 +68,7 @@ export function fixDate (value: string | undefined | Date | DateTime): DateTime 
     }
 
     if (typeof value === 'string') {
-      // A date without a time zone is a local time, as it is shown in local time.
-      // A date with a time zone keeps its point in time, in the time zone of the user
+      // A date without a time zone is local. One with a time zone keeps its point in time
       date = DateTime.fromISO(value)
 
       if (!date.isValid) {
@@ -98,7 +97,7 @@ export function removeInternals(base: IChartBase) : Partial<IChartBase> {
   }
 }
 
-// A date with its time only when it says something: not at the start of a day or at its end, as for a period of whole days
+// The time is left out at the start or end of a day, as for a period of whole days
 export function shortDate (date: DateTime): string {
   const time = toTimeString(date)
   return (time === '00:00' || time === '23:59' ? toDateString(date) : toDateAndTimeString(date)) ?? ''

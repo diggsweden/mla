@@ -10,10 +10,8 @@ import { useTranslation } from 'react-i18next'
 import { LoadingResults, primaryButton } from './ToolParts'
 import useAppStore from '../../store/app-store'
 
-// A search of a service of the configuration: its form, and what it found
 function SearchTool () {
   const { t } = useTranslation()
-  // The explanations of the fields are shown as the panel shows them
   const fieldHelp = useAppStore((state) => state.fieldHelp)
   const selectedTool = useSearchStore((state) => state.searchTool)
   const loading = useSearchStore((state) => state.loading)
@@ -21,9 +19,8 @@ function SearchTool () {
   const performSearch = useSearchStore((state) => state.search)
 
   const [params, setParams] = useState({} as Record<string, string | number | boolean | undefined>)
-  // The fields that are not filled in as they must be, by their type
   const [invalid, setInvalid] = useState<string[]>([])
-  // The last query, which is asked again when the service failed
+  // Kept to retry when the service failed
   const lastQuery = useRef<unknown>(undefined)
 
   function setParamValue (id: string, value?: string | number | boolean) {
@@ -78,7 +75,6 @@ function SearchTool () {
 
   return (
     <div>
-      {/* A service without fields has no form, and searches as soon as it is chosen */}
       {!noForm && <form onSubmit={search} className="m:flex m:flex-col m:gap-2.5 m:px-3 m:py-3 m:border-b m:border-gray-200">
         <>
           {fields.map((prop, index) => {

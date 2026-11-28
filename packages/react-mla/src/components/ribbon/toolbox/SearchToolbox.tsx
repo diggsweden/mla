@@ -75,7 +75,6 @@ export default function SearchTool (props: Props) {
           params.push(`${t('at least').toLowerCase()} ${e.Min} ${config.Name.toLowerCase()}`)
         }
       })
-      // The small words of the sentence, in lower case in the middle of it
       text += params.join(t(service.Parameters.EntityConfiguration === 'OR' ? 'types or' : 'types and'))
     }
 

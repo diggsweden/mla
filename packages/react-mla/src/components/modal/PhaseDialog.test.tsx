@@ -16,7 +16,6 @@ import { phaseStyle, textColorOn } from '../../utils/color'
 const originalZone = Settings.defaultZone
 let closed = 0
 
-// The test configuration is in English, and has the template Brottsskript (Cornish)
 beforeAll(async () => {
   await initServices()
 })
@@ -35,7 +34,7 @@ afterEach(() => {
 const show = async (focusId?: string) => render(<PhaseDialog focusId={focusId} onClose={() => { closed++ }} />)
 const phases = () => useMainStore.getState().phaseEvents.map(p => [p.Description, p.Date.toISODate(), p.Color])
 
-// Sets the value of a date input as the browser does when a date is picked, so that React sees the change
+// Sets the value of a date input the way the browser does, so that React sees the change
 function pickDate (input: HTMLInputElement, value: string) {
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value)
   input.dispatchEvent(new Event('input', { bubbles: true }))
@@ -76,7 +75,6 @@ describe('the phase dialog', () => {
     await name.click()
     await userEvent.keyboard('{Enter}')
     await expect.poll(() => (screen.getByLabelText('Starts', { exact: true }).element() as HTMLInputElement).value).toBe('2024-05-09')
-    // Still open, so that more can be added
     expect(closed).toBe(0)
 
     await screen.getByRole('button', { name: 'Save' }).click()
@@ -105,7 +103,7 @@ describe('the phase dialog', () => {
   test('gives a phase a color from the theme or the standard colors, and can reset it', async () => {
     const screen = await show()
     await screen.getByRole('button', { name: 'Color of Planering' }).click()
-    // The swatches have their size from the style of the app, which the test does not load
+    // The app's styles are not loaded in the test, so the swatches have no size
     ;(screen.getByTitle('Red', { exact: true }).element() as HTMLElement).click()
     await screen.getByRole('button', { name: 'Color of Genomförande' }).click()
     // The swatches have their size from the style of the app, which the test does not load

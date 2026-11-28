@@ -8,8 +8,7 @@ import useMainStore from '../../store/main-store'
 import { getId } from '../../utils/utils'
 import EntityDialog from './EntityDialog'
 
-// Makes the entities that are asked for, from the ribbon or the menu of the chart: it opens the dialog of the type,
-// and the entity is added and selected when it is made. It is always there, whatever tab is shown
+// Mounted at the root, so that the dialog opens whatever tab is shown
 export default function EntityMaker () {
   const request = useAppStore((state) => state.entityRequest)
   const setRequest = useAppStore((state) => state.requestEntity)

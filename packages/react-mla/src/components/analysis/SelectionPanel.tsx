@@ -16,7 +16,6 @@ export interface SelectionGroup {
 interface Props {
   help: string
   groups: SelectionGroup[]
-  // The entities that can be chosen and are not, with the name of the group they would go to
   unchosen: Array<{ key: string, groupName?: string }>
   actors: Record<string, Actor>
   countText: (key: string) => string
@@ -24,15 +23,11 @@ interface Props {
   onRemove: (key: string) => void
   onAdd: (key: string) => void
   onHide: () => void
-  // The text when there is nothing left to choose
   emptyText?: string
-  // More that belongs to the choice, such as the activities of the time line
   children?: ReactNode
-  // The days the view covers, right below the heading
   period?: ReactNode
 }
 
-// The choice of what a view shows: the chosen entities by group, in the order they are shown, and the ones that are not chosen
 function SelectionPanel (props: Props) {
   const { t } = useTranslation()
   const [drag, setDrag] = useState<{ key: string, group: string } | undefined>()

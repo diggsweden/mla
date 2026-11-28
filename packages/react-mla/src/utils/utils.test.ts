@@ -32,7 +32,6 @@ describe('findId', () => {
 })
 
 describe('a service that takes one type or another', () => {
-  // As Konton in the demo: one company or one person
   const accounts: IQueryIntegration = {
     Id: 'accounts', Name: 'Accounts', Description: '',
     Parameters: { EntityConfiguration: 'OR', EntityTypes: [{ TypeId: 'organisation', Min: 1, Max: 1 }, { TypeId: 'person', Min: 1, Max: 1 }] }
@@ -42,14 +41,12 @@ describe('a service that takes one type or another', () => {
   test('can be used with one of the types in a number it takes', () => {
     expect(available('person')).toBe(true)
     expect(available('organisation')).toBe(true)
-    // Other types are not sent to it, and do not matter
     expect(available('person', 'adress', 'fordon')).toBe(true)
   })
 
   test('can not be used when a type it takes is selected in a number it does not take, or when more than one of its types is', () => {
     expect(available('person', 'person')).toBe(false)
     expect(available('person', 'person', 'organisation')).toBe(false)
-    // Or means exactly one of them
     expect(available('person', 'organisation')).toBe(false)
     expect(available('adress')).toBe(false)
   })

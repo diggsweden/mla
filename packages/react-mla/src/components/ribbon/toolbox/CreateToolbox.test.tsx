@@ -11,7 +11,7 @@ import useAppStore from '../../../store/app-store'
 import useMainStore from '../../../store/main-store'
 import { initServices, person } from '../../../test-utils/setup'
 
-// The test configuration is in English, and the names of its types of relation are in Swedish
+// The test configuration is in English, but its relation types have Swedish names
 beforeAll(async () => {
   await initServices()
 })
@@ -30,7 +30,7 @@ beforeEach(() => {
   )
 })
 
-// The ribbon asks for relations, and LinkMaker, which is always there in the app, opens the dialog for them
+// LinkMaker is mounted at the root in the app
 const Ribbon = () => <><CreateToolbox /><LinkMaker /></>
 
 const linkTypes = () => Object.values(useMainStore.getState().links).map(v => v[0].TypeId)
@@ -44,7 +44,6 @@ describe('the button to draw a relation', () => {
     await expect.element(button).toBeEnabled()
     await button.click()
     expect(useAppStore.getState().linkTool).toBe(true)
-    // What was selected is not selected any more
     expect(useMainStore.getState().selectedIds).toEqual([])
     expect(useMainStore.getState().selectedShapeIds).toEqual([])
     await button.click()
@@ -63,13 +62,11 @@ describe('a relation drawn between two entities', () => {
     expect(types.elements()).toHaveLength(2)
     await expect.element(screen.getByRole('radio', { name: /^Händelserelation/ })).toBeChecked()
 
-    // The description of a field is shown below it
     await expect.element(screen.getByText('Beskriver vilken roll relationen har', { exact: true })).toBeInTheDocument()
 
     await screen.getByRole('radio', { name: /^Relation/ }).click()
     await screen.getByRole('button', { name: 'Create relation' }).click()
     expect(linkTypes()).toEqual(['relation'])
-    // The drawn relation is handled, so the next one can be drawn
     expect(useAppStore.getState().drawnLink).toBeUndefined()
   })
 
@@ -78,7 +75,7 @@ describe('a relation drawn between two entities', () => {
     const pointsTo = () => (link().Direction === 'TO' ? link().ToEntityId : link().Direction === 'FROM' ? link().FromEntityId : link().Direction)
     const direction = (name: string | RegExp) => screen.getByRole('radiogroup', { name: 'Direction' }).getByRole('radio', { name })
 
-    // The type of relation has the event as its start, also when it is drawn from the person
+    // Händelserelation starts at the event, also when it is drawn from the person
     const screen = await render(<Ribbon />)
     useAppStore.getState().setDrawnLink({ from: 'annaperson', to: 'motehandelse', drawn: true })
     await expect.element(direction(/^Toward/).first()).toHaveAttribute('aria-checked', 'true')
@@ -94,7 +91,6 @@ describe('a relation drawn between two entities', () => {
     useMainStore.setState({ links: {} })
     useAppStore.getState().setDrawnLink({ from: 'annaperson', to: 'motehandelse', drawn: true })
     await direction('Both ways').click()
-    // The direction is kept when another type of relation is chosen
     await screen.getByRole('radio', { name: /^Relation/ }).click()
     await screen.getByRole('button', { name: 'Create relation' }).click()
     expect(pointsTo()).toBe('BOTH')
@@ -106,7 +102,6 @@ describe('a relation drawn between two entities', () => {
     await expect.element(screen.getByRole('heading', { name: 'New relation' })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: /^Relation/ }).elements()).toHaveLength(1)
     await expect.element(screen.getByRole('radio', { name: /^Relation/ })).toBeChecked()
-    // Who it is between, and which way it points, on one row
     const between = screen.getByRole('region', { name: 'Between' })
     await expect.element(between.getByText('Anna', { exact: true })).toBeInTheDocument()
     await expect.element(between.getByText('Bo', { exact: true })).toBeInTheDocument()
@@ -146,10 +141,9 @@ describe('a relation made with a button of its type', () => {
   test('opens the same dialog for the two chosen entities, and can always be cancelled', async () => {
     const screen = await render(<Ribbon />)
     useMainStore.getState().setSelected(['annaperson', 'motehandelse'])
-    // The buttons of the types of relation can be chosen when two entities are
     const button = screen.getByRole('button', { name: 'Händelserelation' })
     await expect.element(button).toBeEnabled()
-    // The ribbon has its layout from the style of the app, which the test does not load, so the button is clicked as it is
+    // The app's styles are not loaded in the test, so the button is clicked directly
     ;(button.element() as HTMLButtonElement).click()
     await expect.element(screen.getByRole('heading', { name: 'New relation' })).toBeInTheDocument()
     await expect.element(screen.getByRole('radiogroup', { name: 'Direction' })).toBeInTheDocument()

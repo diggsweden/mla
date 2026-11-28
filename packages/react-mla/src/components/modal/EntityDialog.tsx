@@ -13,18 +13,16 @@ import CreateDialog from './CreateDialog'
 
 interface Props {
   type: IEntityConfiguration
-  // Where in the chart it is placed, when it was made from there
   position?: { x: number, y: number }
   onSave: (entity: IEntity) => void
   onCancel: () => void
 }
 
-// The name of the type inside a sentence, like "Create person", unless it is written in capitals like an abbreviation
+// Lower case in a sentence, unless it is an abbreviation
 function inSentence (name: string): string {
   return name.length > 1 && name[1] === name[1].toLowerCase() ? name[0].toLowerCase() + name.slice(1) : name
 }
 
-// The dialog that makes an entity of a type: the type at the top, and its details
 function EntityDialog (props: Props) {
   const { t } = useTranslation()
   const { type } = props

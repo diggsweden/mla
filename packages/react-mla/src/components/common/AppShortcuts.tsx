@@ -119,7 +119,7 @@ function AppShortcuts (props: Props) {
   }
 
   const appRef = useRef<HTMLDivElement>(null)
-  // Backspace is the key that deletes on a Mac
+  // Backspace is the delete key on a Mac
   useKeyDown(() => {
     onDelete()
   }, appRef, ['Delete', 'Backspace'])

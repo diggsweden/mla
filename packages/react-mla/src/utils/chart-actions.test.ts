@@ -19,7 +19,6 @@ const service = (Id: string, EntityTypes: Array<{ TypeId: string, Min: number, M
 const persons = (n: number) => Array.from({ length: n }, (_, i) => person('p' + i))
 const company = person('c', {}, { TypeId: 'organisation' })
 
-// Up to three persons, a person or a company one at a time, and companies
 const services = [
   service('engagements', [{ TypeId: 'person', Min: 1, Max: 3 }]),
   service('accounts', [{ TypeId: 'organisation', Min: 1, Max: 1 }, { TypeId: 'person', Min: 1, Max: 1 }], 'OR'),

@@ -9,12 +9,11 @@ import { GripIcon } from './PanelParts'
 
 interface Props {
   groups: AnalysisGroup[]
-  // The types of entity that can be in a group, by id
   types: Array<{ id: string, name: string }>
   onChange: (groups: AnalysisGroup[]) => void
 }
 
-// The groups of the phase analysis: a type of entity is in one group at most, and the order of the groups is the order in the document
+// A type of entity is in one group at most, and the groups are in the order of the document
 function GroupEditor (props: Props) {
   const { t } = useTranslation()
   const { groups, types, onChange } = props

@@ -14,8 +14,7 @@ import useSearchStore from '../../store/search-state'
 import { initServices, person } from '../../test-utils/setup'
 import type { ILink } from '../../interfaces/data-models'
 
-// The test configuration is in English. It has no services that fetch, so two are added: one for up to three persons,
-// and one for a person or a company, one at a time
+// The test configuration has no services that fetch
 beforeAll(async () => {
   await initServices(config => {
     const integrations = config.Integrations as { Search: unknown[] }
@@ -91,7 +90,7 @@ describe('the menu of several selected', () => {
     await expect.element(accounts).toHaveAttribute('aria-disabled', 'true')
     await expect.element(accounts.getByText('One of Bolag or Person at a time')).toBeVisible()
     const explore = vi.spyOn(useSearchStore.getState(), 'explore')
-    // A click on it, which the browser of the test will not make on what is marked as not usable
+    // Playwright does not click what is aria-disabled
     ;(accounts.element() as HTMLElement).click()
     expect(explore).not.toHaveBeenCalled()
     await expect.element(screen.getByRole('menu')).toBeVisible()
@@ -133,7 +132,6 @@ describe('the menu of the empty chart', () => {
     const { screen } = await open([])
     await screen.getByRole('menuitem', { name: 'Bolag' }).click()
     expect(useAppStore.getState().entityRequest).toMatchObject({ typeId: 'organisation', position: { x: 40, y: 60 } })
-    // Nothing is made until the dialog is saved
     const made = () => Object.values(useMainStore.getState().entities).map(e => e[0]).find(e => e.TypeId === 'organisation' && e.Id !== 'acme')
     expect(made()).toBeUndefined()
 

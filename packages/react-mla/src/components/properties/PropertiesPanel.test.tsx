@@ -11,7 +11,7 @@ import useMainStore from '../../store/main-store'
 import useAppStore from '../../store/app-store'
 import { initServices, person } from '../../test-utils/setup'
 
-// The test configuration is in English, and the names of its fields are in Swedish
+// The test configuration is in English, but its field names are in Swedish
 beforeAll(async () => {
   await initServices()
 })
@@ -23,11 +23,10 @@ beforeEach(() => {
     person('anna', { personE2: 'Anna', personE3: 'Berg' }),
     person('bo', { personE2: 'Bo', personE3: 'Lind' })
   )
-  // What is added is selected, and the tests start with nothing selected
   useMainStore.getState().setSelected([])
 })
 
-// Fastening the panel is kept on the computer, and the other tests start from a panel that is not
+// The pinned panel is kept in localStorage
 afterEach(() => {
   window.localStorage.removeItem('mla.properties.pinned')
   useAppStore.setState({ propertiesPinned: false, propertiesClosed: false, focusedId: undefined })
@@ -64,7 +63,6 @@ describe('the panel of properties', () => {
 
     await screen.getByRole('button', { name: /^Bo Lind/ }).click()
     await expect.element(screen.getByText('2 of 2')).toBeInTheDocument()
-    // The chart shows which of the selected it is
     expect(useAppStore.getState().focusedId).toBe('boperson')
 
     await screen.getByRole('button', { name: 'Next' }).click()

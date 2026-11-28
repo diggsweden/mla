@@ -15,7 +15,6 @@ interface Props {
   className?: string
 }
 
-// The panel to the left of the chart, for the tool that is chosen: a search, a fetch, an import or the activity flow of the timeline
 function ToolPanel (props: Props) {
   const { t } = useTranslation()
 
@@ -35,7 +34,6 @@ function ToolPanel (props: Props) {
     }
   }
 
-  // The name and the icon of the tool, as the ribbon shows them, and below the name the description of the service, or else the kind of tool
   function heading (): { name: string, kind: string, icon: string } | undefined {
     switch (tool) {
       case 'search': return { name: searchTool?.Name ?? t('search'), kind: searchTool?.Description || t('search'), icon: searchTool?.Icon ?? 'manage_search' }
@@ -50,7 +48,7 @@ function ToolPanel (props: Props) {
   const head = heading()
   return (
     <aside aria-label={head?.name} className={'m:flex m:flex-col m:ease-in-out m:duration-300 m:bg-white ' +
-      // A soft shadow to the right lifts the panel off the chart, only while it is seen
+      // Only while visible, so that a hidden panel leaves no shadow at the edge
       (content != null ? 'm:translate-x-0 m:shadow-[8px_0_20px_-6px_rgba(28,36,48,0.22)] ' : 'm:-translate-x-full ') + props.className}>
       {head != null && (
         <div className="m:flex m:items-center m:gap-2.5 m:px-3 m:py-2.5 m:border-b m:border-gray-200 m:select-none">

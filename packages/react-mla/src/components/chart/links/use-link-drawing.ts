@@ -9,7 +9,6 @@ import viewService from '../../../services/viewService'
 
 interface Point { x: number, y: number }
 
-// The light blue behind the icons of the entities a relation is drawn between
 const HIGHLIGHT = '#dbeafe'
 
 interface ChartData {
@@ -17,9 +16,7 @@ interface ChartData {
   edges: DataInterfaceEdges
 }
 
-// While the link tool is on, a relation is drawn by pressing on an entity, dragging and letting go on another.
-// The line follows the mouse and snaps to the entity it is over. Letting go elsewhere, or Escape, cancels it.
-// Started from the menu of an entity, the line starts there and follows the mouse until another entity is clicked
+// Drag from one entity to another to draw a relation. Started from the context menu, the line follows the mouse until an entity is clicked
 export function useLinkDrawing (containerRef: RefObject<HTMLElement | null>, network: Network | undefined, data: ChartData) {
   const linkTool = useAppStore((state) => state.linkTool)
   const setLinkTool = useAppStore((state) => state.setLinkTool)
@@ -27,8 +24,6 @@ export function useLinkDrawing (containerRef: RefObject<HTMLElement | null>, net
   const linkFrom = useAppStore((state) => state.linkFrom)
   const drag = useRef<{ from: string, to?: string, point: Point } | undefined>(undefined)
 
-  // While it is dragged, the entity it starts from, and the one it would end on, get a light blue background,
-  // and the line goes between the edges of those backgrounds
   useEffect(() => {
     if (network == null) {
       return
@@ -39,8 +34,7 @@ export function useLinkDrawing (containerRef: RefObject<HTMLElement | null>, net
       if (current == null) return undefined
       return { start: network.getPosition(current.from), end: current.to != null ? network.getPosition(current.to) : current.point, current }
     }
-    // The icons have a white background of their own, which would hide anything below them. The light blue is laid over them
-    // and multiplied, so that the white turns light blue and the icon is seen as it is
+    // Multiplied, as the icons have a white background of their own that would hide the tint
     const tint = (ctx: CanvasRenderingContext2D) => {
       const e = ends()
       if (e == null) return
@@ -66,7 +60,6 @@ export function useLinkDrawing (containerRef: RefObject<HTMLElement | null>, net
       if (length <= RADIUS) return
       const ux = dx / length
       const uy = dy / length
-      // It starts at the edge of the background, and ends at the edge of the other one or at the mouse
       const stop = e.current.to != null ? RADIUS : 0
       const scale = network.getScale()
       ctx.save()
@@ -96,7 +89,6 @@ export function useLinkDrawing (containerRef: RefObject<HTMLElement | null>, net
       const rect = container.getBoundingClientRect()
       return { x: e.clientX - rect.left, y: e.clientY - rect.top }
     }
-    // The visible entity under the mouse
     const nodeAt = (p: Point) => {
       const id = chart.getNodeAt(p) as string | undefined
       return id != null && data.nodes.get(id)?.hidden !== true ? id : undefined
@@ -108,12 +100,11 @@ export function useLinkDrawing (containerRef: RefObject<HTMLElement | null>, net
       window.removeEventListener('pointercancel', stop)
       const dragging = drag.current != null
       drag.current = undefined
-      // Only a line that was drawn needs to be taken away, and the chart may be gone when the tool is
+      // The chart may already be destroyed when the tool is turned off
       if (dragging) {
         chart.redraw()
       }
     }
-    // Started from the menu: the line is drawn from the entity until a click
     let clicked = false
     const onMove = (e: PointerEvent) => {
       if (drag.current == null) return
@@ -131,7 +122,7 @@ export function useLinkDrawing (containerRef: RefObject<HTMLElement | null>, net
       }
     }
 
-    // The press is taken before the chart gets it, so that the entity is not moved and the view is not panned
+    // Taken before vis-network, so that the entity is not moved and the view is not panned
     const onPointerDown = (e: PointerEvent) => {
       if (e.button !== 0) {
         return
@@ -139,14 +130,12 @@ export function useLinkDrawing (containerRef: RefObject<HTMLElement | null>, net
       e.preventDefault()
       e.stopPropagation()
       const p = dom(e)
-      // A click ends the line that was started from the menu: on another entity it is made, elsewhere the tool is done
       if (clicked) {
         const current = drag.current
         const to = nodeAt(p)
         clicked = false
         stop()
         if (current != null && to != null && to !== current.from) {
-          // The tool stays on, as for a drawn relation, but no longer starts from the entity of the menu
           useAppStore.setState({ linkFrom: undefined })
           setDrawnLink({ from: current.from, to, drawn: true })
         } else {

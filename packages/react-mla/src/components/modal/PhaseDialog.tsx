@@ -18,21 +18,17 @@ import DateField from '../common/DateField'
 
 interface Props {
   onClose: () => void
-  // The phase to start in, when the dialog is opened from one of them
   focusId?: string
 }
 
 const inputClass = 'm:bg-white m:border m:border-gray-300 m:text-gray-900 m:rounded m:focus:ring-blue-500 m:focus:border-blue-500 m:px-2 m:py-1 m:text-[14px]'
 
-// The day a phase starts, as the date input shows it
 function dateOf (value: string): DateTime | undefined {
   const date = DateTime.fromISO(value)
   return value !== '' && date.isValid ? date.startOf('day') : undefined
 }
 
-// A button with the color of a phase, that shows or hides the colors to choose from
 function ColorButton (props: { color?: string, label: string, open: boolean, onToggle: () => void }) {
-  // As the phase will look, softened when it has a color of its own
   const style = props.color != null ? phaseStyle(props.color) : { background: viewService.getTheme().Primary, color: '#ffffff' }
   return (
     <button type="button" aria-label={props.label} title={props.label} aria-expanded={props.open} onClick={props.onToggle}
@@ -43,7 +39,7 @@ function ColorButton (props: { color?: string, label: string, open: boolean, onT
   )
 }
 
-// The colors of the theme and the standard colors, below the row of the phase. A dialog cuts off what lies outside it, so they are not a menu of their own
+// Inline rather than a popover, as the dialog clips what is outside it
 function ColorChoice (props: { label: string, onSelect: (color?: string) => void }) {
   return (
     <div role="group" aria-label={props.label} className="m:col-span-full m:w-fit m:border m:border-gray-300 m:rounded m:bg-white m:shadow-sm m:p-1">
@@ -52,7 +48,6 @@ function ColorChoice (props: { label: string, onSelect: (color?: string) => void
   )
 }
 
-// The phases of the chart: each can be renamed, moved to another date, given a color or deleted, and new ones added, one at a time or from a template.
 // Nothing is changed in the chart until the dialog is saved
 function PhaseDialog (props: Props) {
   const { t } = useTranslation()
@@ -66,7 +61,6 @@ function PhaseDialog (props: Props) {
   const [name, setName] = useState('')
   const [date, setDate] = useState<DateTime>(DateTime.now().startOf('day'))
   const [color, setColor] = useState<string>()
-  // The phase whose colors are shown, or 'new' for the one that is added
   const [colorFor, setColorFor] = useState<string>()
   const toggleColors = (id: string) => { setColorFor(colorFor === id ? undefined : id) }
 
@@ -74,11 +68,9 @@ function PhaseDialog (props: Props) {
     setPhases(list => list.map(p => (p.Id === id ? { ...p, ...patch } : p)))
   }
 
-  // The phases that the form at the bottom would add
   const pending = (): IPhaseEvent[] => {
     const chosen = templates.find(x => x.Name === template)
     if (chosen != null) {
-      // One day apart from the chosen date, to be moved to their real dates
       return chosen.Phases.map((n, i) => ({ Id: generateUUID(), Description: n, Date: date.plus({ days: i }), Color: color }))
     }
     return name.trim() !== '' ? [{ Id: generateUUID(), Description: name.trim(), Date: date, Color: color }] : []
@@ -92,11 +84,10 @@ function PhaseDialog (props: Props) {
     setPhases(list => [...list, ...added].sort((a, b) => a.Date.toMillis() - b.Date.toMillis()))
     setName('')
     setTemplate('')
-    // The next phase starts the day after the last one that was added
     setDate(added.at(-1)!.Date.plus({ days: 1 }))
   }
 
-  // Enter in the form adds the phase, instead of saving the dialog
+  // Enter adds the phase instead of saving the dialog
   const addOnEnter = (e: KeyboardEvent) => {
     if (e.key === 'Enter') {
       e.preventDefault()
@@ -106,7 +97,7 @@ function PhaseDialog (props: Props) {
   }
 
   const save = () => {
-    // What is written in the form but not yet added, is added too
+    // What is written but not yet added is saved too
     const all = [...phases, ...pending()]
     stored.filter(p => !all.some(x => x.Id === p.Id)).forEach(p => { removePhase(p) })
     all.forEach(p => {

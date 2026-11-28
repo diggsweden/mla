@@ -9,9 +9,7 @@ import viewService from '../../services/viewService'
 import Icon from '../common/Icon'
 import { type LinkDirection, nameOf } from './link-utils'
 
-// The parts that show a relation between two entities, in the dialog for a new relation and in the properties of a relation
 
-// An entity of the relation. On one row it has its type in gray after the name, to take less room
 export function EntityChip (props: { entity: IEntity, oneRow?: boolean }) {
   const view = viewService.getView(props.entity.TypeId, props.entity.GlobalType)
   if (props.oneRow) {
@@ -43,9 +41,7 @@ function DirectionIcon (props: { direction: LinkDirection }) {
   )
 }
 
-// The four ways a relation can point, as buttons with arrows, and what the chosen one means in words.
-// The way the relation points. Only the buttons, when they stand between the two entities as the arrow itself:
-// what the chosen one means is then in its tooltip and read by a screen reader
+// With onlyButtons, the meaning of the chosen direction is only in the tooltips
 export function DirectionButtons (props: { direction: LinkDirection, first: IEntity, second: IEntity, onChange: (direction: LinkDirection) => void, compact?: boolean, onlyButtons?: boolean }) {
   const { t } = useTranslation()
   const { direction } = props

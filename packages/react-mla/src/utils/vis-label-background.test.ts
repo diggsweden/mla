@@ -11,7 +11,6 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-// Draws a node with a label of two lines that is moved up as the chart moves them, and gives where the background and the lines were drawn
 async function draw () {
   const container = document.createElement('div')
   container.style.width = '400px'
@@ -39,7 +38,6 @@ describe('the background of a label', () => {
     const [, top, , height] = rects.at(-1)!
     const lines = texts.slice(-2)
     expect(lines).toHaveLength(2)
-    // The first line starts at the top of the background, below its margin, and the last one is inside it.
     // Without the fix the background was 10 pixels below the text
     expect(lines[0] - top).toBeGreaterThanOrEqual(LABEL_MARGIN.top)
     expect(lines[0] - top).toBeLessThan(LABEL_MARGIN.top + 2)
