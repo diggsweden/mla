@@ -4,6 +4,7 @@
 
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
+import { userEvent } from 'vitest/browser'
 import React from 'react'
 import Property from '../common/Property'
 import ItemResultList from '../result/ItemResultList'
@@ -59,6 +60,23 @@ describe('the search', () => {
     await screen.getByLabelText('Personnummer').fill('1983-11')
     await expect.element(screen.getByRole('button', { name: 'Search' })).toBeDisabled()
     await expect.element(screen.getByText('Correct Personnummer to search')).toBeInTheDocument()
+  })
+
+  test('sends what is in the field, also right after it was changed', async () => {
+    const original = useSearchStore.getState().search
+    const search = vi.fn().mockResolvedValue({ Entities: [], Links: [], Events: [] })
+    useSearchStore.setState({ search })
+    try {
+      useSearchStore.getState().setSearchTool('ST1')
+      const screen = await render(<ToolPanel />)
+      const field = screen.getByLabelText('Personnummer')
+      await field.fill('191212121212')
+      await field.fill('1912121212')
+      await userEvent.keyboard('{Enter}')
+      expect(search).toHaveBeenLastCalledWith({ Params: [{ TypeId: 'ST1E1', Value: '1912121212' }] })
+    } finally {
+      useSearchStore.setState({ search: original })
+    }
   })
 
   test('that fails is told in the panel instead of a box of the browser', async () => {
