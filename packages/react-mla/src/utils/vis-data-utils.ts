@@ -194,7 +194,6 @@ export function mapToNode(entity: IEntity, icon: IIcon | undefined, selected: bo
   return {
     id: getId(entity),
     label,
-    title: entity.LabelLong,
     image: icon,
     size: 40,
     shape: icon === undefined ? undefined : 'image',

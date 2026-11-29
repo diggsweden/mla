@@ -74,8 +74,8 @@ class ViewService {
   public async preloadIcons (): Promise<void> {
     for (const entityType of configService.getConfiguration().Domain.EntityTypes) {
       const view = this.getView(entityType.TypeId)
-      await iconService.getPNG(view.Icon, view.Color, undefined, undefined, false)
-      await iconService.getPNG(view.Icon, view.Color, undefined, undefined, true)
+      await iconService.getPNG(view.Icon, view.Color)
+      await iconService.getPNG(view.Icon, view.Color, undefined, undefined, this.theme.Primary)
     }
   }
 
@@ -103,7 +103,7 @@ class ViewService {
       ? undefined
       : {
         id: `${icon}${shadeColor}${entity.MarkIcon}${entity.MarkColor}`,
-        selected: await iconService.getPNG(icon, shadeColor, entity.MarkIcon, entity.MarkColor, true),
+        selected: await iconService.getPNG(icon, shadeColor, entity.MarkIcon, entity.MarkColor, this.theme.Primary),
         unselected: await iconService.getPNG(icon, shadeColor, entity.MarkIcon, entity.MarkColor)
       }
   }

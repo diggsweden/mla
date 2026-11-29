@@ -28,14 +28,14 @@ class IconService {
     return this.getSVGInternal(icon)
   }
 
-  public async getPNG (icon: string, color: string, icon2?: string, color2?: string, withSelectedStyle?: boolean): Promise<string> {
-    const key = icon + '-color-' + color + '-size-' + size + '-icon2-' + icon2 + '-color2-' + color2 + '-withSelectedStyle-' + withSelectedStyle
+  public async getPNG (icon: string, color: string, icon2?: string, color2?: string, selectedColor?: string): Promise<string> {
+    const key = icon + '-color-' + color + '-size-' + size + '-icon2-' + icon2 + '-color2-' + color2 + '-selected-' + selectedColor
 
     if (this.pngs.has(key)) {
       return this.pngs.get(key)!
     }
 
-    const png = await toPng(this.getSVGInternal(icon), color, size, icon2 ? this.getSVGInternal(icon2) : undefined, color2, withSelectedStyle)
+    const png = await toPng(this.getSVGInternal(icon), color, size, icon2 ? this.getSVGInternal(icon2) : undefined, color2, selectedColor)
     this.pngs.set(key, png)
     return png
   }

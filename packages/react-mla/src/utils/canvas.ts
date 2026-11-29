@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: EUPL-1.2
 
-export async function toPng (svgString: string, color: string, size: number, svgString2?: string, color2?: string, withSelectedStyle?: boolean): Promise<string> {
+export async function toPng (svgString: string, color: string, size: number, svgString2?: string, color2?: string, selectedColor?: string): Promise<string> {
   const scale = 1.5
   const offset = (scale * size - size) / 2
 
@@ -13,6 +13,9 @@ export async function toPng (svgString: string, color: string, size: number, svg
   }
 
   drawCircle(canvas, size * scale)
+  if (selectedColor != null) {
+    drawSelectedTint(ctx, size * scale, selectedColor)
+  }
 
   const svg = await drawSvg(svgString, color, size)
   ctx.drawImage(svg, offset, offset, size, size)
@@ -22,13 +25,8 @@ export async function toPng (svgString: string, color: string, size: number, svg
     ctx.drawImage(svg2, 0, 0)
   }
 
-  if (withSelectedStyle) {
-    const squareOffset = 20
-    ctx.lineWidth = 4
-    ctx.setLineDash([5, 15])
-    ctx.lineCap = 'round'
-    ctx.strokeStyle = '#00008B'
-    ctx.strokeRect(squareOffset, squareOffset, (size * scale) - (squareOffset * 2), (size * scale) - (squareOffset * 2))
+  if (selectedColor != null) {
+    drawSelectedRing(ctx, size * scale, selectedColor)
   }
 
   const blob: Blob = await canvas.convertToBlob()
@@ -84,4 +82,28 @@ function drawCircle (canvas: OffscreenCanvas, size: number): void {
   ctx.beginPath()
   ctx.arc(size / 2, size / 2, size / 2, 0, 2 * Math.PI)
   ctx.fill()
+}
+
+// A selected entity has a ring in the color of the theme, around a light tint of it
+const RING_RADIUS = 0.47
+const RING_WIDTH = 0.034
+
+function drawSelectedTint (ctx: OffscreenCanvasRenderingContext2D, size: number, color: string): void {
+  ctx.save()
+  ctx.globalAlpha = 0.16
+  ctx.fillStyle = color
+  ctx.beginPath()
+  ctx.arc(size / 2, size / 2, size * RING_RADIUS, 0, 2 * Math.PI)
+  ctx.fill()
+  ctx.restore()
+}
+
+function drawSelectedRing (ctx: OffscreenCanvasRenderingContext2D, size: number, color: string): void {
+  ctx.save()
+  ctx.lineWidth = size * RING_WIDTH
+  ctx.strokeStyle = color
+  ctx.beginPath()
+  ctx.arc(size / 2, size / 2, size * RING_RADIUS, 0, 2 * Math.PI)
+  ctx.stroke()
+  ctx.restore()
 }
