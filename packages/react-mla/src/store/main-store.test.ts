@@ -36,6 +36,14 @@ describe('versions of an entity', () => {
   })
 })
 
+describe('what is added', () => {
+  test('is selected when it is new, but not when it was in the chart and got another version', () => {
+    useMainStore.getState().addEntity(person('selected-old', { personE2: 'Old' }))
+    useMainStore.getState().addEntity(person('selected-old', { personE2: 'Updated' }), person('selected-new', { personE2: 'New' }))
+    expect(useMainStore.getState().selectedIds).toEqual([getId(person('selected-new'))])
+  })
+})
+
 describe('the date range of the time line', () => {
   test('covers the earliest and the latest of the events that are added together', () => {
     const { minDate, maxDate } = useMainStore.getState()
