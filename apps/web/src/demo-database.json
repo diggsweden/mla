@@ -1,0 +1,794 @@
+{
+  "Entities": [
+    {
+      "Id": "191212121212",
+      "TypeId": "person",
+      "SourceSystemId": "Folkbokföring",
+      "Properties": [
+        {"TypeId": "personE1", "Value": "191212121212"},
+        {"TypeId": "personE2", "Value": "Anders"},
+        {"TypeId": "personE3", "Value": "Karlsson"},
+        {"TypeId": "personE5", "Value": "M"},
+        {"TypeId": "personE4", "Value": "1912-12-12"},
+        {"TypeId": "personE6", "Value": "Folkbokförd"}
+      ]
+    },
+    {
+      "Id": "198503022389",
+      "TypeId": "person",
+      "SourceSystemId": "Folkbokföring",
+      "Properties": [
+        {"TypeId": "personE1", "Value": "198503022389"},
+        {"TypeId": "personE2", "Value": "Anna"},
+        {"TypeId": "personE3", "Value": "Karlsson"},
+        {"TypeId": "personE5", "Value": "K"},
+        {"TypeId": "personE4", "Value": "1985-03-02"},
+        {"TypeId": "personE6", "Value": "Folkbokförd"}
+      ]
+    },
+    {
+      "Id": "197906012393",
+      "TypeId": "person",
+      "SourceSystemId": "Folkbokföring",
+      "Properties": [
+        {"TypeId": "personE1", "Value": "197906012393"},
+        {"TypeId": "personE2", "Value": "Bo"},
+        {"TypeId": "personE3", "Value": "Lindqvist"},
+        {"TypeId": "personE5", "Value": "M"},
+        {"TypeId": "personE4", "Value": "1979-06-01"},
+        {"TypeId": "personE6", "Value": "Folkbokförd"}
+      ]
+    },
+    {
+      "Id": "198709022381",
+      "TypeId": "person",
+      "SourceSystemId": "Folkbokföring",
+      "Properties": [
+        {"TypeId": "personE1", "Value": "198709022381"},
+        {"TypeId": "personE2", "Value": "Cecilia"},
+        {"TypeId": "personE3", "Value": "Ek"},
+        {"TypeId": "personE5", "Value": "K"},
+        {"TypeId": "personE4", "Value": "1987-09-02"},
+        {"TypeId": "personE6", "Value": "Folkbokförd"}
+      ]
+    },
+    {
+      "Id": "199002012392",
+      "TypeId": "person",
+      "SourceSystemId": "Folkbokföring",
+      "Properties": [
+        {"TypeId": "personE1", "Value": "199002012392"},
+        {"TypeId": "personE2", "Value": "David"},
+        {"TypeId": "personE3", "Value": "Holm"},
+        {"TypeId": "personE5", "Value": "M"},
+        {"TypeId": "personE4", "Value": "1990-02-01"},
+        {"TypeId": "personE6", "Value": "Folkbokförd"}
+      ]
+    },
+    {
+      "Id": "197203309286",
+      "TypeId": "person",
+      "SourceSystemId": "Folkbokföring",
+      "Properties": [
+        {"TypeId": "personE1", "Value": "197203309286"},
+        {"TypeId": "personE2", "Value": "Elin"},
+        {"TypeId": "personE3", "Value": "Strand"},
+        {"TypeId": "personE5", "Value": "K"},
+        {"TypeId": "personE4", "Value": "1972-03-30"},
+        {"TypeId": "personE6", "Value": "Folkbokförd"}
+      ]
+    },
+    {
+      "Id": "165599124017",
+      "TypeId": "organisation",
+      "SourceSystemId": "Bolagsregister",
+      "Properties": [
+        {"TypeId": "organisationE1", "Value": "559912-4017"},
+        {"TypeId": "organisationE2", "Value": "Karlsson Bygg AB"}
+      ]
+    },
+    {
+      "Id": "165599124033",
+      "TypeId": "organisation",
+      "SourceSystemId": "Bolagsregister",
+      "Properties": [
+        {"TypeId": "organisationE1", "Value": "559912-4033"},
+        {"TypeId": "organisationE2", "Value": "Nordvik Konsult AB"}
+      ]
+    },
+    {
+      "Id": "169697124028",
+      "TypeId": "organisation",
+      "SourceSystemId": "Bolagsregister",
+      "Properties": [
+        {"TypeId": "organisationE1", "Value": "969712-4028"},
+        {"TypeId": "organisationE2", "Value": "Holm Trading HB"}
+      ]
+    },
+    {
+      "Id": "adress-2",
+      "TypeId": "adress",
+      "SourceSystemId": "Folkbokföring",
+      "Coordinates": {"lat": 57.71988, "lng": 12.00628},
+      "Properties": [
+        {"TypeId": "adressE1", "Value": "Svangatan 8"},
+        {"TypeId": "adressE3", "Value": "416 68"},
+        {"TypeId": "adressE4", "Value": "Göteborg"},
+        {"TypeId": "adressE5", "Value": "Sverige"}
+      ]
+    },
+    {
+      "Id": "adress-1",
+      "TypeId": "adress",
+      "SourceSystemId": "Folkbokföring",
+      "Coordinates": {"lat": 57.69784, "lng": 11.94753},
+      "Properties": [
+        {"TypeId": "adressE1", "Value": "Fjärde Långgatan 11"},
+        {"TypeId": "adressE3", "Value": "413 28"},
+        {"TypeId": "adressE4", "Value": "Göteborg"},
+        {"TypeId": "adressE5", "Value": "Sverige"}
+      ]
+    },
+    {
+      "Id": "adress-3",
+      "TypeId": "adress",
+      "SourceSystemId": "Folkbokföring",
+      "Coordinates": {"lat": 57.70461, "lng": 11.96672},
+      "Properties": [
+        {"TypeId": "adressE1", "Value": "Kungsgatan 20"},
+        {"TypeId": "adressE3", "Value": "411 19"},
+        {"TypeId": "adressE4", "Value": "Göteborg"},
+        {"TypeId": "adressE5", "Value": "Sverige"}
+      ]
+    },
+    {
+      "Id": "adress-4",
+      "TypeId": "adress",
+      "SourceSystemId": "Folkbokföring",
+      "Coordinates": {"lat": 55.60587, "lng": 13.00073},
+      "Properties": [
+        {"TypeId": "adressE1", "Value": "Stortorget 5"},
+        {"TypeId": "adressE3", "Value": "211 22"},
+        {"TypeId": "adressE4", "Value": "Malmö"},
+        {"TypeId": "adressE5", "Value": "Sverige"}
+      ]
+    },
+    {
+      "Id": "QJA482",
+      "TypeId": "fordon",
+      "SourceSystemId": "Fordonsregister",
+      "DateFrom": "2022-01-01",
+      "Properties": [
+        {"TypeId": "fordonE1", "Value": "Toyota Prius"},
+        {"TypeId": "fordonE2", "Value": "QJA 482"},
+        {"TypeId": "fordonE3", "Value": "Röd"}
+      ]
+    },
+    {
+      "Id": "QLM17C",
+      "TypeId": "fordon",
+      "SourceSystemId": "Fordonsregister",
+      "DateFrom": "2023-06-15",
+      "Properties": [
+        {"TypeId": "fordonE1", "Value": "Volvo XC60"},
+        {"TypeId": "fordonE2", "Value": "QLM 17C"},
+        {"TypeId": "fordonE3", "Value": "Svart"}
+      ]
+    },
+    {
+      "Id": "QRT905",
+      "TypeId": "fordon",
+      "SourceSystemId": "Fordonsregister",
+      "DateFrom": "2021-06-01",
+      "Properties": [
+        {"TypeId": "fordonE1", "Value": "Volkswagen Transporter"},
+        {"TypeId": "fordonE2", "Value": "QRT 905"},
+        {"TypeId": "fordonE3", "Value": "Vit"}
+      ]
+    },
+    {
+      "Id": "01054471123",
+      "TypeId": "konto",
+      "SourceSystemId": "Demobanken",
+      "Properties": [
+        {"TypeId": "kontoE1", "Value": "0105-4471123"},
+        {"TypeId": "kontoE2", "Value": "Privatkonto"},
+        {"TypeId": "kontoE3", "Value": "Sverige"},
+        {"TypeId": "kontoE4", "Value": "Demobanken"}
+      ]
+    },
+    {
+      "Id": "03506650274",
+      "TypeId": "konto",
+      "SourceSystemId": "Demobanken",
+      "Properties": [
+        {"TypeId": "kontoE1", "Value": "0350-6650274"},
+        {"TypeId": "kontoE2", "Value": "Privatkonto"},
+        {"TypeId": "kontoE3", "Value": "Sverige"},
+        {"TypeId": "kontoE4", "Value": "Demobanken"}
+      ]
+    },
+    {
+      "Id": "02103398210",
+      "TypeId": "konto",
+      "SourceSystemId": "Demobanken",
+      "Properties": [
+        {"TypeId": "kontoE1", "Value": "0210-3398210"},
+        {"TypeId": "kontoE2", "Value": "Företagskonto"},
+        {"TypeId": "kontoE3", "Value": "Sverige"},
+        {"TypeId": "kontoE4", "Value": "Demobanken"}
+      ]
+    },
+    {
+      "Id": "01055520918",
+      "TypeId": "konto",
+      "SourceSystemId": "Demobanken",
+      "Properties": [
+        {"TypeId": "kontoE1", "Value": "0105-5520918"},
+        {"TypeId": "kontoE2", "Value": "Privatkonto"},
+        {"TypeId": "kontoE3", "Value": "Sverige"},
+        {"TypeId": "kontoE4", "Value": "Demobanken"}
+      ]
+    },
+    {
+      "Id": "03501209337",
+      "TypeId": "konto",
+      "SourceSystemId": "Demobanken",
+      "Properties": [
+        {"TypeId": "kontoE1", "Value": "0350-1209337"},
+        {"TypeId": "kontoE2", "Value": "Företagskonto"},
+        {"TypeId": "kontoE3", "Value": "Sverige"},
+        {"TypeId": "kontoE4", "Value": "Demobanken"}
+      ]
+    },
+    {
+      "Id": "02107781045",
+      "TypeId": "konto",
+      "SourceSystemId": "Demobanken",
+      "Properties": [
+        {"TypeId": "kontoE1", "Value": "0210-7781045"},
+        {"TypeId": "kontoE2", "Value": "Företagskonto"},
+        {"TypeId": "kontoE3", "Value": "Sverige"},
+        {"TypeId": "kontoE4", "Value": "Demobanken"}
+      ]
+    }
+  ],
+  "Links": [
+    {
+      "Id": "L1",
+      "TypeId": "LT3",
+      "SourceSystemId": "Folkbokföring",
+      "FromEntityId": "adress-2",
+      "FromEntityTypeId": "adress",
+      "ToEntityId": "191212121212",
+      "ToEntityTypeId": "person",
+      "DateFrom": "2012-03-03",
+      "DateTo": "2013-04-29",
+      "Properties": [
+        {"TypeId": "LT3E1", "Value": "Folkbokföringsadress"}
+      ]
+    },
+    {
+      "Id": "L2",
+      "TypeId": "LT3",
+      "SourceSystemId": "Folkbokföring",
+      "FromEntityId": "adress-1",
+      "FromEntityTypeId": "adress",
+      "ToEntityId": "191212121212",
+      "ToEntityTypeId": "person",
+      "DateFrom": "2013-04-30",
+      "Properties": [
+        {"TypeId": "LT3E1", "Value": "Folkbokföringsadress"}
+      ]
+    },
+    {
+      "Id": "L3",
+      "TypeId": "LT4",
+      "SourceSystemId": "Fordonsregister",
+      "FromEntityId": "QJA482",
+      "FromEntityTypeId": "fordon",
+      "ToEntityId": "191212121212",
+      "ToEntityTypeId": "person",
+      "Direction": "TO",
+      "DateFrom": "2022-01-01",
+      "Properties": [
+        {"TypeId": "LT4E1", "Value": "Ägare"}
+      ]
+    },
+    {
+      "Id": "L4",
+      "TypeId": "LT3",
+      "SourceSystemId": "Folkbokföring",
+      "FromEntityId": "adress-1",
+      "FromEntityTypeId": "adress",
+      "ToEntityId": "198503022389",
+      "ToEntityTypeId": "person",
+      "DateFrom": "2016-08-01",
+      "Properties": [
+        {"TypeId": "LT3E1", "Value": "Folkbokföringsadress"}
+      ]
+    },
+    {
+      "Id": "L5",
+      "TypeId": "LT4",
+      "SourceSystemId": "Fordonsregister",
+      "FromEntityId": "QLM17C",
+      "FromEntityTypeId": "fordon",
+      "ToEntityId": "198503022389",
+      "ToEntityTypeId": "person",
+      "Direction": "TO",
+      "DateFrom": "2023-06-15",
+      "Properties": [
+        {"TypeId": "LT4E1", "Value": "Ägare"}
+      ]
+    },
+    {
+      "Id": "L6",
+      "TypeId": "LT3",
+      "SourceSystemId": "Folkbokföring",
+      "FromEntityId": "adress-3",
+      "FromEntityTypeId": "adress",
+      "ToEntityId": "197906012393",
+      "ToEntityTypeId": "person",
+      "DateFrom": "2010-10-01",
+      "Properties": [
+        {"TypeId": "LT3E1", "Value": "Folkbokföringsadress"}
+      ]
+    },
+    {
+      "Id": "L7",
+      "TypeId": "LT3",
+      "SourceSystemId": "Folkbokföring",
+      "FromEntityId": "adress-4",
+      "FromEntityTypeId": "adress",
+      "ToEntityId": "199002012392",
+      "ToEntityTypeId": "person",
+      "DateFrom": "2019-02-01",
+      "Properties": [
+        {"TypeId": "LT3E1", "Value": "Folkbokföringsadress"}
+      ]
+    },
+    {
+      "Id": "L8",
+      "TypeId": "LT4",
+      "SourceSystemId": "Fordonsregister",
+      "FromEntityId": "QRT905",
+      "FromEntityTypeId": "fordon",
+      "ToEntityId": "199002012392",
+      "ToEntityTypeId": "person",
+      "Direction": "TO",
+      "DateFrom": "2021-06-01",
+      "Properties": [
+        {"TypeId": "LT4E1", "Value": "Brukare"}
+      ]
+    },
+    {
+      "Id": "L9",
+      "TypeId": "LT3",
+      "SourceSystemId": "Folkbokföring",
+      "FromEntityId": "adress-3",
+      "FromEntityTypeId": "adress",
+      "ToEntityId": "197203309286",
+      "ToEntityTypeId": "person",
+      "DateFrom": "2021-09-15",
+      "Properties": [
+        {"TypeId": "LT3E1", "Value": "Folkbokföringsadress"}
+      ]
+    },
+    {
+      "Id": "L10",
+      "TypeId": "LT3",
+      "SourceSystemId": "Folkbokföring",
+      "FromEntityId": "adress-1",
+      "FromEntityTypeId": "adress",
+      "ToEntityId": "165599124017",
+      "ToEntityTypeId": "organisation",
+      "DateFrom": "2015-02-01",
+      "Properties": [
+        {"TypeId": "LT3E1", "Value": "Postadress"}
+      ]
+    },
+    {
+      "Id": "L11",
+      "TypeId": "LT3",
+      "SourceSystemId": "Folkbokföring",
+      "FromEntityId": "adress-3",
+      "FromEntityTypeId": "adress",
+      "ToEntityId": "165599124033",
+      "ToEntityTypeId": "organisation",
+      "DateFrom": "2017-03-15",
+      "Properties": [
+        {"TypeId": "LT3E1", "Value": "Besöksadress"}
+      ]
+    },
+    {
+      "Id": "L12",
+      "TypeId": "LT3",
+      "SourceSystemId": "Folkbokföring",
+      "FromEntityId": "adress-2",
+      "FromEntityTypeId": "adress",
+      "ToEntityId": "169697124028",
+      "ToEntityTypeId": "organisation",
+      "DateFrom": "2021-05-01",
+      "Properties": [
+        {"TypeId": "LT3E1", "Value": "Besöksadress"}
+      ]
+    },
+    {
+      "Id": "L13",
+      "TypeId": "LT1",
+      "SourceSystemId": "Bolagsregister",
+      "FromEntityId": "191212121212",
+      "FromEntityTypeId": "person",
+      "ToEntityId": "165599124017",
+      "ToEntityTypeId": "organisation",
+      "Direction": "TO",
+      "DateFrom": "2015-02-01",
+      "Properties": [
+        {"TypeId": "LT1E1", "Value": "Styrelseledamot"}
+      ]
+    },
+    {
+      "Id": "L14",
+      "TypeId": "LT1",
+      "SourceSystemId": "Bolagsregister",
+      "FromEntityId": "191212121212",
+      "FromEntityTypeId": "person",
+      "ToEntityId": "165599124017",
+      "ToEntityTypeId": "organisation",
+      "Direction": "TO",
+      "DateFrom": "2015-02-01",
+      "Properties": [
+        {"TypeId": "LT1E1", "Value": "Verkställande direktör"}
+      ]
+    },
+    {
+      "Id": "L15",
+      "TypeId": "LT1",
+      "SourceSystemId": "Bolagsregister",
+      "FromEntityId": "197906012393",
+      "FromEntityTypeId": "person",
+      "ToEntityId": "165599124017",
+      "ToEntityTypeId": "organisation",
+      "Direction": "TO",
+      "DateFrom": "2018-09-01",
+      "Properties": [
+        {"TypeId": "LT1E1", "Value": "Suppleant"}
+      ]
+    },
+    {
+      "Id": "L16",
+      "TypeId": "LT1",
+      "SourceSystemId": "Bolagsregister",
+      "FromEntityId": "197906012393",
+      "FromEntityTypeId": "person",
+      "ToEntityId": "165599124033",
+      "ToEntityTypeId": "organisation",
+      "Direction": "TO",
+      "DateFrom": "2017-03-15",
+      "Properties": [
+        {"TypeId": "LT1E1", "Value": "Styrelseledamot"}
+      ]
+    },
+    {
+      "Id": "L17",
+      "TypeId": "LT1",
+      "SourceSystemId": "Bolagsregister",
+      "FromEntityId": "191212121212",
+      "FromEntityTypeId": "person",
+      "ToEntityId": "165599124033",
+      "ToEntityTypeId": "organisation",
+      "Direction": "TO",
+      "DateFrom": "2020-06-01",
+      "Properties": [
+        {"TypeId": "LT1E1", "Value": "Suppleant"}
+      ]
+    },
+    {
+      "Id": "L18",
+      "TypeId": "LT1",
+      "SourceSystemId": "Bolagsregister",
+      "FromEntityId": "198709022381",
+      "FromEntityTypeId": "person",
+      "ToEntityId": "165599124033",
+      "ToEntityTypeId": "organisation",
+      "Direction": "TO",
+      "DateFrom": "2019-01-10",
+      "Properties": [
+        {"TypeId": "LT1E1", "Value": "Revisor"}
+      ]
+    },
+    {
+      "Id": "L19",
+      "TypeId": "LT1",
+      "SourceSystemId": "Bolagsregister",
+      "FromEntityId": "198709022381",
+      "FromEntityTypeId": "person",
+      "ToEntityId": "165599124017",
+      "ToEntityTypeId": "organisation",
+      "Direction": "TO",
+      "DateFrom": "2019-01-10",
+      "Properties": [
+        {"TypeId": "LT1E1", "Value": "Revisor"}
+      ]
+    },
+    {
+      "Id": "L20",
+      "TypeId": "LT1",
+      "SourceSystemId": "Bolagsregister",
+      "FromEntityId": "199002012392",
+      "FromEntityTypeId": "person",
+      "ToEntityId": "169697124028",
+      "ToEntityTypeId": "organisation",
+      "Direction": "TO",
+      "DateFrom": "2021-05-01",
+      "Properties": [
+        {"TypeId": "LT1E1", "Value": "Bolagsman"}
+      ]
+    },
+    {
+      "Id": "L21",
+      "TypeId": "LT1",
+      "SourceSystemId": "Bolagsregister",
+      "FromEntityId": "197203309286",
+      "FromEntityTypeId": "person",
+      "ToEntityId": "169697124028",
+      "ToEntityTypeId": "organisation",
+      "Direction": "TO",
+      "DateFrom": "2021-05-01",
+      "Properties": [
+        {"TypeId": "LT1E1", "Value": "Bolagsman"}
+      ]
+    },
+    {
+      "Id": "L22",
+      "TypeId": "LT4",
+      "SourceSystemId": "Demobanken",
+      "FromEntityId": "01054471123",
+      "FromEntityTypeId": "konto",
+      "ToEntityId": "191212121212",
+      "ToEntityTypeId": "person",
+      "Direction": "TO",
+      "Properties": [
+        {"TypeId": "LT4E1", "Value": "Kontohavare"}
+      ]
+    },
+    {
+      "Id": "L23",
+      "TypeId": "LT4",
+      "SourceSystemId": "Demobanken",
+      "FromEntityId": "03506650274",
+      "FromEntityTypeId": "konto",
+      "ToEntityId": "199002012392",
+      "ToEntityTypeId": "person",
+      "Direction": "TO",
+      "Properties": [
+        {"TypeId": "LT4E1", "Value": "Kontohavare"}
+      ]
+    },
+    {
+      "Id": "L24",
+      "TypeId": "LT4",
+      "SourceSystemId": "Demobanken",
+      "FromEntityId": "02103398210",
+      "FromEntityTypeId": "konto",
+      "ToEntityId": "165599124017",
+      "ToEntityTypeId": "organisation",
+      "Direction": "TO",
+      "Properties": [
+        {"TypeId": "LT4E1", "Value": "Kontohavare"}
+      ]
+    },
+    {
+      "Id": "L25",
+      "TypeId": "LT4",
+      "SourceSystemId": "Demobanken",
+      "FromEntityId": "01055520918",
+      "FromEntityTypeId": "konto",
+      "ToEntityId": "198503022389",
+      "ToEntityTypeId": "person",
+      "Direction": "TO",
+      "Properties": [
+        {"TypeId": "LT4E1", "Value": "Kontohavare"}
+      ]
+    },
+    {
+      "Id": "L26",
+      "TypeId": "LT4",
+      "SourceSystemId": "Demobanken",
+      "FromEntityId": "03501209337",
+      "FromEntityTypeId": "konto",
+      "ToEntityId": "169697124028",
+      "ToEntityTypeId": "organisation",
+      "Direction": "TO",
+      "Properties": [
+        {"TypeId": "LT4E1", "Value": "Kontohavare"}
+      ]
+    },
+    {
+      "Id": "L27",
+      "TypeId": "LT4",
+      "SourceSystemId": "Demobanken",
+      "FromEntityId": "02107781045",
+      "FromEntityTypeId": "konto",
+      "ToEntityId": "165599124033",
+      "ToEntityTypeId": "organisation",
+      "Direction": "TO",
+      "Properties": [
+        {"TypeId": "LT4E1", "Value": "Kontohavare"}
+      ]
+    },
+    {
+      "Id": "L28",
+      "TypeId": "relation",
+      "SourceSystemId": "Folkbokföring",
+      "FromEntityId": "191212121212",
+      "FromEntityTypeId": "person",
+      "ToEntityId": "198503022389",
+      "ToEntityTypeId": "person",
+      "Direction": "BOTH",
+      "DateFrom": "2016-08-01",
+      "Properties": [
+        {"TypeId": "relationslank", "Value": "Sambo"}
+      ]
+    }
+  ],
+  "Events": [
+    {
+      "Id": "T1",
+      "TypeId": "EV1",
+      "Date": "2024-02-15 11:00",
+      "Properties": [
+        {"TypeId": "EV1P1", "Value": 64000},
+        {"TypeId": "EV1P2", "Value": "559912-4033"},
+        {"TypeId": "EV1P3", "Value": "559912-4017"},
+        {"TypeId": "EV1P4", "Value": "Faktura 2024-017"},
+        {"TypeId": "EV1P5", "Value": "0210-7781045"},
+        {"TypeId": "EV1P6", "Value": "0210-3398210"}
+      ]
+    },
+    {
+      "Id": "T2",
+      "TypeId": "EV1",
+      "Date": "2024-03-05 10:12",
+      "Properties": [
+        {"TypeId": "EV1P1", "Value": 185000},
+        {"TypeId": "EV1P2", "Value": "559912-4017"},
+        {"TypeId": "EV1P3", "Value": "969712-4028"},
+        {"TypeId": "EV1P4", "Value": "Konsulttjänster"},
+        {"TypeId": "EV1P5", "Value": "0210-3398210"},
+        {"TypeId": "EV1P6", "Value": "0350-1209337"}
+      ]
+    },
+    {
+      "Id": "T3",
+      "TypeId": "EV1",
+      "Date": "2024-03-06 08:30",
+      "Properties": [
+        {"TypeId": "EV1P1", "Value": 90000},
+        {"TypeId": "EV1P2", "Value": "969712-4028"},
+        {"TypeId": "EV1P3", "Value": "199002012392"},
+        {"TypeId": "EV1P4", "Value": "Uttag"},
+        {"TypeId": "EV1P5", "Value": "0350-1209337"},
+        {"TypeId": "EV1P6", "Value": "0350-6650274"}
+      ]
+    },
+    {
+      "Id": "T4",
+      "TypeId": "EV1",
+      "Date": "2024-03-07 19:20",
+      "Properties": [
+        {"TypeId": "EV1P1", "Value": 45000},
+        {"TypeId": "EV1P2", "Value": "199002012392"},
+        {"TypeId": "EV1P3", "Value": "191212121212"},
+        {"TypeId": "EV1P4", "Value": "Lån"},
+        {"TypeId": "EV1P5", "Value": "0350-6650274"},
+        {"TypeId": "EV1P6", "Value": "0105-4471123"}
+      ]
+    },
+    {
+      "Id": "T5",
+      "TypeId": "EV1",
+      "Date": "2024-03-25 06:00",
+      "Properties": [
+        {"TypeId": "EV1P1", "Value": 38500},
+        {"TypeId": "EV1P2", "Value": "559912-4017"},
+        {"TypeId": "EV1P3", "Value": "191212121212"},
+        {"TypeId": "EV1P4", "Value": "Lön"},
+        {"TypeId": "EV1P5", "Value": "0210-3398210"},
+        {"TypeId": "EV1P6", "Value": "0105-4471123"}
+      ]
+    },
+    {
+      "Id": "T6",
+      "TypeId": "EV1",
+      "Date": "2024-03-28 09:40",
+      "Properties": [
+        {"TypeId": "EV1P1", "Value": 212500},
+        {"TypeId": "EV1P2", "Value": "559912-4017"},
+        {"TypeId": "EV1P3", "Value": "969712-4028"},
+        {"TypeId": "EV1P4", "Value": "Konsulttjänster"},
+        {"TypeId": "EV1P5", "Value": "0210-3398210"},
+        {"TypeId": "EV1P6", "Value": "0350-1209337"}
+      ]
+    },
+    {
+      "Id": "T7",
+      "TypeId": "EV1",
+      "Date": "2024-03-29 08:15",
+      "Properties": [
+        {"TypeId": "EV1P1", "Value": 105000},
+        {"TypeId": "EV1P2", "Value": "969712-4028"},
+        {"TypeId": "EV1P3", "Value": "199002012392"},
+        {"TypeId": "EV1P4", "Value": "Uttag"},
+        {"TypeId": "EV1P5", "Value": "0350-1209337"},
+        {"TypeId": "EV1P6", "Value": "0350-6650274"}
+      ]
+    },
+    {
+      "Id": "T8",
+      "TypeId": "EV1",
+      "Date": "2024-03-30 12:00",
+      "Properties": [
+        {"TypeId": "EV1P1", "Value": 50000},
+        {"TypeId": "EV1P2", "Value": "199002012392"},
+        {"TypeId": "EV1P3", "Value": "191212121212"},
+        {"TypeId": "EV1P4", "Value": "Lån"},
+        {"TypeId": "EV1P5", "Value": "0350-6650274"},
+        {"TypeId": "EV1P6", "Value": "0105-4471123"}
+      ]
+    },
+    {
+      "Id": "T9",
+      "TypeId": "EV1",
+      "Date": "2024-04-01 18:45",
+      "Properties": [
+        {"TypeId": "EV1P1", "Value": 12000},
+        {"TypeId": "EV1P2", "Value": "191212121212"},
+        {"TypeId": "EV1P3", "Value": "198503022389"},
+        {"TypeId": "EV1P4", "Value": "Hushåll"},
+        {"TypeId": "EV1P5", "Value": "0105-4471123"},
+        {"TypeId": "EV1P6", "Value": "0105-5520918"}
+      ]
+    },
+    {
+      "Id": "T10",
+      "TypeId": "EV1",
+      "Date": "2024-04-22 14:05",
+      "Properties": [
+        {"TypeId": "EV1P1", "Value": 198750},
+        {"TypeId": "EV1P2", "Value": "559912-4017"},
+        {"TypeId": "EV1P3", "Value": "969712-4028"},
+        {"TypeId": "EV1P4", "Value": "Konsulttjänster"},
+        {"TypeId": "EV1P5", "Value": "0210-3398210"},
+        {"TypeId": "EV1P6", "Value": "0350-1209337"}
+      ]
+    },
+    {
+      "Id": "T11",
+      "TypeId": "EV1",
+      "Date": "2024-04-23 07:55",
+      "Properties": [
+        {"TypeId": "EV1P1", "Value": 98000},
+        {"TypeId": "EV1P2", "Value": "969712-4028"},
+        {"TypeId": "EV1P3", "Value": "199002012392"},
+        {"TypeId": "EV1P4", "Value": "Uttag"},
+        {"TypeId": "EV1P5", "Value": "0350-1209337"},
+        {"TypeId": "EV1P6", "Value": "0350-6650274"}
+      ]
+    },
+    {
+      "Id": "T12",
+      "TypeId": "EV1",
+      "Date": "2024-04-25 06:00",
+      "Properties": [
+        {"TypeId": "EV1P1", "Value": 38500},
+        {"TypeId": "EV1P2", "Value": "559912-4017"},
+        {"TypeId": "EV1P3", "Value": "191212121212"},
+        {"TypeId": "EV1P4", "Value": "Lön"},
+        {"TypeId": "EV1P5", "Value": "0210-3398210"},
+        {"TypeId": "EV1P6", "Value": "0105-4471123"}
+      ]
+    }
+  ]
+}
