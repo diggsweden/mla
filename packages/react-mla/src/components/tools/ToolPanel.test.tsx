@@ -15,6 +15,7 @@ import useMainStore from '../../store/main-store'
 import useSearchStore from '../../store/search-state'
 import { initServices, person } from '../../test-utils/setup'
 import type { IPropertyConfiguration } from '../../interfaces/configuration'
+import type { ILink } from '../../interfaces/data-models'
 import queryService from '../../services/queryService'
 
 // The test configuration has Sök person, whose Personnummer takes only digits
@@ -106,10 +107,29 @@ describe('the results', () => {
     expect(retry).toHaveBeenCalled()
   })
 
+  test('can all be added also when one of them is what was selected', async () => {
+    const anna = person('anna', { personE2: 'Anna' }, { LabelShort: 'Anna Berg' })
+    const bo = person('bo', { personE2: 'Bo' }, { LabelShort: 'Bo Lind' })
+    const partner = { Id: 'l1', TypeId: 'relation', FromEntityId: 'anna', FromEntityTypeId: 'person', ToEntityId: 'bo', ToEntityTypeId: 'person', Properties: [] } as unknown as ILink
+    const screen = await render(<ItemResultList result={{ Entities: [anna, bo], Links: [partner], Events: [] }} seeds={[anna]} />)
+    await expect.element(screen.getByText('2 hits')).toBeInTheDocument()
+    await expect.element(screen.getByRole('button', { name: 'Add all' })).toBeInTheDocument()
+  })
+
+  test('linked to what was selected in two ways are one hit, with both ways', async () => {
+    const anna = person('anna', { personE2: 'Anna' }, { LabelShort: 'Anna Berg' })
+    const company = person('acme', {}, { TypeId: 'organisation', LabelShort: 'Acme AB' })
+    const role = (Id: string, LabelShort: string) => ({ Id, TypeId: 'LT1', LabelShort, FromEntityId: 'anna', FromEntityTypeId: 'person', ToEntityId: 'acme', ToEntityTypeId: 'organisation', Properties: [] }) as unknown as ILink
+    const screen = await render(<ItemResultList result={{ Entities: [company], Links: [role('l1', 'Board member'), role('l2', 'Chief executive')], Events: [] }} seeds={[anna]} />)
+    await expect.element(screen.getByText('1 hit')).toBeInTheDocument()
+    await expect.element(screen.getByText(/Board member, Chief executive/)).toBeInTheDocument()
+  })
+
   test('with a message of the service tell it as a message, not as an error', async () => {
     const anna = person('anna', { personE2: 'Anna' }, { LabelShort: 'Anna Berg' })
     const screen = await render(<ItemResultList result={{ Entities: [anna], Links: [], Events: [], ErrorMessage: 'All the data is made up' }} />)
     await expect.element(screen.getByText('Message from the service')).toBeInTheDocument()
+    await expect.element(screen.getByRole('button', { name: 'Add all' })).toBeInTheDocument()
     expect(screen.getByRole('alert').elements()).toHaveLength(0)
   })
 

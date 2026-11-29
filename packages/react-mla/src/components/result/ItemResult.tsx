@@ -35,6 +35,11 @@ function label (thing: IChartBase) {
   return thing.LabelShort == null || thing.LabelShort === '' ? viewService.getShortName(thing) : thing.LabelShort
 }
 
+// An entity can be linked in more than one way, such as two roles in the same company
+function linkLabels (links: ILink[], linked: string): string {
+  return [...new Set(links.map(l => label(l) || linked))].join(', ')
+}
+
 function Badge (props: { entity: IEntity, size: number }) {
   const view = viewService.getView(props.entity.TypeId, props.entity.GlobalType)
   return (
@@ -48,7 +53,7 @@ function Related (props: InternalProps) {
   const { t } = useTranslation()
   const { item } = props
   const link = item.links[0]
-  const linkLabel = link != null ? (label(link) || t('linked')) : t('linked')
+  const linkLabel = link != null ? linkLabels(item.links, t('linked')) : t('linked')
   const arrow = link?.Direction === 'TO' ? 'arrow_forward' : link?.Direction === 'FROM' ? 'arrow_back' : undefined
   return (
     <div className="m:ml-3.5 m:pl-2.5 m:border-l-2 m:border-gray-200">
@@ -105,7 +110,7 @@ function ItemResult (props: Props) {
         <Badge entity={props.item.primary} size={26} />
         <span className="m:flex m:flex-col m:min-w-0 m:flex-1">
           <span className="m:text-[13px] m:font-semibold m:truncate">{label(props.item.primary)}</span>
-          <span className="m:text-[11px] m:text-gray-600 m:truncate">{configService.getTypeName(props.item.primary) + (props.item.links[0] != null ? ' · ' + (label(props.item.links[0]) || t('linked')) : '')}</span>
+          <span className="m:text-[11px] m:text-gray-600">{configService.getTypeName(props.item.primary) + (props.item.links.length > 0 ? ' · ' + linkLabels(props.item.links, t('linked')) : '')}</span>
         </span>
         {canAdd &&
           <button type="button" aria-label={t('add to chart', { name: label(props.item.primary) })} title={t('add to chart', { name: label(props.item.primary) })} onClick={() => { add() }}
