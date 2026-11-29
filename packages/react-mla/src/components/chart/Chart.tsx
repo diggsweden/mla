@@ -133,7 +133,12 @@ function Chart (props: Props) {
 
       const isSubSet = isSubSetOf(toSelect, selection)
       if (selectedIds.length === 0 || !(ctxMenu && isSubSet)) {
-        network.selectNodes(toSelect)
+        // Only the relations that are in the rectangle, with both their ends, and not all the relations of the nodes
+        const inside = new Set(toSelect)
+        const edgesInside = data.edges.get()
+          .filter(e => e.hidden !== true && inside.has(e.from as string) && inside.has(e.to as string))
+          .map(e => e.id as string)
+        network.setSelection({ nodes: toSelect, edges: edgesInside }, { highlightEdges: false })
         const { nodes, edges } = network.getSelection() as { nodes: string[], edges: string[] }
         setSelectedIds([...nodes, ...edges])
         // The shapes in the rectangle are selected with the nodes
