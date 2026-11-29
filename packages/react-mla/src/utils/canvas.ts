@@ -90,7 +90,7 @@ const RING_WIDTH = 0.034
 
 function drawSelectedTint (ctx: OffscreenCanvasRenderingContext2D, size: number, color: string): void {
   ctx.save()
-  ctx.globalAlpha = 0.16
+  ctx.globalAlpha = 0.09
   ctx.fillStyle = color
   ctx.beginPath()
   ctx.arc(size / 2, size / 2, size * RING_RADIUS, 0, 2 * Math.PI)

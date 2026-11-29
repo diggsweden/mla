@@ -82,7 +82,7 @@ export function drawSelectedEdge (network: Network, ctx: CanvasRenderingContext2
   ctx.roundRect(size.left - 8, size.top - 3, size.width + 16, height, height / 2)
   ctx.fillStyle = '#fff'
   ctx.fill()
-  ctx.globalAlpha = 0.16
+  ctx.globalAlpha = 0.09
   ctx.fillStyle = color
   ctx.fill()
   ctx.globalAlpha = 1
