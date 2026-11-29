@@ -187,7 +187,9 @@ export const internalAdd = (addHistory: boolean, entities: IEntity[], links: ILi
       draft.dirty = true
       draft.entities = stateUpEntities
       draft.links = stateUpLinks
-      draft.selectedIds = setSelected ? [...entities, ...links].map(x => getId(x)) : draft.selectedIds
+      // Only what is new is selected, not what was already in the chart and got another version
+      const isNew = (id: string) => state.entities[id] == null && state.links[id] == null
+      draft.selectedIds = setSelected ? [...entities, ...links].map(x => getId(x)).filter(isNew) : draft.selectedIds
       if (shapes.length > 0) {
         draft.shapes = mergeShapes(draft.shapes, shapes)
         if (setSelected) {
