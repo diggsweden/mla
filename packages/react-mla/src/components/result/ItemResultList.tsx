@@ -36,16 +36,13 @@ function sortByLinks (a: IEntity, b: IEntity, links: ILink[]): number {
   return linkCountB - linkCountA
 }
 
-function buildEntityGroups (result: ItemResultProps['result'], seeds: IEntity[] | undefined): { groups: Record<string, IEntityGroup[]>, count: number } {
+function buildEntityGroups (result: ItemResultProps['result'], seeds: IEntity[] | undefined): { groups: Record<string, IEntityGroup[]> } {
   const res: Record<string, IEntityGroup[]> = {}
-  let count = 0
 
   if (result && result.Entities.length > 0) {
-    let counter = 0;
     let usedTotal: Record<string, boolean> = {}
 
     const addGroup = (groupname: string, entity: IEntity, parentEntity: IEntity | undefined, parentGroup: IEntityGroup | undefined, used: Record<string, boolean>) => {
-      counter++;
       used[getId(entity)] = true
       if (res[groupname] === undefined) {
         res[groupname] = []
@@ -85,7 +82,8 @@ function buildEntityGroups (result: ItemResultProps['result'], seeds: IEntity[] 
 
         for (const link of result.Links.filter(l => isLinked(seed, l))) {
           const linkedEntities = result.Entities.filter(e => (isLinked(e, link)) && getId(e) !== getId(seed))
-          for (const linkedEntity of linkedEntities) {
+          // An entity with more than one link to the seed is one hit, with all the links
+          for (const linkedEntity of linkedEntities.filter(e => usedSeeds[getId(e)] == null)) {
             addGroup(getId(seed), linkedEntity, seed, undefined, usedSeeds)
           }
         }
@@ -102,10 +100,9 @@ function buildEntityGroups (result: ItemResultProps['result'], seeds: IEntity[] 
       addGroup(last, entity, undefined, undefined, usedTotal)
     }
 
-    count = counter
   }
 
-  return { groups: res, count }
+  return { groups: res }
 }
 
 function ItemResultList (props: ItemResultProps) {
@@ -121,7 +118,6 @@ function ItemResultList (props: ItemResultProps) {
     setEntityState({ result, seeds, ...buildEntityGroups(result, seeds) })
   }
   const mainEntities = entityState.groups
-  const count = entityState.count
   function setMainEntities (groups: Record<string, IEntityGroup[]>) {
     setEntityState(state => ({ ...state, groups }))
   }
@@ -220,7 +216,7 @@ function ItemResultList (props: ItemResultProps) {
     {!empty &&
       <div className="m:flex m:items-center m:justify-between m:px-3 m:pt-3 m:pb-1.5">
         <span className={sectionLabel}>{t('n hits', { count: shown })}</span>
-        {count > 1 && <button type="button" onClick={addAll} className={secondaryButton}>{t('add all')}</button>}
+        <button type="button" onClick={addAll} className={secondaryButton}>{t('add all')}</button>
       </div>
     }
     {groupKeys.length > 0 &&
