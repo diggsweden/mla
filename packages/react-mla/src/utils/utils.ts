@@ -25,10 +25,6 @@ function generateUUID (): string {
   })
 }
 
-function randomNumber (min: number, max: number): number {
-  return Math.floor(Math.random() * (max - min + 1)) + min
-}
-
 function arrayDistinct<T> (a1: T[]): T[] {
   return a1.filter((value, index, array) => array.indexOf(value) === index)
 }
@@ -212,6 +208,5 @@ export {
   isLinked,
   isSubSetOf,
   isSameType,
-  mergeProps,
-  randomNumber
+  mergeProps
 }
