@@ -7,7 +7,8 @@ import Icon from '../common/Icon'
 import { type IEntityConfiguration } from '../../interfaces/configuration'
 import iconService from '../../services/iconService'
 import viewService from '../../services/viewService'
-import { endEntityDrag, startEntityDrag } from '../../utils/entity-drag'
+import { ENTITY_SIZE, endEntityDrag, startEntityDrag } from '../../utils/entity-drag'
+import useMainStore from '../../store/main-store'
 
 interface Props {
   entity: IEntityConfiguration
@@ -20,6 +21,7 @@ interface Props {
 function RibbonEntityButton (props: Props) {
   const view = viewService.getView(props.entity.TypeId)
   const [isDragging, setIsDragging] = useState(false)
+  const network = useMainStore((state) => state.network)
   const previewImage = useRef<HTMLImageElement | null>(null)
   useEffect(() => {
     async function getToken () {
@@ -33,7 +35,6 @@ function RibbonEntityButton (props: Props) {
 
   function onDragStart (event: DragEvent<HTMLButtonElement>) {
     const image = previewImage.current
-    const rect = event.currentTarget.getBoundingClientRect()
     setIsDragging(true)
     startEntityDrag(
       event,
@@ -42,10 +43,8 @@ function RibbonEntityButton (props: Props) {
           props.onDrop(position.x, position.y)
         }
       },
-      image
-        // Same placement as react-dnd: the cursor keeps its relative position in the button
-        ? { image, x: (event.clientX - rect.left) / rect.width * image.width, y: (event.clientY - rect.top) / rect.height * image.height }
-        : undefined
+      // Held by its middle, where the entity is placed when it is dropped, and as large as it will be in the chart
+      image ? { image, size: Math.min(160, Math.max(32, ENTITY_SIZE * (network?.getScale() ?? 1))) } : undefined
     )
   }
 
