@@ -9,7 +9,6 @@ import configService from '../../services/configurationService'
 import { type DragEvent, useState } from 'react'
 import viewService from '../../services/viewService'
 import useMainStore from '../../store/main-store'
-import { positionGroup } from '../../utils/vis-data-utils'
 import { endEntityDrag, startEntityDrag } from '../../utils/entity-drag'
 import { useTranslation } from 'react-i18next'
 
@@ -78,14 +77,9 @@ function ItemResult (props: Props) {
     setIsDragging(true)
     startEntityDrag(event, (dropPosition) => {
       if (dropPosition != null && network != null) {
-        const update = positionGroup(props.item.primary, props.item.entities.map(x => x.primary), dropPosition.x, dropPosition.y)
-        props.item.primary.PosX = update[0].PosX
-        props.item.primary.PosY = update[0].PosY
-
-        for (let i = 1; i < update.length; i++) {
-          props.item.entities[i - 1].primary.PosX = update[i].PosX
-          props.item.entities[i - 1].primary.PosY = update[i].PosY
-        }
+        // The rest of the group is placed around it when it is added
+        props.item.primary.PosX = dropPosition.x
+        props.item.primary.PosY = dropPosition.y
       }
 
       add()
