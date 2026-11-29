@@ -131,13 +131,21 @@ function Property (props: Props) {
   }
 
   const debounce = useRef(0)
+  const pending = useRef<{ value?: string | number | boolean }>(undefined)
   function update (value?: string | number | boolean) {
     window.clearTimeout(debounce.current)
-    debounce.current = window.setTimeout(() => {
-      if (onChange) {
-        onChange(value)
-      }
-    }, 250)
+    pending.current = { value }
+    debounce.current = window.setTimeout(flush, 250)
+  }
+
+  // A form that is sent right after typing must get the last value, not the one before the delay
+  function flush () {
+    window.clearTimeout(debounce.current)
+    const changed = pending.current
+    pending.current = undefined
+    if (changed != null && onChange) {
+      onChange(changed.value)
+    }
   }
 
   const mismatch = !valid && value != null && value !== '' && config.FieldType !== 'File' && config.FieldType !== 'Date'
@@ -183,7 +191,7 @@ function Property (props: Props) {
 
   return (
     <div className={className}>
-      <div className={props.fieldClassName}>
+      <div className={props.fieldClassName} onBlur={flush} onKeyDown={(e) => { if (e.key === 'Enter') flush() }}>
         {config.FieldType !== 'Boolean' &&
           <div className="m:flex m:items-center m:gap-2 m:mb-1">
             <label htmlFor={key} className="m:text-sm m:font-medium m:text-gray-900">{name}</label>
