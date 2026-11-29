@@ -6,17 +6,16 @@ import { useEffect } from 'react'
 import type { Network } from 'vis-network'
 import useAppStore from '../../../store/app-store'
 import useMainStore from '../../../store/main-store'
+import viewService from '../../../services/viewService'
+import { RING_WIDTH, ring } from '../../../utils/vis-selection'
 
-const HIGHLIGHT = '#dbeafe'
-const RADIUS = 34
-
-// Shows which of the selected the properties panel is about
+// Shows which of the selected the properties panel is about, with a thicker ring
 export function useFocusHighlight (network: Network | undefined) {
   const focusedId = useAppStore((state) => state.focusedId)
   const selectedIds = useMainStore((state) => state.selectedIds)
 
   useEffect(() => {
-    // A single selected item is already highlighted by vis-network
+    // A single selected item already has its ring
     if (network == null || focusedId == null || (selectedIds.length < 2 && selectedIds.includes(focusedId))) {
       return
     }
@@ -24,14 +23,7 @@ export function useFocusHighlight (network: Network | undefined) {
     const after = (ctx: CanvasRenderingContext2D) => {
       const position = (network.getPositions([id]) as Record<string, { x: number, y: number } | undefined>)[id]
       if (position == null) return
-      // Multiplied, as the icons have a white background of their own
-      ctx.save()
-      ctx.globalCompositeOperation = 'multiply'
-      ctx.fillStyle = HIGHLIGHT
-      ctx.beginPath()
-      ctx.arc(position.x, position.y, RADIUS, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.restore()
+      ring(ctx, position.x, position.y, viewService.getTheme().Primary, RING_WIDTH * 1.8)
     }
     network.on('afterDrawing', after)
     network.redraw()

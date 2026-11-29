@@ -20,9 +20,12 @@ import { containsPoint, intersectsRect } from './shapes/shape-geometry'
 import { useShapes } from './shapes/use-shapes'
 import { useLinkDrawing } from './links/use-link-drawing'
 import { useFocusHighlight } from './links/use-focus-highlight'
+import { useSelectionStyle } from './links/use-selection-style'
 import { internalUpdate } from '../../store/internal-actions'
 import { alignLabelBackgrounds } from '../../utils/vis-label-background'
 import { alignArrowEnds, drawArrowsWithLines } from '../../utils/vis-arrow-ends'
+import { selectionOptions } from '../../utils/vis-selection'
+import viewService from '../../services/viewService'
 
 interface ClickEvent {
   nodes: string[]
@@ -65,10 +68,12 @@ function Chart (props: Props) {
   const interaction = useAppStore((state) => state.interaction)
 
   const options = useMemo(() => {
+    const selection = selectionOptions(viewService.getTheme().Primary)
     const opts = {
-      interaction,
+      interaction: { ...interaction, hover: true, hoverConnectedEdges: false },
       layout,
       edges: {
+        ...selection.edges,
         arrowStrikethrough: false,
         physics: true,
         length: 100,
@@ -79,11 +84,13 @@ function Chart (props: Props) {
         }
       },
       nodes: {
+        ...selection.nodes,
         font: {
           multi: 'html',
           background: 'white',
           strokeWidth: 0,
-          vadjust: -18
+          // Below the ring of a selected entity
+          vadjust: -6
         }
       },
       physics: {
@@ -160,7 +167,7 @@ function Chart (props: Props) {
                 : selected
             }, []
           )
-        })
+        }, { highlightEdges: false })
       } catch (error) {
         console.error(error)
       }
@@ -227,6 +234,7 @@ function Chart (props: Props) {
   const { finishNodeDrag, dropShape } = useShapes(networkNode, network, data)
   useLinkDrawing(networkNode, network, data)
   useFocusHighlight(network)
+  useSelectionStyle(network)
   useLayoutEffect(() => {
     if (networkNode.current == null) {
       return
