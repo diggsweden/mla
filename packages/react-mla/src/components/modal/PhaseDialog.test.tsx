@@ -6,7 +6,6 @@ import { afterEach, beforeAll, beforeEach, describe, expect, test } from 'vitest
 import { render } from 'vitest-browser-react'
 import React from 'react'
 import { Settings } from 'luxon'
-import { userEvent } from 'vitest/browser'
 import PhaseDialog from './PhaseDialog'
 import useMainStore from '../../store/main-store'
 import { initServices } from '../../test-utils/setup'
@@ -41,15 +40,17 @@ function pickDate (input: HTMLInputElement, value: string) {
 }
 
 describe('the phase dialog', () => {
-  test('lists the phases of the chart in order of time', async () => {
+  test('lists the phases of the chart in order of time, with how long they last', async () => {
     const screen = await show()
-    const names = screen.getByRole('region', { name: 'Phases' }).getByRole('textbox', { name: 'Description' })
+    const names = screen.getByRole('region', { name: 'Phases' }).getByRole('textbox', { name: 'Name' })
     expect(names.elements().map(e => (e as HTMLInputElement).value)).toEqual(['Planering', 'Genomförande'])
+    await expect.element(screen.getByText(/May 1 – May 3 · 3 days/)).toBeInTheDocument()
+    await expect.element(screen.getByText(/May 4 – the end/)).toBeInTheDocument()
   })
 
   test('renames, moves and deletes phases, but only when it is saved', async () => {
     const screen = await show()
-    await screen.getByRole('textbox', { name: 'Description' }).first().fill('Förberedelse')
+    await screen.getByRole('textbox', { name: 'Name' }).first().fill('Förberedelse')
     pickDate(screen.getByLabelText('Starts, Genomförande').element() as HTMLInputElement, '2024-05-06')
     await screen.getByRole('button', { name: 'Delete the phase Förberedelse' }).click()
     expect(phases()).toEqual([['Planering', '2024-05-01', undefined], ['Genomförande', '2024-05-04', undefined]])
@@ -57,6 +58,15 @@ describe('the phase dialog', () => {
     await screen.getByRole('button', { name: 'Save' }).click()
     expect(phases()).toEqual([['Genomförande', '2024-05-06', undefined]])
     expect(closed).toBe(1)
+  })
+
+  test('can undo a deleted phase until it is saved', async () => {
+    const screen = await show()
+    await screen.getByRole('button', { name: 'Delete the phase Planering' }).click()
+    await expect.element(screen.getByText('Planering is removed')).toBeInTheDocument()
+    await screen.getByRole('button', { name: 'Undo' }).click()
+    await screen.getByRole('button', { name: 'Save' }).click()
+    expect(phases().map(p => p[0])).toEqual(['Planering', 'Genomförande'])
   })
 
   test('changes nothing when it is cancelled', async () => {
@@ -67,37 +77,22 @@ describe('the phase dialog', () => {
     expect(closed).toBe(1)
   })
 
-  test('adds a phase with Enter, and the next one starts the day after', async () => {
+  test('adds a phase the day after the last one, with the focus in its name', async () => {
     const screen = await show()
-    const name = screen.getByRole('textbox', { name: 'Name of the phase' })
-    pickDate(screen.getByLabelText('Starts', { exact: true }).element() as HTMLInputElement, '2024-05-08')
+    await screen.getByRole('button', { name: 'Add phase' }).click()
+    const name = screen.getByRole('textbox', { name: 'Name' }).last()
+    await expect.element(name).toHaveFocus()
     await name.fill('Flykt')
-    await name.click()
-    await userEvent.keyboard('{Enter}')
-    await expect.poll(() => (screen.getByLabelText('Starts', { exact: true }).element() as HTMLInputElement).value).toBe('2024-05-09')
-    expect(closed).toBe(0)
-
     await screen.getByRole('button', { name: 'Save' }).click()
-    expect(phases().map(p => p[0])).toEqual(['Planering', 'Genomförande', 'Flykt'])
+    expect(phases()).toEqual([['Planering', '2024-05-01', undefined], ['Genomförande', '2024-05-04', undefined], ['Flykt', '2024-05-05', undefined]])
   })
 
-  test('adds what is written in the form when it is saved, as the old dialog did', async () => {
+  test('leaves out a new phase that was never named, without saying it is wrong', async () => {
     const screen = await show()
-    pickDate(screen.getByLabelText('Starts', { exact: true }).element() as HTMLInputElement, '2024-05-02')
-    await screen.getByRole('textbox', { name: 'Name of the phase' }).fill('Rekognosering')
+    await screen.getByRole('button', { name: 'Add phase' }).click()
+    expect(screen.getByText('The phase needs a name').elements()).toHaveLength(0)
     await screen.getByRole('button', { name: 'Save' }).click()
-    expect(phases().map(p => p[0])).toEqual(['Planering', 'Rekognosering', 'Genomförande'])
-  })
-
-  test('adds all the phases of a template, one day apart', async () => {
-    useMainStore.setState({ phaseEvents: [] })
-    const screen = await show()
-    await screen.getByRole('combobox').selectOptions('Brottsskript (Cornish)')
-    pickDate(screen.getByLabelText('First phase starts').element() as HTMLInputElement, '2024-05-01')
-    await screen.getByRole('button', { name: 'Add', exact: true }).click()
-    await screen.getByRole('button', { name: 'Save' }).click()
-    expect(phases()).toHaveLength(9)
-    expect(phases()[1][1]).toBe('2024-05-02')
+    expect(phases().map(p => p[0])).toEqual(['Planering', 'Genomförande'])
   })
 
   test('gives a phase a color from the theme or the standard colors, and can reset it', async () => {
@@ -106,7 +101,6 @@ describe('the phase dialog', () => {
     // The app's styles are not loaded in the test, so the swatches have no size
     ;(screen.getByTitle('Red', { exact: true }).element() as HTMLElement).click()
     await screen.getByRole('button', { name: 'Color of Genomförande' }).click()
-    // The swatches have their size from the style of the app, which the test does not load
     ;(screen.getByTitle('Yellow', { exact: true }).element() as HTMLElement).click()
     await screen.getByRole('button', { name: 'Save' }).click()
     expect(phases().map(p => p[2])).toEqual(['#FF4040', '#FFD700'])
@@ -119,9 +113,17 @@ describe('the phase dialog', () => {
     expect(phases().map(p => p[2])).toEqual([undefined, '#FFD700'])
   })
 
-  test('can not be saved while a phase has no name', async () => {
+  test('can not be saved while a phase has no name, and says so', async () => {
     const screen = await show()
-    await screen.getByRole('textbox', { name: 'Description' }).first().fill('')
+    await screen.getByRole('textbox', { name: 'Name' }).first().fill('')
+    await expect.element(screen.getByText('The phase needs a name')).toBeInTheDocument()
+    await expect.element(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+  })
+
+  test('can not be saved while two phases start the same day', async () => {
+    const screen = await show()
+    pickDate(screen.getByLabelText('Starts, Genomförande').element() as HTMLInputElement, '2024-05-01')
+    await expect.element(screen.getByText('The same day as another phase').first()).toBeInTheDocument()
     await expect.element(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
   })
 
@@ -130,10 +132,11 @@ describe('the phase dialog', () => {
       Settings.defaultZone = zone
       useMainStore.setState({ phaseEvents: [] })
       const screen = await show()
-      const date = screen.getByLabelText('Starts', { exact: true }).element() as HTMLInputElement
+      await screen.getByRole('button', { name: 'Add phase' }).click()
+      const date = screen.getByLabelText('Starts,', { exact: true }).element() as HTMLInputElement
       pickDate(date, '2024-05-01')
       await expect.poll(() => date.value).toBe('2024-05-01')
-      await screen.getByRole('textbox', { name: 'Name of the phase' }).fill('Planering')
+      await screen.getByRole('textbox', { name: 'Name' }).fill('Planering')
       await screen.getByRole('button', { name: 'Save' }).click()
       expect(phases()).toEqual([['Planering', '2024-05-01', undefined]])
     })
