@@ -6,7 +6,8 @@ import CreateToolbox from '../toolbox/CreateToolbox'
 import RibbonMenuSection from '../RibbonMenuSection'
 import RibbonMenuButton from '../RibbonMenuButton'
 import RibbonMenuDivider from '../RibbonMenuDivider'
-import GraphToolbox from '../toolbox/GraphToolbox'
+import ShapeToolbox from '../toolbox/ShapeToolbox'
+import AppearanceToolbox from '../toolbox/AppearanceToolbox'
 import useMainStore from '../../../store/main-store'
 import configService from '../../../services/configurationService'
 import { useTranslation } from 'react-i18next'
@@ -24,7 +25,8 @@ function StartTabPanel () {
 
   return <div className="m:flex m:text-center m:h-full m:p-1">
     <CreateToolbox show={config.Menu?.Start?.Create} />
-    <GraphToolbox show={config.Menu?.Start?.Tools} />
+    <ShapeToolbox show={config.Menu?.Draw?.Show} />
+    <AppearanceToolbox show={config.Menu?.Start?.Appearance} />
 
     <RibbonMenuSection title={t('show')} visible={config.Menu?.Start?.ViewAll ?? true}>
       <RibbonMenuButton label={t('show all')} onClick={() => { fit() }} iconName="center_focus_strong"/>

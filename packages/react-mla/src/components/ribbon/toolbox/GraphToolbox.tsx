@@ -17,10 +17,6 @@ import { produce } from 'immer'
 import { internalAdd, internalRemove } from '../../../store/internal-actions'
 import { useTranslation } from 'react-i18next'
 
-interface Props {
-  show?: boolean
-}
-
 interface JoinResult {
   entity?: IEntity
   link?: ILink
@@ -29,7 +25,7 @@ interface JoinResult {
   show: boolean
 }
 
-export default function GraphTools (props: Props) {
+export default function GraphTools () {
   const { t } = useTranslation();
 
   const selection = useMainStore((state) => state.selectedIds)
@@ -160,10 +156,6 @@ export default function GraphTools (props: Props) {
     updateEvents(...eventUpdate)
 
     setShowJoin(false)
-  }
-
-  if (props.show === false) {
-    return null
   }
 
   return (<>

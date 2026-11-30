@@ -11,19 +11,24 @@ import { filterEntityIntegrations, getId } from './utils'
 
 // Shared by the ribbon and the context menu
 
-export function setIconColor (entities: IEntity[], links: ILink[], color: string | undefined) {
-  const { updateEntity, updateLink } = useMainStore.getState()
-  updateEntity(...entities.map(e => produce(e, draft => { draft.Color = color })))
-  updateLink(...links.map(e => produce(e, draft => { draft.Color = color })))
+export function setIconColor (entities: IEntity[], color: string | undefined) {
+  useMainStore.getState().updateEntity(...entities.map(e => produce(e, draft => { draft.Color = color })))
 }
 
-export function setContourColor (entities: IEntity[], links: ILink[], color: string | undefined) {
-  const { updateEntity, updateLink } = useMainStore.getState()
-  updateEntity(...entities.map(e => produce(e, draft => {
+export function setLinkColor (links: ILink[], color: string | undefined) {
+  useMainStore.getState().updateLink(...links.map(e => produce(e, draft => { draft.Color = color })))
+}
+
+// The mark points an entity out, with a ring around its icon
+export function setMarkColor (entities: IEntity[], color: string | undefined) {
+  useMainStore.getState().updateEntity(...entities.map(e => produce(e, draft => {
     draft.MarkColor = color
     draft.MarkIcon = color !== undefined ? 'outlined_circle' : undefined
   })))
-  updateLink(...links.map(e => produce(e, draft => { draft.MarkColor = color })))
+}
+
+export function setLinkWidth (links: ILink[], width: number) {
+  useMainStore.getState().updateLink(...links.map(e => produce(e, draft => { draft.Width = width })))
 }
 
 export function setLinkStyle (links: ILink[], style: LinkDashStyle | undefined) {
