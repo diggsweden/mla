@@ -29,7 +29,13 @@ function hasDifferentLabel (b1: IChartBase, b2: IChartBase) {
   return b1.LabelShort !== b2.LabelShort || b1.LabelLong !== b2.LabelLong || b1.LabelChart !== b2.LabelChart
 }
 
-const sortByDate = (a: IHistory, b: IHistory) => ((a.DateFrom != null && b.DateFrom != null) ? a.DateFrom.diff(b.DateFrom).milliseconds : 0)
+// A version without a start comes first, as it has been valid since before the others
+const sortByDate = (a: IHistory, b: IHistory) => {
+  if (a.DateFrom == null || b.DateFrom == null) {
+    return (a.DateFrom == null ? 0 : 1) - (b.DateFrom == null ? 0 : 1)
+  }
+  return a.DateFrom.diff(b.DateFrom).milliseconds
+}
 
 function sameDate (a?: DateTime, b?: DateTime) {
   return a === b || (a != null && b != null && a.equals(b))
@@ -187,9 +193,11 @@ export const internalAdd = (addHistory: boolean, entities: IEntity[], links: ILi
       draft.dirty = true
       draft.entities = stateUpEntities
       draft.links = stateUpLinks
-      // Only what is new is selected, not what was already in the chart and got another version
+      // Only what is new is selected, not what was already in the chart and got another version.
+      // When nothing is new, as for a new version of the selected entity, the selection is kept
       const isNew = (id: string) => state.entities[id] == null && state.links[id] == null
-      draft.selectedIds = setSelected ? [...entities, ...links].map(x => getId(x)).filter(isNew) : draft.selectedIds
+      const added = [...entities, ...links].map(x => getId(x)).filter(isNew)
+      draft.selectedIds = setSelected && added.length > 0 ? added : draft.selectedIds
       if (shapes.length > 0) {
         draft.shapes = mergeShapes(draft.shapes, shapes)
         if (setSelected) {

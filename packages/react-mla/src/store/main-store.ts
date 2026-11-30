@@ -127,9 +127,10 @@ function pickCurrent<T extends IHistory> (versions: T[] | undefined, date: DateT
     return undefined
   }
 
+  // A version without a start has been valid since before the others, so the search goes on past it
   let found = versions[0]
   for (const version of versions) {
-    if (version.DateFrom == null || version.DateFrom > date) {
+    if (version.DateFrom != null && version.DateFrom > date) {
       break
     }
     found = version
