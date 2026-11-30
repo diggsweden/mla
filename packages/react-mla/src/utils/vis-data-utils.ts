@@ -97,8 +97,9 @@ export function mapToEdge(link: ILink, selected: boolean, active: boolean, histo
     }
   }
 
-  // A mark makes the line thicker than it is
-  const width = (link.Width ?? DEFAULT_LINK_WIDTH) + (link.MarkColor ? 2 : 0)
+  // A mark makes the line thicker than it is, and dashes or dots need some width to be seen as more than a faint line
+  const marked = (link.Width ?? DEFAULT_LINK_WIDTH) + (link.MarkColor ? 2 : 0)
+  const width = link.Style === 'DASHED' || link.Style === 'DOTTED' ? Math.max(marked, 1.5) : marked
 
   return {
     id: getId(link),
@@ -131,8 +132,9 @@ export function mapToEdge(link: ILink, selected: boolean, active: boolean, histo
 // The dashes and the gaps between them grow with the width, so that a thick line keeps its gaps. vis-network ends each
 // dash with a round cap half as long as the line is wide, which is taken from the gaps, and a dot is a dash without length
 function getDashes(link: ILink, width: number): boolean | number[] {
-  // A thin line is spaced as one of 2, or its dots would run together
-  const unit = Math.max(width, 2)
+  // A thin line is spaced as one of 2, or its dots would run together, and a thick one as one of 4, so that a short
+  // link still gets a few dashes
+  const unit = Math.min(Math.max(width, 2), 4)
   switch (link.Style) {
     case 'DASHED': return [3 * unit, 4 * unit]
     case 'DOTTED': return [0, 3 * unit]
