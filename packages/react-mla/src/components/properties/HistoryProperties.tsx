@@ -167,10 +167,14 @@ function HistoryProperties (props: Props) {
     setCurrent(update)
   }
 
+  // The chart is moved to a day when the version is valid. One without dates is valid until the next one starts
   function historySelected (id: string) {
-    const found = history.find(e => e.InternalId === id)
-    if (found) {
-      setDate(found.DateFrom ?? (found.DateTo != null ? found.DateTo : found.DateFrom!.minus({ day: 1 })))
+    const index = history.findIndex(e => e.InternalId === id)
+    const found = history[index]
+    const next = history.slice(index + 1).find(e => e.DateFrom != null)?.DateFrom
+    const date = found?.DateFrom ?? found?.DateTo ?? next?.minus({ day: 1 })
+    if (date != null) {
+      setDate(date)
     }
   }
 
@@ -241,8 +245,12 @@ function HistoryProperties (props: Props) {
     return changes.length > 1 ? t('and n more', { text, count: changes.length - 1 }) : text
   }
 
-  const periodText = (version: IChartBase) => (version.DateFrom != null ? shortDate(version.DateFrom) : '…') + ' – ' +
-    (version.DateTo != null ? shortDate(version.DateTo) : t('until further notice'))
+  // A version without an end is valid until the next one starts
+  const periodText = (version: IChartBase) => {
+    const next = history.slice(history.findIndex(h => h.InternalId === version.InternalId) + 1).find(h => h.DateFrom != null)?.DateFrom
+    const end = version.DateTo ?? next?.minus({ day: 1 })
+    return (version.DateFrom != null ? shortDate(version.DateFrom) : '…') + ' – ' + (end != null ? shortDate(end) : t('until further notice'))
+  }
 
   let summary = t('no time')
   if (isEvent && current.DateFrom != null) {

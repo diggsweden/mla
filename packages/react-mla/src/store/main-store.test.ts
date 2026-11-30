@@ -42,6 +42,26 @@ describe('what is added', () => {
     useMainStore.getState().addEntity(person('selected-old', { personE2: 'Updated' }), person('selected-new', { personE2: 'New' }))
     expect(useMainStore.getState().selectedIds).toEqual([getId(person('selected-new'))])
   })
+
+  test('keeps the selection when nothing is new, as for a new version of the selected entity', () => {
+    useMainStore.getState().addEntity(person('selected-versions', { personE2: 'First' }))
+    const id = getId(person('selected-versions'))
+    useMainStore.getState().addEntity(person('selected-versions', { personE2: 'Second' }, { DateFrom: DateTime.fromISO('2020-06-01T00:00:00Z') }))
+    expect(useMainStore.getState().selectedIds).toEqual([id])
+  })
+})
+
+describe('the version valid at a date', () => {
+  test('is a later one when the first has no start, as the first has been valid since before', () => {
+    const id = 'versions-undated'
+    const june = DateTime.fromISO('2020-06-01T00:00:00Z')
+    // The dated version is added first, so the undated one must be sorted before it
+    useMainStore.getState().addEntity(person(id, { personE2: 'June' }, { DateFrom: june }))
+    useMainStore.getState().addEntity(person(id, { personE2: 'Before' }))
+    const key = getId(person(id))
+    expect(useMainStore.getState().getCurrentEntity(key, DateTime.fromISO('2020-01-01T00:00:00Z'))?.Properties[0].Value).toBe('Before')
+    expect(useMainStore.getState().getCurrentEntity(key, DateTime.fromISO('2020-07-01T00:00:00Z'))?.Properties[0].Value).toBe('June')
+  })
 })
 
 describe('the date range of the time line', () => {
