@@ -194,10 +194,11 @@ export const internalAdd = (addHistory: boolean, entities: IEntity[], links: ILi
       draft.entities = stateUpEntities
       draft.links = stateUpLinks
       // Only what is new is selected, not what was already in the chart and got another version.
-      // When nothing is new, as for a new version of the selected entity, the selection is kept
+      // When nothing is new, as for a new version of the selected entity, the selection is kept.
+      // Added shapes are new, so then only they are selected
       const isNew = (id: string) => state.entities[id] == null && state.links[id] == null
       const added = [...entities, ...links].map(x => getId(x)).filter(isNew)
-      draft.selectedIds = setSelected && added.length > 0 ? added : draft.selectedIds
+      draft.selectedIds = setSelected && (added.length > 0 || shapes.length > 0) ? added : draft.selectedIds
       if (shapes.length > 0) {
         draft.shapes = mergeShapes(draft.shapes, shapes)
         if (setSelected) {

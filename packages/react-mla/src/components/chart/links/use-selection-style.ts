@@ -5,6 +5,7 @@
 import { useEffect } from 'react'
 import type { Network } from 'vis-network'
 import viewService from '../../../services/viewService'
+import useAppStore from '../../../store/app-store'
 import { RING_RADIUS, drawSelectedEdge, ring } from '../../../utils/vis-selection'
 import { capture } from '../../../utils/chart-image'
 
@@ -46,13 +47,33 @@ export function useSelectionStyle (network: Network | undefined) {
         }
       }
     }
+    // vis-network only drops what is hovered when the mouse moves over the chart. A menu that opens under the mouse,
+    // or the mouse leaving the chart, does not move it there, so the hover is dropped here
+    const selection = (network as unknown as { selectionHandler: { hoverObj: { nodes: Record<string, { hover: boolean }>, edges: Record<string, { hover: boolean }> } } }).selectionHandler
+    const container = (network as unknown as { body: { container: HTMLElement } }).body.container
+    const dropHover = () => {
+      const hover = selection.hoverObj
+      if (hovered == null && Object.keys(hover.nodes).length === 0 && Object.keys(hover.edges).length === 0) return
+      Object.values(hover.nodes).forEach(n => { n.hover = false })
+      Object.values(hover.edges).forEach(e => { e.hover = false })
+      selection.hoverObj = { nodes: {}, edges: {} }
+      hovered = undefined
+      network.redraw()
+    }
+    const stopMenu = useAppStore.subscribe((state, previous) => {
+      if (state.contextmenuPosition != null && previous.contextmenuPosition == null) dropHover()
+    })
+
     network.on('hoverNode', onHover)
     network.on('blurNode', onBlur)
     network.on('afterDrawing', after)
+    container.addEventListener('mouseleave', dropHover)
     return () => {
       network.off('hoverNode', onHover)
       network.off('blurNode', onBlur)
       network.off('afterDrawing', after)
+      container.removeEventListener('mouseleave', dropHover)
+      stopMenu()
     }
   }, [network])
 }

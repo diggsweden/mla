@@ -51,6 +51,15 @@ describe('what is added', () => {
   })
 })
 
+describe('a shape that is added', () => {
+  test('is selected instead of what was selected before', () => {
+    useMainStore.getState().addEntity(person('selected-before-shape'))
+    useMainStore.getState().addShapes({ Id: 'added-shape', Type: 'rectangle', X: 0, Y: 0, Width: 10, Height: 10 })
+    expect(useMainStore.getState().selectedIds).toEqual([])
+    expect(useMainStore.getState().selectedShapeIds).toEqual(['added-shape'])
+  })
+})
+
 describe('the version valid at a date', () => {
   test('is a later one when the first has no start, as the first has been valid since before', () => {
     const id = 'versions-undated'
