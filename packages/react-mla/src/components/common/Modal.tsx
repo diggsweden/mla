@@ -22,6 +22,8 @@ interface ModalProps {
   // Keeps the heading and buttons in view, and lets the content choose which part scrolls
   fitScreen?: boolean
   footerNote?: React.ReactNode
+  // Before the buttons to save and cancel, such as another way to use what is in the dialog
+  footerActions?: React.ReactNode
 }
 
 // A dialog inherits the font size of where it is rendered, smaller in the ribbon
@@ -84,6 +86,7 @@ function Modal (props: ModalProps) {
                   {props.mode !== 'ok' && props.onPositive && props.onNegative &&
                     <div className="m:flex m:justify-end m:items-center m:p-3 m:gap-x-2 m:border-t m:border-gray-200 m:shrink-0">
                       {props.footerNote != null && <div className="m:mr-auto m:text-left">{props.footerNote}</div>}
+                      {props.footerActions}
                       <Button dataModalHide='defaultModal' disabled={props.valid != null ? !props.valid : false} onClick={props.onPositive} className={footerButton}>
                         {props.positiveLabel ?? (props.mode === 'save' ? t('save') : t('yes'))}
                       </Button>

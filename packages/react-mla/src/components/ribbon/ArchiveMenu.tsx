@@ -6,22 +6,16 @@ import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import useMainStore from '../../store/main-store'
 import useSearchStore from '../../store/search-state'
-import { blobToBase64, canvasToBlob } from '../../utils/utils'
 import { getContextValue, setContextValue } from '../../utils/context'
 import queryService from '../../services/queryService'
 import Modal from '../common/Modal'
+import SaveImageDialog from '../modal/SaveImageDialog'
 import Icon from '../common/Icon'
 import { Item, Section, Separator } from '../common/menu-parts'
 import configService from '../../services/configurationService'
 import { useTranslation } from 'react-i18next'
-import type { Network } from 'vis-network'
 
 const fileApiSupported = Boolean(window.File && window.FileReader && window.FileList && window.Blob)
-
-// vis-network does not type its canvas
-function getCanvas (network: Network): HTMLCanvasElement {
-  return (network as unknown as { canvas: { frame: { canvas: HTMLCanvasElement } } }).canvas.frame.canvas
-}
 
 // The menu Arkiv in the header: open and save the chart, save it as a picture, and the imports of the configuration
 function ArchiveMenu () {
@@ -34,10 +28,9 @@ function ArchiveMenu () {
   const context = useMainStore((state) => state.context)
   const setContext = useMainStore((state) => state.setContext)
 
-  const network = useMainStore((state) => state.network)
 
   const [showSave, setShowSave] = useState(false)
-  const [showImageSave, setShowImageSave] = useState(false)
+  const [showPicture, setShowPicture] = useState(false)
   const [newFilename, setNewFilename] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -117,19 +110,9 @@ function ArchiveMenu () {
     setShowSave(true)
   }
 
-  function showImageSaveAs () {
-    setNewFilename('')
-    setShowImageSave(true)
-  }
-
   function closeSave () {
     setNewFilename('')
     setShowSave(false)
-  }
-
-  function closeImageSave () {
-    setNewFilename('')
-    setShowImageSave(false)
   }
 
   function downloadBlob (blob: Blob, name: string) {
@@ -193,65 +176,6 @@ function ArchiveMenu () {
     }
   }
 
-  function saveImage () {
-    if (network) {
-      const canvas = getCanvas(network)
-      fillCanvasBackgroundWithColor(canvas, 'white')
-      const url = canvas.toDataURL('image/png')
-
-      const link = document.createElement('a')
-      link.download = t('default_image')
-      link.href = url
-
-      link.click()
-      link.remove()
-    }
-  }
-
-  function saveImageRemote (name?: string) {
-    if (loading) {
-      return
-    }
-
-    if (network) {
-      if (name && name.length > 0) {
-        setLoading(true)
-
-        const canvas = getCanvas(network)
-        fillCanvasBackgroundWithColor(canvas, 'white')
-
-        const saveAction = async () => {
-          const imageBlob = await canvasToBlob(canvas)
-          const base64data = await blobToBase64(imageBlob)
-
-          const result = await queryService.saveImage(base64data, name)
-          if (result) {
-            setDirty(false)
-            closeImageSave()
-          } else {
-            window.alert(t('save failed'))
-          }
-          setLoading(false)
-          setNewFilename('')
-        }
-        void saveAction()
-      } else {
-        showImageSaveAs()
-      }
-    }
-  }
-
-  function fillCanvasBackgroundWithColor (canvas: HTMLCanvasElement, color: string) {
-    const context = canvas.getContext('2d')
-    if (context != null) {
-      context.save()
-      context.globalCompositeOperation = 'destination-over'
-      context.fillStyle = color
-      context.fillRect(0, 0, canvas.width, canvas.height)
-      context.restore()
-    }
-  }
-
   function fileChange (event: ChangeEvent<HTMLInputElement>) {
     event.preventDefault()
 
@@ -272,7 +196,7 @@ function ArchiveMenu () {
 
   const inputClass = (newFilename.length > 0 ? 'm:border-gray-300 ' : 'm:border-red-500 m:bg-red-200 ') + 'm:p-1 m:mb-3 m:bg-white m:border m:text-gray-900 m:rounded-lg m:focus:ring-blue-500 m:block m:w-full';
   const remoteSave = config.Save != null && config.Save.length > 0 && config.Save !== 'file'
-  const saveImageAction = config.SaveImage === 'file' ? saveImage : config.SaveImage != null && config.SaveImage.length > 0 ? () => { saveImageRemote() } : undefined
+  const saveImageAction = config.SaveImage != null && config.SaveImage.length > 0 ? () => { setShowPicture(true) } : undefined
   const noFile = fileApiSupported ? undefined : t('not supported')
   return <div className="m:relative m:self-center">
     <input
@@ -320,13 +244,7 @@ function ArchiveMenu () {
       </div>
     </Modal>
 
-    <Modal mode="save" show={showImageSave} title={t('save image as')}  onNegative={closeImageSave} onPositive={() => { saveImageRemote(newFilename) }}>
-      <div className="m:text-start m:px-4 m:py-1">
-        <span className="m:mb-1 m:text-sm m:font-medium m:text-gray-900">{t('filename')}</span>
-        <input type="text" value={newFilename} onChange={(e) => { setNewFilename(e.target.value) }} className={inputClass}></input>
-        {loading && <p>{t('saving')}</p>}
-      </div>
-    </Modal>
+    {showPicture && <SaveImageDialog onClose={() => { setShowPicture(false) }} />}
 
   </div>
 }
