@@ -119,26 +119,26 @@ function AppShortcuts (props: Props) {
   }
 
   const appRef = useRef<HTMLDivElement>(null)
-  // Backspace is the delete key on a Mac
+  // The shortcuts also work when nothing has the focus. Backspace is the delete key on a Mac
   useKeyDown(() => {
     onDelete()
-  }, appRef, ['Delete', 'Backspace'])
+  }, appRef, ['Delete', 'Backspace'], false, true)
 
   useKeyDown(() => {
     copy()
-  }, appRef, ['KeyC'], true)
+  }, appRef, ['KeyC'], true, true)
 
   useKeyDown(() => {
     paste()
-  }, appRef, ['KeyV'], true)
+  }, appRef, ['KeyV'], true, true)
 
   useKeyDown(() => {
     undo()
-  }, appRef, ['KeyZ'], true)
+  }, appRef, ['KeyZ'], true, true)
 
   useKeyDown(() => {
     redo()
-  }, appRef, ['KeyY'], true)
+  }, appRef, ['KeyY'], true, true)
 
   return (
     <>
