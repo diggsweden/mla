@@ -6,13 +6,13 @@ import { useEffect } from 'react'
 import type { Network } from 'vis-network'
 import viewService from '../../../services/viewService'
 import useAppStore from '../../../store/app-store'
-import { RING_RADIUS, drawSelectedEdge, ring } from '../../../utils/vis-selection'
+import { RING_RADIUS, drawEdgeBands, drawSelectedEdge, ring } from '../../../utils/vis-selection'
 import { capture } from '../../../utils/chart-image'
 
 const HOVER = '#94a3b8'
 const HOVER_TINT = '#f1f5f9'
 
-// The selected relations, and a ring around the entity under the pointer to show what a click selects
+// A band behind the selected relations and the one under the pointer, and a ring around the entity under the pointer to show what a click selects
 export function useSelectionStyle (network: Network | undefined) {
   useEffect(() => {
     if (network == null) {
@@ -26,6 +26,9 @@ export function useSelectionStyle (network: Network | undefined) {
     const onBlur = () => {
       hovered = undefined
       network.redraw()
+    }
+    const before = (ctx: CanvasRenderingContext2D) => {
+      drawEdgeBands(network, ctx, viewService.getTheme().Primary, HOVER, !capture.active)
     }
     const after = (ctx: CanvasRenderingContext2D) => {
       const color = viewService.getTheme().Primary
@@ -66,11 +69,13 @@ export function useSelectionStyle (network: Network | undefined) {
 
     network.on('hoverNode', onHover)
     network.on('blurNode', onBlur)
+    network.on('beforeDrawing', before)
     network.on('afterDrawing', after)
     container.addEventListener('mouseleave', dropHover)
     return () => {
       network.off('hoverNode', onHover)
       network.off('blurNode', onBlur)
+      network.off('beforeDrawing', before)
       network.off('afterDrawing', after)
       container.removeEventListener('mouseleave', dropHover)
       stopMenu()

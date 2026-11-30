@@ -32,6 +32,12 @@ describe('the line of a link', () => {
   test('keeps its gaps when it is thick, as they grow with the width', () => {
     expect(edge({ Style: 'DASHED' }).dashes).toEqual([6, 8])
     expect(edge({ Style: 'DASHED', Width: 4 }).dashes).toEqual([12, 16])
-    expect(edge({ Style: 'DOTTED', Width: 4, MarkColor: '#ff0000' }).dashes).toEqual([0, 18])
+    expect(edge({ Style: 'DOTTED', Width: 4, MarkColor: '#ff0000' }).dashes).toEqual([0, 12])
+  })
+
+  test('is at least 1.5 wide when it is dashed or dotted, and its dashes stop growing at 4', () => {
+    expect(width({ Style: 'DOTTED' })).toBe(1.5)
+    expect(width({ Style: 'LINE' })).toBe(1)
+    expect(edge({ Style: 'DASHED', Width: 8 }).dashes).toEqual([12, 16])
   })
 })
