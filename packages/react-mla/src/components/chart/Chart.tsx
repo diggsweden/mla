@@ -26,6 +26,7 @@ import { alignLabelBackgrounds } from '../../utils/vis-label-background'
 import { alignArrowEnds, drawArrowsWithLines, roundIconBorders } from '../../utils/vis-arrow-ends'
 import { selectionOptions } from '../../utils/vis-selection'
 import { squareDashes } from '../../utils/vis-dashes'
+import { restoreMissingPointerDown } from '../../utils/pointer-down'
 import { flush as flushChart } from './elements/chart-batch'
 import viewService from '../../services/viewService'
 
@@ -239,6 +240,7 @@ function Chart (props: Props) {
     }
 
     const container = networkNode.current
+    restoreMissingPointerDown()
     const n = new Network(container, data, {})
     alignLabelBackgrounds(n)
     // Before the arrows are placed, since they end at the border of the icon
