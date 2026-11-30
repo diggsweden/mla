@@ -9,6 +9,8 @@ type LinkDashStyle = 'LINE' | 'DASHED' | 'DOTTED'
 interface ILink extends IChartBase, ILinked {
   Direction: Direction
   Style?: LinkDashStyle
+  // The width of the line in pixels
+  Width?: number
 }
 
 export type {

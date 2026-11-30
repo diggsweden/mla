@@ -11,6 +11,9 @@ import { IBaseViewConfiguration, IViewConfiguration, } from '../interfaces/confi
 import configService from '../services/configurationService'
 import { Interval } from 'luxon'
 
+// The width of the line of a link that has none of its own
+export const DEFAULT_LINK_WIDTH = 1
+
 // Places the new entities by what they are linked to in the chart
 export function setPositions(n: Network, entities: IEntity[], links: ILink[]): IEntity[] {
   const chart = {
@@ -94,6 +97,9 @@ export function mapToEdge(link: ILink, selected: boolean, active: boolean, histo
     }
   }
 
+  // A mark makes the line thicker than it is
+  const width = (link.Width ?? DEFAULT_LINK_WIDTH) + (link.MarkColor ? 2 : 0)
+
   return {
     id: getId(link),
     from: link.FromEntityId + link.FromEntityTypeId,
@@ -102,7 +108,7 @@ export function mapToEdge(link: ILink, selected: boolean, active: boolean, histo
     arrows: mapDirection(link.Direction),
     length: 300,
     hidden: !(selected || (active && historyMode) || ((view.Show ?? true) && !historyMode)),
-    dashes: getDashes(link),
+    dashes: getDashes(link, width),
     smooth: linkCount > 1
       ? {
         enabled: true,
@@ -118,14 +124,18 @@ export function mapToEdge(link: ILink, selected: boolean, active: boolean, histo
       color: link.MarkColor ? link.MarkColor : link.Color ?? view.Color ?? '#848484',
       highlight: link.MarkColor ? link.MarkColor : link.Color ?? view.Color ?? '#848484'
     },
-    width: link.MarkColor ? 3 : 1
+    width
   }
 }
 
-function getDashes(link: ILink): boolean | number[] {
+// The dashes and the gaps between them grow with the width, so that a thick line keeps its gaps. vis-network ends each
+// dash with a round cap half as long as the line is wide, which is taken from the gaps, and a dot is a dash without length
+function getDashes(link: ILink, width: number): boolean | number[] {
+  // A thin line is spaced as one of 2, or its dots would run together
+  const unit = Math.max(width, 2)
   switch (link.Style) {
-    case 'DASHED': return true
-    case 'DOTTED': return [2, 5]
+    case 'DASHED': return [3 * unit, 4 * unit]
+    case 'DOTTED': return [0, 3 * unit]
     default: return false
   }
 }
