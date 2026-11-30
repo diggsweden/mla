@@ -10,6 +10,7 @@ const size = 100
 class IconService {
   private readonly svgs = new Map<string, string>()
   private readonly pngs = new Map<string, string>()
+  private names: string[] | undefined
 
   public init (): void {
     const config = configService.getConfiguration()
@@ -22,6 +23,17 @@ class IconService {
     for (const key of Object.keys(iconsToImport)) {
       this.svgs.set(key, iconsToImport[key])
     }
+  }
+
+  // The icons that can be chosen, by the names they are stored with: those of the library without the style that
+  // is taken first, and those of the configuration
+  public getNames (): string[] {
+    if (this.names == null) {
+      const prefix = 'outlined_'
+      const library = [...this.svgs.keys()].filter(k => k.startsWith(prefix)).map(k => k.slice(prefix.length))
+      this.names = [...new Set([...Object.keys(configService.getConfiguration().Icons ?? {}), ...library])]
+    }
+    return this.names
   }
 
   public getSVG (icon: string): string {

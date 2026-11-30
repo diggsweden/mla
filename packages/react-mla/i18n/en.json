@@ -466,5 +466,14 @@
   "phase lasts until next": "Each phase lasts until the next one starts",
   "correct to save": "Correct what is marked to save",
   "n shapes_one": "{{count}} shape",
-  "n shapes_other": "{{count}} shapes"
+  "n shapes_other": "{{count}} shapes",
+  "icon": "Icon",
+  "search icons": "Search icons",
+  "reset icon": "Reset icon",
+  "quick picks": "Quick picks",
+  "no icons found": "No icon has that name",
+  "icons shown": "Showing {{shown}} of {{count}} icons. Search to find more.",
+  "hits shown": "Showing {{shown}} of {{count}} matches.",
+  "icon set by rule_one": "A rule decides the icon, so the choice is not seen",
+  "icon set by rule_other": "A rule decides the icon of {{count}} of the selected"
 }

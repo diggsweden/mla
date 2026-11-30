@@ -9,6 +9,8 @@ interface IEntity extends IChartBase {
   PosY?: number
   Coordinates?: { lat: number, lng: number }
   MarkIcon?: string
+  // The icon the user chose in place of the one of the type. A rule of the view still decides over it
+  Icon?: string
   ShowOnMap?: boolean
 }
 

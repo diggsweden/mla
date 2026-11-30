@@ -15,11 +15,12 @@ import { getId } from '../../utils/utils'
 import { shortestPath } from '../../utils/dijkstra'
 import { control } from '../../utils/shortcut'
 import {
-  endsOf, neighboursOf, selectType, serviceChoices, setIconColor, setLinkColor, setLinkStyle, setLinkWidth, setMarkColor, setShownOnMap
+  endsOf, entityIcons, neighboursOf, selectType, serviceChoices, setEntityIcon, setIconColor, setLinkColor, setLinkStyle, setLinkWidth, setMarkColor, setShownOnMap
 } from '../../utils/chart-actions'
 import { allows, nameOf, toDirection, toLinkDirection } from '../modal/link-utils'
 import { DirectionButtons } from '../modal/link-parts'
 import ColorPalette from './ColorPalette'
+import IconPicker from './IconPicker'
 import type { IShape, StrokeStyle } from '../../interfaces/data-models/shape'
 import { DEFAULT_FONT_SIZE, DEFAULT_STROKE_WIDTH, FONT_SIZES, STROKE_STYLES, STROKE_WIDTHS, commonValue, fitText } from '../chart/shapes/shape-render'
 import { DEFAULT_LINK_WIDTH } from '../../utils/vis-data-utils'
@@ -285,6 +286,11 @@ export default function ContextMenu (props: Props) {
   )
 
   const iconColor = <>
+    <Item icon="switch_account" label={t('icon')} submenu open={submenu?.key === 'icon'} onOpen={openSubmenu('icon')} />
+    {submenu?.key === 'icon' &&
+      <Submenu anchor={submenu.anchor} onClose={() => { setSubmenu(undefined) }}>
+        <IconPicker {...entityIcons(selectedEntities, useAppStore.getState().currentViewConfiguration)} onSelect={(icon) => { close(); setEntityIcon(selectedEntities, icon) }} />
+      </Submenu>}
     <Item icon="palette" label={t('icon color')} submenu open={submenu?.key === 'color'} onOpen={openSubmenu('color')} />
     {palette('color', theme.CustomIconColorPicklist, (color) => { setIconColor(selectedEntities, color) })}
     <Item icon="category" label={t('mark')} submenu open={submenu?.key === 'mark'} onOpen={openSubmenu('mark')} />
@@ -325,7 +331,7 @@ export default function ContextMenu (props: Props) {
     content = (
       <>
         {one != null
-          ? <Header icon={rule?.Icon ?? view?.Icon} color={one.Color ?? rule?.Color ?? view?.Color} name={nameOf(one)} type={configService.getTypeName(one)} />
+          ? <Header icon={viewService.getEntityIcon(one, useAppStore.getState().currentViewConfiguration)} color={one.Color ?? rule?.Color ?? view?.Color} name={nameOf(one)} type={configService.getTypeName(one)} />
           : <Header text={String(count)} name={t('n selected', { count })}
             type={[typeCounts(selectedEntities), selectedLinks.length > 0 ? t('n relations', { count: selectedLinks.length }) : ''].filter(x => x !== '').join(' · ')} />}
 
