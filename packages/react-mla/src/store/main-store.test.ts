@@ -58,6 +58,13 @@ describe('a shape that is added', () => {
     expect(useMainStore.getState().selectedIds).toEqual([])
     expect(useMainStore.getState().selectedShapeIds).toEqual(['added-shape'])
   })
+
+  test('is no longer selected when an entity is added after it', () => {
+    useMainStore.getState().addShapes({ Id: 'shape-before-entity', Type: 'rectangle', X: 0, Y: 0, Width: 10, Height: 10 })
+    useMainStore.getState().addEntity(person('entity-after-shape'))
+    expect(useMainStore.getState().selectedIds).toEqual([getId(person('entity-after-shape'))])
+    expect(useMainStore.getState().selectedShapeIds).toEqual([])
+  })
 })
 
 describe('the version valid at a date', () => {
