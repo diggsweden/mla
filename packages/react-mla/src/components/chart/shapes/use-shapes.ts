@@ -14,6 +14,7 @@ import { internalUpdate } from '../../../store/internal-actions'
 import { generateUUID } from '../../../utils/utils'
 import { type Handle, type Point, containsPoint, hitHandle, moveShape, normalise, resizeShape } from './shape-geometry'
 import { drawSelection, drawShape, drawTextOutline, fitText, textHeight } from './shape-render'
+import { capture } from '../../../utils/chart-image'
 
 // How far from a shape, in pixels on the screen, a click still hits it
 const HIT_TOLERANCE = 6
@@ -101,6 +102,11 @@ export function useShapes (containerRef: RefObject<HTMLElement | null>, network:
 
     const visible = () => current.current.shapes.map(s => live.current.get(s.Id) ?? s).filter(s => s.Id !== current.current.editingShapeId)
     const before = (ctx: CanvasRenderingContext2D) => {
+      if (capture.active) {
+        // A picture of the chart has the shapes but not what is being drawn
+        if (capture.options.shapes) visible().forEach(s => { drawShape(ctx, s) })
+        return
+      }
       visible().forEach(s => { drawShape(ctx, s) })
       if (drawing.current?.Type === 'text') {
         // The text box is written in right after it is drawn, so it looks like the text editor while it is drawn
@@ -110,6 +116,7 @@ export function useShapes (containerRef: RefObject<HTMLElement | null>, network:
       }
     }
     const after = (ctx: CanvasRenderingContext2D) => {
+      if (capture.active) return
       const selected = visible().filter(s => current.current.selectedShapeIds.includes(s.Id))
       // The handles are for one shape at a time
       selected.forEach(s => { drawSelection(ctx, s, network.getScale(), selected.length === 1) })

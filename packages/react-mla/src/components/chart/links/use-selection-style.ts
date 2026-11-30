@@ -6,6 +6,7 @@ import { useEffect } from 'react'
 import type { Network } from 'vis-network'
 import viewService from '../../../services/viewService'
 import { RING_RADIUS, drawSelectedEdge, ring } from '../../../utils/vis-selection'
+import { capture } from '../../../utils/chart-image'
 
 const HOVER = '#94a3b8'
 const HOVER_TINT = '#f1f5f9'
@@ -30,7 +31,7 @@ export function useSelectionStyle (network: Network | undefined) {
       for (const id of network.getSelectedEdges() as string[]) {
         drawSelectedEdge(network, ctx, id, color)
       }
-      if (hovered != null && !(network.getSelectedNodes() as string[]).includes(hovered)) {
+      if (hovered != null && !capture.active && !(network.getSelectedNodes() as string[]).includes(hovered)) {
         const position = (network.getPositions([hovered]) as Record<string, { x: number, y: number } | undefined>)[hovered]
         if (position != null) {
           // Multiplied, as the icons have a white background of their own
