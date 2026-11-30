@@ -15,11 +15,14 @@ import { getId } from '../../utils/utils'
 import { shortestPath } from '../../utils/dijkstra'
 import { control } from '../../utils/shortcut'
 import {
-  endsOf, neighboursOf, selectType, serviceChoices, setContourColor, setIconColor, setLinkStyle, setShownOnMap
+  endsOf, neighboursOf, selectType, serviceChoices, setIconColor, setLinkColor, setLinkStyle, setLinkWidth, setMarkColor, setShownOnMap
 } from '../../utils/chart-actions'
 import { allows, nameOf, toDirection, toLinkDirection } from '../modal/link-utils'
 import { DirectionButtons } from '../modal/link-parts'
 import ColorPalette from './ColorPalette'
+import type { IShape, StrokeStyle } from '../../interfaces/data-models/shape'
+import { DEFAULT_FONT_SIZE, DEFAULT_STROKE_WIDTH, FONT_SIZES, STROKE_STYLES, STROKE_WIDTHS, commonValue, fitText } from '../chart/shapes/shape-render'
+import { DEFAULT_LINK_WIDTH } from '../../utils/vis-data-utils'
 import { Item, Section, Separator } from './menu-parts'
 import Icon from './Icon'
 
@@ -75,6 +78,17 @@ function LinePicture (props: { style: LinkDashStyle }) {
   )
 }
 
+// The line of a shape, with its pattern shortened to fit the small picture
+const SHAPE_DASHES: Record<StrokeStyle, string | undefined> = { solid: undefined, dashed: '4 2', dotted: '0.1 3' }
+function StrokePicture (props: { width: number, style: StrokeStyle }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <line x1="2" y1="8" x2="14" y2="8" stroke="currentColor" strokeWidth={Math.min(props.width, 6)}
+        strokeDasharray={SHAPE_DASHES[props.style]} strokeLinecap={props.style === 'dotted' ? 'round' : 'butt'} />
+    </svg>
+  )
+}
+
 function Header (props: { icon?: string, color?: string, text?: string, name: string, type?: string }) {
   return (
     <div className="m:flex m:items-center m:gap-2.5 m:px-2.5 m:pt-1.5 m:pb-2.5 m:mb-1 m:-mx-1 m:border-b m:border-gray-200">
@@ -113,6 +127,8 @@ export default function ContextMenu (props: Props) {
   const selectedEntities = useMainStore((state) => state.selectedEntities)
   const selectedLinks = useMainStore((state) => state.selectedLinks)
   const selectedShapeIds = useMainStore((state) => state.selectedShapeIds)
+  const shapes = useMainStore((state) => state.shapes)
+  const updateShapes = useMainStore((state) => state.updateShapes)
   const entities = useMainStore((state) => state.entities)
   const links = useMainStore((state) => state.links)
   const data = useMainStore((state) => state.data)
@@ -244,10 +260,10 @@ export default function ContextMenu (props: Props) {
     setSelected(result)
   }
 
-  function palette (key: string, colors: IColor[] | undefined, onSelect: (color?: string) => void) {
+  function palette (key: string, colors: IColor[] | undefined, onSelect: (color?: string) => void, options: { kind?: 'text' | 'shape', noneLabel?: string, noReset?: boolean } = {}) {
     return submenu?.key === key && (
       <Submenu anchor={submenu.anchor} onClose={() => { setSubmenu(undefined) }}>
-        <ColorPalette colors={colors} onSelect={(color) => { close(); onSelect(color) }} />
+        <ColorPalette colors={colors} {...options} onSelect={(color) => { close(); onSelect(color) }} />
       </Submenu>
     )
   }
@@ -268,14 +284,17 @@ export default function ContextMenu (props: Props) {
     </>
   )
 
-  const colors = (
-    <>
-      <Item icon="palette" label={selectedEntities.length > 0 ? t('icon color') : t('color')} submenu open={submenu?.key === 'color'} onOpen={openSubmenu('color')} />
-      {palette('color', theme.CustomIconColorPicklist, (color) => { setIconColor(selectedEntities, selectedLinks, color) })}
-      <Item icon="radio_button_unchecked" label={t('outline')} submenu open={submenu?.key === 'outline'} onOpen={openSubmenu('outline')} />
-      {palette('outline', theme.CustomContourColorPicklist, (color) => { setContourColor(selectedEntities, selectedLinks, color) })}
-    </>
-  )
+  const iconColor = <>
+    <Item icon="palette" label={t('icon color')} submenu open={submenu?.key === 'color'} onOpen={openSubmenu('color')} />
+    {palette('color', theme.CustomIconColorPicklist, (color) => { setIconColor(selectedEntities, color) })}
+    <Item icon="category" label={t('mark')} submenu open={submenu?.key === 'mark'} onOpen={openSubmenu('mark')} />
+    {palette('mark', theme.CustomContourColorPicklist, (color) => { setMarkColor(selectedEntities, color) })}
+  </>
+
+  const linkColor = <>
+    <Item icon="palette" label={t('color')} submenu open={submenu?.key === 'color'} onOpen={openSubmenu('color')} />
+    {palette('color', theme.CustomIconColorPicklist, (color) => { setLinkColor(selectedLinks, color) })}
+  </>
 
   const properties = <Item icon="info" label={t('properties')} onClick={run(() => { setPropertiesClosed(false) })} onOpen={closeSubmenu()} />
 
@@ -342,7 +361,9 @@ export default function ContextMenu (props: Props) {
           onClick={run(() => { setSelected([...new Set([...selectedIds, ...neighboursOf(selectedIds, data.edges.get())])]) })} />
 
         <Separator />
-        {colors}
+        <Section label={t('appearance')} />
+        {iconColor}
+        <Separator />
         {onMap.some(e => e.ShowOnMap !== true) &&
           <Item icon="add_location_alt" label={t('show on map')} onOpen={closeSubmenu()} onClick={run(() => { setShownOnMap(onMap, true) })} />}
         {onMap.some(e => e.ShowOnMap === true) &&
@@ -360,6 +381,7 @@ export default function ContextMenu (props: Props) {
     ]
     const current = new Set(selectedLinks.map(l => l.Style ?? 'LINE'))
     const currentStyle = current.size === 1 ? styles.find(s => current.has(s.style)) : undefined
+    const linkWidth = commonValue(selectedLinks.map(l => l.Width ?? DEFAULT_LINK_WIDTH))
     const linkName = (link: ILink) => link.LabelShort?.trim() || configService.getTypeName(link)
     content = (
       <>
@@ -372,7 +394,19 @@ export default function ContextMenu (props: Props) {
               onChange={(d) => { updateLink({ ...one, Direction: toDirection[d] }) }} />
           </div>}
         <Separator />
-        <Item icon="line_style" label={t('line type')} submenu open={submenu?.key === 'line'} onOpen={openSubmenu('line')} />
+        <Section label={t('appearance')} />
+        {linkColor}
+        <Item icon="line_weight" label={t('line width')} submenu open={submenu?.key === 'width'} onOpen={openSubmenu('width')} />
+        {submenu?.key === 'width' &&
+          <Submenu anchor={submenu.anchor} onClose={() => { setSubmenu(undefined) }}>
+            <div className="m:w-44">
+              {STROKE_WIDTHS.map(width => (
+                <Item key={width} picture={<StrokePicture width={width} style="solid" />} label={width + ' px'} checked={linkWidth === width}
+                  onClick={run(() => { setLinkWidth(selectedLinks, width) })} />
+              ))}
+            </div>
+          </Submenu>}
+        <Item icon="line_style" label={t('line style')} submenu open={submenu?.key === 'line'} onOpen={openSubmenu('line')} />
         {submenu?.key === 'line' &&
           <Submenu anchor={submenu.anchor} onClose={() => { setSubmenu(undefined) }}>
             <div className="m:w-44">
@@ -382,7 +416,6 @@ export default function ContextMenu (props: Props) {
               ))}
             </div>
           </Submenu>}
-        {colors}
         <Separator />
         <Item icon="select_all" label={t('select ends')} onOpen={closeSubmenu()}
           onClick={run(() => { setSelected([...new Set([...selectedIds, ...endsOf(selectedLinks)])]) })} />
@@ -391,7 +424,71 @@ export default function ContextMenu (props: Props) {
       </>
     )
   } else if (selectedShapeIds.length > 0) {
-    content = <>{edit}</>
+    // The same choices as under Utseende on Start, for the selected shapes
+    const selectedShapes = shapes.filter(shape => selectedShapeIds.includes(shape.Id))
+    const texts = selectedShapes.filter(shape => shape.Type === 'text')
+    const filled = selectedShapes.filter(shape => shape.Type !== 'line')
+    // The line around a text box, a rectangle or an ellipse is its border, and a line is only a line
+    const lineNames = filled.length === selectedShapes.length
+      ? { color: t('border color'), type: t('border type') }
+      : filled.length === 0
+        ? { color: t('line color'), type: t('line kind') }
+        : { color: t('outline'), type: t('line type') }
+    const change = (of: IShape[], update: (shape: IShape) => IShape) => { updateShapes(...of.map(update)) }
+    const kinds: Record<IShape['Type'], { icon: string, label: string }> = {
+      text: { icon: 'format_shapes', label: t('textbox') },
+      rectangle: { icon: 'rectangle', label: t('rectangle') },
+      ellipse: { icon: 'circle', label: t('ellipse') },
+      line: { icon: 'horizontal_rule', label: t('line') }
+    }
+    const one = selectedShapes.length === 1 && count === 1 ? selectedShapes[0] : undefined
+    const fontSize = commonValue(texts.map(shape => shape.FontSize ?? DEFAULT_FONT_SIZE))
+    const strokeWidth = commonValue(selectedShapes.map(shape => shape.StrokeWidth ?? DEFAULT_STROKE_WIDTH))
+    const strokeStyle = commonValue(selectedShapes.map(shape => shape.StrokeStyle ?? 'solid'))
+    content = (
+      <>
+        {one != null
+          ? <Header icon={kinds[one.Type].icon} name={one.Text?.trim() || kinds[one.Type].label} type={one.Text?.trim() ? kinds[one.Type].label : undefined} />
+          : <Header text={String(selectedShapes.length)} name={t('n shapes', { count: selectedShapes.length })} />}
+        <Section label={t('appearance')} />
+        <Item icon="border_color" label={lineNames.color} submenu open={submenu?.key === 'stroke'} onOpen={openSubmenu('stroke')} />
+        {palette('stroke', theme.CustomContourColorPicklist, (color) => { change(selectedShapes, shape => ({ ...shape, StrokeColor: color })) }, { noReset: true, noneLabel: t('no outline') })}
+        <Item icon="line_style" label={lineNames.type} submenu open={submenu?.key === 'line'} onOpen={openSubmenu('line')} />
+        {submenu?.key === 'line' &&
+          <Submenu anchor={submenu.anchor} onClose={() => { setSubmenu(undefined) }}>
+            <div className="m:w-44">
+              <Section label={t('line width')} />
+              {STROKE_WIDTHS.map(width => (
+                <Item key={width} picture={<StrokePicture width={width} style="solid" />} label={width + ' px'} checked={strokeWidth === width}
+                  onClick={run(() => { change(selectedShapes, shape => ({ ...shape, StrokeWidth: width })) })} />
+              ))}
+              <Section label={t('line style')} />
+              {STROKE_STYLES.map(style => (
+                <Item key={style} picture={<StrokePicture width={2} style={style} />} label={t(style)} checked={strokeStyle === style}
+                  onClick={run(() => { change(selectedShapes, shape => ({ ...shape, StrokeStyle: style })) })} />
+              ))}
+            </div>
+          </Submenu>}
+        {filled.length > 0 &&
+          <Item icon="format_color_fill" label={t('fill color')} submenu open={submenu?.key === 'fill'} onOpen={openSubmenu('fill')} />}
+        {palette('fill', theme.CustomContourColorPicklist, (color) => { change(filled, shape => ({ ...shape, FillColor: color })) }, { noReset: true, noneLabel: t('no fill') })}
+        {texts.length > 0 && <>
+          <Item icon="format_color_text" label={t('font color')} submenu open={submenu?.key === 'font'} onOpen={openSubmenu('font')} />
+          {palette('font', theme.CustomContourColorPicklist, (color) => { change(texts, shape => ({ ...shape, FontColor: color })) }, { kind: 'text', noReset: true })}
+          <Item icon="format_size" label={t('font size')} submenu open={submenu?.key === 'size'} onOpen={openSubmenu('size')} />
+          {submenu?.key === 'size' &&
+            <Submenu anchor={submenu.anchor} onClose={() => { setSubmenu(undefined) }}>
+              <div className="m:w-28">
+                {FONT_SIZES.map(size => (
+                  <Item key={size} label={String(size)} checked={fontSize === size}
+                    onClick={run(() => { change(texts, shape => fitText({ ...shape, FontSize: size })) })} />
+                ))}
+              </div>
+            </Submenu>}
+        </>}
+        {edit}
+      </>
+    )
   } else {
     const entityTypes = config.Domain.EntityTypes.filter(e => e.Internal !== true)
     content = (

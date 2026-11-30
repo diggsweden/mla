@@ -12,7 +12,10 @@ interface IMenuConfiguration {
 interface IStartMenuConfiguration {
   Create?: boolean
   Undo?: boolean
+  // The tools in the context menu that find links
   Tools?: boolean
+  // How the selected entities, links and shapes look
+  Appearance?: boolean
   ViewAll?: boolean
 }
 
@@ -24,7 +27,7 @@ interface ISearchMenuConfiguration {
   Show?: boolean
 }
 
-// The tab where shapes and texts are drawn on the chart
+// Shapes and texts drawn on the chart. Show false leaves out the tools on Start that draw them
 interface IDrawMenuConfiguration {
   Show?: boolean
 }

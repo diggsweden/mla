@@ -14,6 +14,14 @@ export const DEFAULT_FONT_SIZE = 16
 
 const FONT_FAMILY = 'Arial, sans-serif'
 export const DEFAULT_STROKE_WIDTH = 2
+export const FONT_SIZES = [10, 12, 14, 16, 20, 24, 32, 48]
+export const STROKE_WIDTHS = [1, 2, 3, 4, 6, 8]
+export const STROKE_STYLES: StrokeStyle[] = ['solid', 'dashed', 'dotted']
+
+// The value that all of the shapes have, or nothing when they differ
+export function commonValue<T extends string | number> (values: T[]): T | '' {
+  return values.length > 0 && values.every(v => v === values[0]) ? values[0] : ''
+}
 const LINE_HEIGHT = 1.25
 const PADDING = 4
 const SELECTION_COLOR = '#4e92ed'

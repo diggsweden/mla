@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: EUPL-1.2
 
-import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { userEvent } from 'vitest/browser'
 import React from 'react'
@@ -120,10 +120,69 @@ describe('the menu of a relation', () => {
 describe('the style of the line of a relation', () => {
   test('is chosen in a menu of its own', async () => {
     const { screen } = await open(['r1relation'])
-    await screen.getByRole('menuitem', { name: 'Line type' }).click()
+    await screen.getByRole('menuitem', { name: 'Line style' }).click()
     await screen.getByRole('menuitem', { name: 'Dashed' }).click()
     expect(useMainStore.getState().getCurrentLink('r1relation')?.Style).toBe('DASHED')
     expect(useAppStore.getState().contextmenuPosition).toBeUndefined()
+  })
+
+  test('and its width', async () => {
+    const { screen } = await open(['r1relation'])
+    await screen.getByRole('menuitem', { name: 'Line width' }).click()
+    await screen.getByRole('menuitem', { name: '4 px' }).click()
+    expect(useMainStore.getState().getCurrentLink('r1relation')?.Width).toBe(4)
+  })
+})
+
+describe('the menu of shapes', () => {
+  async function openShapes (ids: string[]) {
+    useMainStore.setState({ shapes: [
+      { Id: 's1', Type: 'rectangle', X: 0, Y: 0, Width: 100, Height: 50 },
+      { Id: 's2', Type: 'line', X: 0, Y: 80, Width: 100, Height: 0 },
+      { Id: 's3', Type: 'text', X: 0, Y: 120, Width: 100, Height: 30, Text: 'Note' }
+    ] })
+    useMainStore.getState().setSelected([])
+    useMainStore.setState({ selectedShapeIds: ids })
+    const props = { copy: vi.fn(), paste: vi.fn(), delete: vi.fn() }
+    const screen = await render(<ContextMenu {...props} />)
+    useAppStore.getState().showContextMenu(100, 100, { x: 40, y: 60 })
+    await expect.element(screen.getByRole('menu')).toBeVisible()
+    return screen
+  }
+  const shape = (id: string) => useMainStore.getState().shapes.find(s => s.Id === id)
+  afterEach(() => {
+    useMainStore.setState({ shapes: [], selectedShapeIds: [] })
+  })
+
+  test('changes the line of the selected shapes, as Utseende on Start does', async () => {
+    const screen = await openShapes(['s1', 's2'])
+    await expect.element(screen.getByText('2 shapes')).toBeVisible()
+    // With a line among them, the line is not called a border
+    await screen.getByRole('menuitem', { name: 'Line type' }).click()
+    await screen.getByRole('menuitem', { name: '4 px' }).click()
+    expect([shape('s1')?.StrokeWidth, shape('s2')?.StrokeWidth]).toEqual([4, 4])
+  })
+
+  test('calls the line around a rectangle its border', async () => {
+    const screen = await openShapes(['s1'])
+    await expect.element(screen.getByRole('menuitem', { name: 'Border color' })).toBeVisible()
+    await expect.element(screen.getByRole('menuitem', { name: 'Border type' })).toBeVisible()
+  })
+
+  test('has no fill for a line, and the text choices only for a text', async () => {
+    const screen = await openShapes(['s2'])
+    await expect.element(screen.getByRole('menuitem', { name: 'Line color' })).toBeVisible()
+    expect(screen.getByRole('menuitem', { name: /Shape fill/ }).elements()).toHaveLength(0)
+    expect(screen.getByRole('menuitem', { name: /Font size/ }).elements()).toHaveLength(0)
+    await screen.unmount()
+
+    const text = await openShapes(['s3'])
+    await expect.element(text.getByRole('menu').getByText('Note', { exact: true })).toBeVisible()
+    await expect.element(text.getByRole('menuitem', { name: 'Border color' })).toBeVisible()
+    await expect.element(text.getByRole('menuitem', { name: 'Border type' })).toBeVisible()
+    await text.getByRole('menuitem', { name: /Font size/ }).click()
+    await text.getByRole('menuitem', { name: '24' }).click()
+    expect(shape('s3')?.FontSize).toBe(24)
   })
 })
 

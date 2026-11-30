@@ -11,16 +11,14 @@ import LayoutTabPanel from './tab/LayoutTabPanel'
 import MapTabPanel from './tab/MapTabPanel'
 import ToolsTabPanel from './tab/ToolsTabPanel'
 import StartTabPanel from './tab/StartTabPanel'
-import StyleTabPanel from './tab/StyleTabPanel'
 import SearchTabPanel from './tab/SearchTabPanel'
-import DrawTabPanel from './tab/DrawTabPanel'
 
 import configService from '../../services/configurationService'
 import useAppStore, { type Tab } from '../../store/app-store'
 import useAnalysisStore from '../../store/analysis-store'
 import { useTranslation } from 'react-i18next'
 
-const ALL_TABS = ['start', 'search find', 'analysis', 'draw', 'look feel', 'select', 'show', 'map'] as Tab[]
+const ALL_TABS = ['start', 'search find', 'analysis', 'select', 'show', 'map'] as Tab[]
 
 interface Props {
   // Shown first on the row of the tabs, like the name of the app
@@ -55,10 +53,6 @@ function RibbonMenu (props: Props) {
         return <SearchTabPanel />
       case 'analysis':
         return <AnalysisTabPanel />
-      case 'draw':
-        return <DrawTabPanel />
-      case 'look feel':
-        return <StyleTabPanel />
       case 'show':
         return <LayoutTabPanel />
       case 'select':
@@ -79,10 +73,6 @@ function RibbonMenu (props: Props) {
 
   const tabs = useMemo(() => {
     let tabs = ALL_TABS;
-    if (configuration.Menu?.Draw?.Show === false) {
-      tabs = tabs.filter(t => t !== 'draw')
-    }
-
     if (configuration.MapConfiguration == null) {
       tabs = tabs.filter(t => t !== 'map')
     }
@@ -92,7 +82,7 @@ function RibbonMenu (props: Props) {
     }
 
     return tabs
-  }, [configuration.Menu?.Draw?.Show, configuration.MapConfiguration, searchToolsAvailable, exploreToolsAvailable])
+  }, [configuration.MapConfiguration, searchToolsAvailable, exploreToolsAvailable])
 
   // Left and right between the tabs, as for tabs everywhere
   function onTabKey (e: React.KeyboardEvent) {
