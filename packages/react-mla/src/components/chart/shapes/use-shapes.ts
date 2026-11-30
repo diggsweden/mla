@@ -141,7 +141,10 @@ export function useShapes (containerRef: RefObject<HTMLElement | null>, network:
     }
 
     const onDragStart = (params: { nodes: string[] }) => {
-      const selected = current.current.shapes.filter(s => current.current.selectedShapeIds.includes(s.Id))
+      // Read from the store, since pressing a node that is not selected has just left the shapes out of the selection,
+      // before this hook has drawn again
+      const { shapes, selectedShapeIds } = useMainStore.getState()
+      const selected = shapes.filter(s => selectedShapeIds.includes(s.Id))
       if (selected.length > 0 && params.nodes.length > 0) {
         const node = params.nodes[0]
         const start = pressed.current?.node === node ? pressed.current.position : network.getPosition(node)
@@ -388,7 +391,10 @@ export function useShapes (containerRef: RefObject<HTMLElement | null>, network:
         setSelectedShapeIds(selection)
       }
 
-      const nodeIds = chart.getSelectedNodes() as string[]
+      // The entities that move with the shapes. Pressing a shape that was not selected has just left them out of the
+      // selection in the store, which the chart only takes up when it draws again
+      const stillSelected = new Set(useMainStore.getState().selectedIds)
+      const nodeIds = (chart.getSelectedNodes() as string[]).filter(id => stillSelected.has(id))
       listen({
         kind: 'move',
         start: canvas,
