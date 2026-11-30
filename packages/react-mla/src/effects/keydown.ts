@@ -4,8 +4,9 @@
 
 import { type RefObject, useEffect } from 'react'
 
-// Calls the callback when one of the keys is pressed in the element, except when typing in an input. Control is Ctrl or ⌘
-export default function useKeyDown (callback: () => void, ref: RefObject<HTMLElement | null>, keys: string[], requireControl?: boolean) {
+// Calls the callback when one of the keys is pressed in the element, except when typing in an input. Control is Ctrl or ⌘.
+// With fromBody also when nothing has the focus, as after a dialog that was opened from a menu that is no longer there
+export default function useKeyDown (callback: () => void, ref: RefObject<HTMLElement | null>, keys: string[], requireControl?: boolean, fromBody?: boolean) {
   useEffect(() => {
     const element = ref.current
     if (element == null) {
@@ -21,9 +22,19 @@ export default function useKeyDown (callback: () => void, ref: RefObject<HTMLEle
       }
     }
 
+    const onBodyKeyDown = (event: KeyboardEvent) => {
+      if (event.target === document.body) {
+        onKeyDown(event)
+      }
+    }
+
     element.addEventListener('keydown', onKeyDown)
+    if (fromBody) {
+      document.addEventListener('keydown', onBodyKeyDown)
+    }
     return () => {
       element.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('keydown', onBodyKeyDown)
     }
-  }, [callback, keys, ref, requireControl])
+  }, [callback, keys, ref, requireControl, fromBody])
 }
