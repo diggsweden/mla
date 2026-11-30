@@ -6,14 +6,17 @@ import { useTranslation } from 'react-i18next'
 import type { LinkDashStyle } from '../../../interfaces/data-models'
 import type { IShape, StrokeStyle } from '../../../interfaces/data-models/shape'
 import viewService from '../../../services/viewService'
+import useAppStore from '../../../store/app-store'
 import useMainStore from '../../../store/main-store'
-import { setIconColor, setLinkColor, setLinkStyle, setLinkWidth, setMarkColor } from '../../../utils/chart-actions'
+import { entityIcons, setEntityIcon, setIconColor, setLinkColor, setLinkStyle, setLinkWidth, setMarkColor } from '../../../utils/chart-actions'
 import { DEFAULT_LINK_WIDTH } from '../../../utils/vis-data-utils'
 import { DEFAULT_FONT_SIZE, DEFAULT_STROKE_WIDTH, FONT_SIZES, commonValue, fitText } from '../../chart/shapes/shape-render'
 import ColorPalette from '../../common/ColorPalette'
+import IconPicker from '../../common/IconPicker'
 import RibbonMenuButtonGroup from '../RibbonMenuButtonGroup'
 import RibbonMenuChoice from '../RibbonMenuChoice'
 import RibbonMenuDivider from '../RibbonMenuDivider'
+import RibbonMenuDropDownButton from '../RibbonMenuDropDownButton'
 import RibbonMenuDropDownIconButton from '../RibbonMenuDropDownIconButton'
 import RibbonMenuSection from '../RibbonMenuSection'
 import StrokeMenu from '../StrokeMenu'
@@ -32,6 +35,7 @@ export default function AppearanceToolbox (props: Props) {
   const theme = viewService.getTheme()
   const selectedEntities = useMainStore((state) => state.selectedEntities)
   const selectedLinks = useMainStore((state) => state.selectedLinks)
+  const viewConfiguration = useAppStore((state) => state.currentViewConfiguration)
   const shapes = useMainStore((state) => state.shapes)
   const selectedShapeIds = useMainStore((state) => state.selectedShapeIds)
   const updateShapes = useMainStore((state) => state.updateShapes)
@@ -69,6 +73,9 @@ export default function AppearanceToolbox (props: Props) {
 
   return <>
     <RibbonMenuSection title={t('appearance')} >
+      <RibbonMenuDropDownButton disabled={selectedEntities.length === 0} label={t('icon')} iconName="outlined_switch_account">
+        {(close) => <IconPicker large {...entityIcons(selectedEntities, viewConfiguration)} onSelect={(icon) => { close(); setEntityIcon(selectedEntities, icon) }} />}
+      </RibbonMenuDropDownButton>
       <RibbonMenuButtonGroup>
         <RibbonMenuDropDownIconButton disabled={selectedEntities.length === 0} label={t('mark')} icon="outlined_category">
           <ColorPalette colors={theme.CustomContourColorPicklist} onSelect={(color) => { setMarkColor(selectedEntities, color) }} />

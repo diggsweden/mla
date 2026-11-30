@@ -4,8 +4,10 @@
 
 import { produce } from 'immer'
 import type { IEntityTypeConfiguration, IQueryIntegration } from '../interfaces/configuration'
+import type { IViewConfiguration } from '../interfaces/configuration/view-configuration'
 import type { IEntity, ILink, LinkDashStyle } from '../interfaces/data-models'
 import configService from '../services/configurationService'
+import viewService from '../services/viewService'
 import useMainStore from '../store/main-store'
 import { filterEntityIntegrations, getId } from './utils'
 
@@ -17,6 +19,20 @@ export function setIconColor (entities: IEntity[], color: string | undefined) {
 
 export function setLinkColor (links: ILink[], color: string | undefined) {
   useMainStore.getState().updateLink(...links.map(e => produce(e, draft => { draft.Color = color })))
+}
+
+// The icon the entities have of their own when it is the same for all, and how many of them have it decided by a rule
+export function entityIcons (entities: IEntity[], viewConfiguration: IViewConfiguration): { selected?: string, ruled: number } {
+  const own = new Set(entities.map(e => e.Icon))
+  return {
+    selected: own.size === 1 ? [...own][0] : undefined,
+    ruled: entities.filter(e => viewService.getRule(e, viewConfiguration)?.Icon != null).length
+  }
+}
+
+// An icon of its own for each entity, or the one of its type again when there is none
+export function setEntityIcon (entities: IEntity[], icon: string | undefined) {
+  useMainStore.getState().updateEntity(...entities.map(e => produce(e, draft => { draft.Icon = icon })))
 }
 
 // The mark points an entity out, with a ring around its icon

@@ -8,6 +8,8 @@ interface IThemeConfiguration {
   Icon: string
   CustomIconColorPicklist?: IColor[]
   CustomContourColorPicklist?: IColor[]
+  // The icons offered first when the icon of an entity is chosen, by their names in the library
+  CustomIconPicklist?: string[]
 }
 
 interface IColor {

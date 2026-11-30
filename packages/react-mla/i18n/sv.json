@@ -466,5 +466,14 @@
   "phase lasts until next": "Varje fas pågår tills nästa börjar",
   "correct to save": "Rätta det som är markerat för att spara",
   "n shapes_one": "{{count}} form",
-  "n shapes_other": "{{count}} former"
+  "n shapes_other": "{{count}} former",
+  "icon": "Ikon",
+  "search icons": "Sök ikon",
+  "reset icon": "Återställ ikon",
+  "quick picks": "Snabbval",
+  "no icons found": "Ingen ikon heter så",
+  "icons shown": "Visar {{shown}} av {{count}} ikoner. Sök för att hitta fler.",
+  "hits shown": "Visar {{shown}} av {{count}} träffar.",
+  "icon set by rule_one": "En regel bestämmer ikonen, så valet syns inte",
+  "icon set by rule_other": "En regel bestämmer ikonen för {{count}} av de markerade"
 }

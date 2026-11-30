@@ -177,7 +177,7 @@ export function getActor (entity: IEntity, viewConfiguration: IViewConfiguration
     name: entity.LabelShort,
     longName: entity.LabelLong,
     typeName: configService.getTypeName(entity),
-    icon: rule?.Icon ?? view.Icon,
+    icon: viewService.getEntityIcon(entity, viewConfiguration),
     iconColor: entity.Color ?? rule?.Color ?? view.Color ?? viewService.getTheme().Icon
   }
 }

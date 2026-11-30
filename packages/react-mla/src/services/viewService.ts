@@ -94,10 +94,15 @@ class ViewService {
     return propertyRules.find(x => this.getPropertyPlainValue(entity, x.PropertyTypeId) === x.Equals)
   }
 
+  // The icon of an entity: a rule decides first, then the icon the user chose, then the one of its type
+  public getEntityIcon (entity: IEntity, viewConfiguration: IViewConfiguration): string {
+    return this.getRule(entity, viewConfiguration)?.Icon ?? entity.Icon ?? this.getView(entity.TypeId, entity.GlobalType).Icon
+  }
+
   public async getIconByRule (entity: IEntity, viewConfiguration: IViewConfiguration): Promise<IIcon | undefined> {
     const view = this.getView(entity.TypeId, entity.GlobalType)
     const configurationRule = this.getRule(entity, viewConfiguration)
-    const icon = configurationRule?.Icon ?? view.Icon
+    const icon = this.getEntityIcon(entity, viewConfiguration)
     const shadeColor = entity.Color ?? configurationRule?.Color ?? view.Color
     return icon === undefined
       ? undefined

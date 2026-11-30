@@ -46,6 +46,32 @@
                 "Name": "Färg 5",
                 "Color": "#339900"
             }
+        ],
+        "CustomIconPicklist": [
+            "person_search",
+            "account_balance",
+            "account_balance_wallet",
+            "payments",
+            "credit_card",
+            "savings",
+            "currency_exchange",
+            "currency_bitcoin",
+            "receipt_long",
+            "request_quote",
+            "description",
+            "gavel",
+            "business_center",
+            "apartment",
+            "storefront",
+            "warehouse",
+            "real_estate_agent",
+            "home",
+            "directions_car",
+            "directions_boat",
+            "local_shipping",
+            "flight",
+            "smartphone",
+            "mail"
         ]
     },
     "Menu": {

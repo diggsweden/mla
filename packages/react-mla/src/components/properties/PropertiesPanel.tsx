@@ -42,8 +42,9 @@ function describe (id: string, t: (key: string) => string): Described | undefine
   const entity = state.getCurrentEntity(id)
   if (entity != null) {
     const view = viewService.getView(entity.TypeId, entity.GlobalType)
-    const rule = viewService.getRule(entity, useAppStore.getState().currentViewConfiguration)
-    return { id, kind: 'entity', name: nameOf(entity), type: configService.getTypeName(entity), icon: rule?.Icon ?? view.Icon, color: entity.Color ?? rule?.Color ?? view.Color, source: entity.SourceSystemId }
+    const viewConfiguration = useAppStore.getState().currentViewConfiguration
+    const rule = viewService.getRule(entity, viewConfiguration)
+    return { id, kind: 'entity', name: nameOf(entity), type: configService.getTypeName(entity), icon: viewService.getEntityIcon(entity, viewConfiguration), color: entity.Color ?? rule?.Color ?? view.Color, source: entity.SourceSystemId }
   }
   const link = state.getCurrentLink(id)
   if (link != null) {
