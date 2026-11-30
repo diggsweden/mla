@@ -1,0 +1,37 @@
+// SPDX-FileCopyrightText: 2024 Skatteverket - Swedish Tax Agency
+//
+// SPDX-License-Identifier: EUPL-1.2
+
+import { beforeAll, describe, expect, test } from 'vitest'
+import type { IBaseViewConfiguration } from '../interfaces/configuration/view-configuration'
+import type { ILink } from '../interfaces/data-models'
+import { initServices } from '../test-utils/setup'
+import { mapToEdge } from './vis-data-utils'
+
+beforeAll(async () => {
+  await initServices()
+})
+
+const link = (more: Partial<ILink> = {}) => ({
+  Id: 'l', TypeId: 'relation', FromEntityId: 'a', FromEntityTypeId: 'person', ToEntityId: 'b', ToEntityTypeId: 'person', Direction: 'NONE', ...more
+}) as ILink
+const edge = (more: Partial<ILink>) => mapToEdge(link(more), false, true, false, 1, {} as IBaseViewConfiguration)
+const width = (more: Partial<ILink>) => edge(more).width
+
+describe('the line of a link', () => {
+  test('is as wide as the link says, and thin when it says nothing', () => {
+    expect(width({})).toBe(1)
+    expect(width({ Width: 4 })).toBe(4)
+  })
+
+  test('is thicker when the link is marked', () => {
+    expect(width({ MarkColor: '#ff0000' })).toBe(3)
+    expect(width({ Width: 4, MarkColor: '#ff0000' })).toBe(6)
+  })
+
+  test('keeps its gaps when it is thick, as they grow with the width', () => {
+    expect(edge({ Style: 'DASHED' }).dashes).toEqual([6, 8])
+    expect(edge({ Style: 'DASHED', Width: 4 }).dashes).toEqual([12, 16])
+    expect(edge({ Style: 'DOTTED', Width: 4, MarkColor: '#ff0000' }).dashes).toEqual([0, 18])
+  })
+})
