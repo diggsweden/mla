@@ -360,8 +360,15 @@ function Chart (props: Props) {
       }
       return
     }
+    // The menu is for the shape under the mouse. A right click while a menu is open comes here and not to the shapes,
+    // so the shape is selected here when it was not
     const scale = network?.getScale() ?? 1
-    if (shapes.some(shape => containsPoint(shape, point, 6 / scale))) {
+    const shape = [...shapes].reverse().find(s => containsPoint(s, point, 6 / scale))
+    if (shape != null) {
+      if (!useMainStore.getState().selectedShapeIds.includes(shape.Id)) {
+        setSelectedIds([])
+        setSelectedShapeIds([shape.Id])
+      }
       return
     }
     setSelectedIds([])
