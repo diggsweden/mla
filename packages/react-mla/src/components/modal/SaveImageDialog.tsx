@@ -77,9 +77,6 @@ function resize (start: Rect, handle: Handle, dx: number, dy: number, region: Re
 }
 
 const CHECKERS = 'conic-gradient(#e6e9ee 25%, #ffffff 0 50%, #e6e9ee 0 75%, #ffffff 0) 0 0 / 16px 16px'
-const THIRDS = 'linear-gradient(to right, transparent calc(33.33% - 0.5px), rgba(255,255,255,.7) calc(33.33% - 0.5px), rgba(255,255,255,.7) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), rgba(255,255,255,.7) calc(66.66% - 0.5px), rgba(255,255,255,.7) calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px)), ' +
-  'linear-gradient(to bottom, transparent calc(33.33% - 0.5px), rgba(255,255,255,.7) calc(33.33% - 0.5px), rgba(255,255,255,.7) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), rgba(255,255,255,.7) calc(66.66% - 0.5px), rgba(255,255,255,.7) calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px))'
-
 interface Point { x: number, y: number }
 
 interface StageProps {
@@ -217,7 +214,6 @@ function Stage (props: StageProps) {
         title={t('crop keys')} onKeyDown={onKeyDown}
         className="m:absolute m:border-2 m:border-white m:outline m:outline-1 m:outline-primary m:focus-visible:outline-2"
         style={box}>
-        <div className="m:absolute m:inset-0 m:pointer-events-none" style={{ backgroundImage: THIRDS }} />
         {HANDLES.map(h => (
           <div key={h.handle} onPointerDown={(e) => { startDrag(e, h.handle) }}
             className="m:absolute m:w-3 m:h-3 m:-ml-1.5 m:-mt-1.5 m:rounded-[2px] m:bg-white m:border m:border-primary"
