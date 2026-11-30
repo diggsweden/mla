@@ -90,8 +90,8 @@ function Chart (props: Props) {
           multi: 'html',
           background: 'white',
           strokeWidth: 0,
-          // Below the ring of a selected entity
-          vadjust: -6
+          // Close below the ring of a selected entity
+          vadjust: -9
         }
       },
       physics: {
