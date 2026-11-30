@@ -25,6 +25,7 @@ import { internalUpdate } from '../../store/internal-actions'
 import { alignLabelBackgrounds } from '../../utils/vis-label-background'
 import { alignArrowEnds, drawArrowsWithLines, roundIconBorders } from '../../utils/vis-arrow-ends'
 import { selectionOptions } from '../../utils/vis-selection'
+import { squareDashes } from '../../utils/vis-dashes'
 import viewService from '../../services/viewService'
 
 interface ClickEvent {
@@ -252,6 +253,7 @@ function Chart (props: Props) {
     roundIconBorders(n)
     alignArrowEnds(n)
     drawArrowsWithLines(n)
+    squareDashes(n)
     // The context menu sends its clicks as events on the page, they are passed on to the chart
     const onContextMenuClick = (e: Event) => {
       const { detail } = e as CustomEvent<{ x: number, y: number, button: number }>
