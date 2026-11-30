@@ -23,8 +23,16 @@ export function setPositions(n: Network, entities: IEntity[], links: ILink[]): I
   return placeEntities(chart, entities, links)
 }
 
+// Every entity and link of the chart asks this of the same list of the selected, so it is looked up in a set of it
+const selectedSets = new WeakMap<string[], Set<string>>()
+
 export function isSelected(thing: IChartBase, selected: string[]): boolean {
-  return selected.some(s => s === getId(thing))
+  let set = selectedSets.get(selected)
+  if (set == null) {
+    set = new Set(selected)
+    selectedSets.set(selected, set)
+  }
+  return set.has(getId(thing))
 }
 
 export function isActive(thing: IChartBase, time: ITimeSpan): boolean {
@@ -142,13 +150,19 @@ function getDashes(link: ILink, width: number): boolean | number[] {
   }
 }
 
-function getLinks(fromId: string, fromType: string, toId: string, toType: string, links: ILink[]): ILink[] {
-  return links.filter(link =>
-    ((link.FromEntityId === fromId && link.FromEntityTypeId === fromType) && (link.ToEntityId === toId && link.ToEntityTypeId === toType)) ||
-    ((link.FromEntityId === toId && link.FromEntityTypeId === toType) && (link.ToEntityId === fromId && link.ToEntityTypeId === fromType))
-  )
+// The two entities of a link, the same whichever way it goes
+export function linkPair(link: ILink): string {
+  const from = link.FromEntityId + link.FromEntityTypeId
+  const to = link.ToEntityId + link.ToEntityTypeId
+  return from < to ? from + '\n' + to : to + '\n' + from
 }
 
-export function getLinkCount(link: ILink, links: ILink[]): number {
-  return getLinks(link.FromEntityId, link.FromEntityTypeId, link.ToEntityId, link.ToEntityTypeId, links).length
+// How many links there are between each two entities, counted once for all of the links
+export function countLinks(links: ILink[]): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const link of links) {
+    const pair = linkPair(link)
+    counts.set(pair, (counts.get(pair) ?? 0) + 1)
+  }
+  return counts
 }

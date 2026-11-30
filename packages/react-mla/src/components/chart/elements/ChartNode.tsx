@@ -5,10 +5,11 @@
 import { type DataInterfaceNodes } from 'vis-network'
 import useMainStore from '../../../store/main-store'
 import viewService, { type IIcon } from '../../../services/viewService'
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { isActive, isSelected, mapToNode } from '../../../utils/vis-data-utils'
 import useAppStore from '../../../store/app-store'
 import type { IEntity } from '../../../interfaces/data-models'
+import { type Batched, type Item, queueRemove, queueUpdate } from './chart-batch'
 
 interface Props {
   entity: IEntity
@@ -19,15 +20,13 @@ function ChartNode (props: Props) {
   const entity = props.entity
 
   const date = useMainStore(state => state.currentDate)
-  const selectedIds = useMainStore(state => state.selectedIds)
   const historyMode = useAppStore(state => state.historyMode)
   const viewConfig = useAppStore(state => state.currentViewConfiguration)
   const selectedView = useAppStore(state => state.thingViewConfiguration[entity.TypeId])
   const [icon, setIcon] = useState(undefined as IIcon | undefined)
 
-  const selected = useMemo(() => {
-    return entity != null ? isSelected(entity, selectedIds) : false
-  }, [entity, selectedIds])
+  // Only whether this one is selected, so that a change of the selection draws again only what it changes
+  const selected = useMainStore(state => entity != null && isSelected(entity, state.selectedIds))
 
   const active = useMemo(() => {
     return entity != null ? selected || isActive(entity, date) : false
@@ -59,26 +58,17 @@ function ChartNode (props: Props) {
     return mapToNode(entity, icon, selected, active, historyMode, viewConfig, view)
   }, [entity, historyMode, icon, selected, active, viewConfig, view])
 
-  const created = useRef(false)
   useEffect(() => {
     if (node == null || entity == null) {
       return
     }
-
-    const dataset = props.data.getDataSet()
-    if (created.current) {
-      dataset.updateOnly(node as unknown as Parameters<typeof dataset.updateOnly>[0])
-    } else {
-      dataset.update(node)
-      created.current = true
-    }
+    queueUpdate(props.data.getDataSet() as unknown as Batched, node as Item)
   }, [entity, icon, node, props.data])
 
   // Remove the node from the chart when unmounting, not each time the node changes
   const removeNode = useEffectEvent(() => {
     if (node != null) {
-      props.data.getDataSet().remove(node.id!)
-      created.current = false
+      queueRemove(props.data.getDataSet() as unknown as Batched, node.id!)
     }
   })
   useEffect(() => {
@@ -88,4 +78,5 @@ function ChartNode (props: Props) {
   return <></>
 }
 
-export default ChartNode
+// Drawn again only when its own entity changes, and not for each change of the others
+export default memo(ChartNode)

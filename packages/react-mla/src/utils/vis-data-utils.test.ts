@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, test } from 'vitest'
 import type { IBaseViewConfiguration } from '../interfaces/configuration/view-configuration'
 import type { ILink } from '../interfaces/data-models'
 import { initServices } from '../test-utils/setup'
-import { mapToEdge } from './vis-data-utils'
+import { countLinks, linkPair, mapToEdge } from './vis-data-utils'
 
 beforeAll(async () => {
   await initServices()
@@ -39,5 +39,14 @@ describe('the line of a link', () => {
     expect(width({ Style: 'DOTTED' })).toBe(1.5)
     expect(width({ Style: 'LINE' })).toBe(1)
     expect(edge({ Style: 'DASHED', Width: 8 }).dashes).toEqual([16, 12])
+  })
+})
+
+describe('the links between two entities', () => {
+  test('are counted together whichever way they go', () => {
+    const between = (from: string, to: string, id: string) => link({ Id: id, FromEntityId: from, ToEntityId: to })
+    const links = [between('a', 'b', '1'), between('b', 'a', '2'), between('a', 'c', '3')]
+    const counts = countLinks(links)
+    expect(links.map(l => counts.get(linkPair(l)))).toEqual([2, 2, 1])
   })
 })

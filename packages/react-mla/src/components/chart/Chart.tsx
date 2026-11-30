@@ -26,6 +26,7 @@ import { alignLabelBackgrounds } from '../../utils/vis-label-background'
 import { alignArrowEnds, drawArrowsWithLines, roundIconBorders } from '../../utils/vis-arrow-ends'
 import { selectionOptions } from '../../utils/vis-selection'
 import { squareDashes } from '../../utils/vis-dashes'
+import { flush as flushChart } from './elements/chart-batch'
 import viewService from '../../services/viewService'
 
 interface ClickEvent {
@@ -158,21 +159,12 @@ function Chart (props: Props) {
           return
         }
 
+        // What was just added is written to the chart after this, so it is written now to be selected with the rest
+        flushChart()
+        const wanted = new Set(selectedIds)
         network.setSelection({
-          nodes: data.nodes.get().reduce<string[]>(
-            (selected, { id }) => {
-              return (selectedIds.includes(id as string))
-                ? selected.concat(id as string)
-                : selected
-            }, []
-          ),
-          edges: data.edges.get().reduce<string[]>(
-            (selected, { id }) => {
-              return (selectedIds.includes(id as string))
-                ? selected.concat(id as string)
-                : selected
-            }, []
-          )
+          nodes: (data.nodes.getIds() as string[]).filter(id => wanted.has(id)),
+          edges: (data.edges.getIds() as string[]).filter(id => wanted.has(id))
         }, { highlightEdges: false })
       } catch (error) {
         console.error(error)
