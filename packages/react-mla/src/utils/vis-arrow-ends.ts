@@ -52,6 +52,34 @@ export function alignArrowEnds (network: Network) {
   })
 }
 
+interface Shape {
+  width: number
+  resize: (ctx?: CanvasRenderingContext2D) => void
+  distanceToBorder: (ctx: CanvasRenderingContext2D | undefined, angle: number) => number
+  round?: boolean
+}
+interface Node { options: { shape?: string }, shape?: Shape }
+
+// An icon is drawn on a white circle as wide as the image, but vis-network ends the arrows at the square around it,
+// further out than a line without an arrow when they come in at an angle
+export function roundIconBorders (network: Network) {
+  const body = (network as unknown as { body?: { nodes?: Record<string, Node | undefined>, emitter?: Body['emitter'] } }).body
+  body?.emitter?.on('beforeDrawing', () => {
+    for (const node of Object.values(body.nodes ?? {})) {
+      const shape = node?.shape
+      // The shape is made again when the options of the entity change, so each new one is made round once
+      if (node?.options.shape !== 'image' || shape == null || shape.round === true) {
+        continue
+      }
+      shape.round = true
+      shape.distanceToBorder = (ctx) => {
+        shape.resize(ctx)
+        return shape.width / 2
+      }
+    }
+  })
+}
+
 interface Renderer {
   _drawEdges?: (ctx: CanvasRenderingContext2D) => void
   _drawArrows?: (ctx: CanvasRenderingContext2D) => void

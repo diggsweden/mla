@@ -23,7 +23,7 @@ import { useFocusHighlight } from './links/use-focus-highlight'
 import { useSelectionStyle } from './links/use-selection-style'
 import { internalUpdate } from '../../store/internal-actions'
 import { alignLabelBackgrounds } from '../../utils/vis-label-background'
-import { alignArrowEnds, drawArrowsWithLines } from '../../utils/vis-arrow-ends'
+import { alignArrowEnds, drawArrowsWithLines, roundIconBorders } from '../../utils/vis-arrow-ends'
 import { selectionOptions } from '../../utils/vis-selection'
 import viewService from '../../services/viewService'
 
@@ -248,6 +248,8 @@ function Chart (props: Props) {
     const container = networkNode.current
     const n = new Network(container, data, {})
     alignLabelBackgrounds(n)
+    // Before the arrows are placed, since they end at the border of the icon
+    roundIconBorders(n)
     alignArrowEnds(n)
     drawArrowsWithLines(n)
     // The context menu sends its clicks as events on the page, they are passed on to the chart
