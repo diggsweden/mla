@@ -6,87 +6,25 @@ import { type DragEvent, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import useImportStore, { importTemplates } from '../../store/import-store'
 import useMainStore from '../../store/main-store'
-import { type SkippedRow, missingColumns, readRows, templateColumns, templateQuestions } from '../../utils/import/read'
-import { type SummaryRow, summarize } from '../../utils/import/summary'
+import configService from '../../services/configurationService'
+import NewTemplateDialog from '../modal/import/NewTemplateDialog'
+import { missingColumns, readRows, templateColumns, templateQuestions } from '../../utils/import/read'
+import { summarize } from '../../utils/import/summary'
 import Icon from '../common/Icon'
-import viewService from '../../services/viewService'
+import { Skipped, SummaryList, link, plainWide, wideButton } from './ImportParts'
 import { primaryButton, secondaryButton, sectionLabel } from './ToolParts'
 
 // More new entities than this make the chart hard to read, so the user is asked first
 const MANY = 5000
 
-// The rows that are shown before Show all
-const SHOWN = 3
-
-const link = 'm:text-[12px] m:font-semibold m:text-blue-700 m:hover:underline m:cursor-pointer'
-const wideButton = 'm:w-full m:h-[34px] m:flex m:items-center m:justify-center m:gap-2 m:rounded-md m:border m:bg-white m:text-[13px] m:font-semibold m:cursor-pointer'
-const plainWide = wideButton + ' m:border-gray-300 m:text-gray-900 m:hover:bg-gray-50'
-
-// The icon of what is added: the one of the entity type, and a sign for links and events, which have none of their own
-function iconOf (row: SummaryRow): { icon: string, color?: string } {
-  if (row.kind === 'entity') {
-    const view = viewService.getView(row.typeId)
-    return { icon: view.Icon ?? 'help', color: view.Color }
-  }
-  return { icon: row.kind === 'link' ? 'trending_flat' : 'schedule' }
-}
-
-// The types as rows with lines between them, the icon and the name to the left and the number to the right, as the names of
-// the configuration are in the singular and cannot be put after a number
-function SummaryList (props: { rows: SummaryRow[], done?: boolean }) {
-  const { t } = useTranslation()
-  const line = props.done ? 'm:divide-green-200' : 'm:divide-gray-200 m:border-y m:border-gray-200'
-  return <ul className={'m:flex m:flex-col m:divide-y ' + line}>
-    {props.rows.map(r => {
-      const { icon, color } = iconOf(r)
-      return <li key={r.kind + r.typeId} className="m:flex m:items-center m:gap-2.5 m:py-2 m:text-[13px]">
-        <Icon name={icon} color={color} className="m:w-[18px] m:h-[18px] m:shrink-0 m:text-primary" />
-        <span className="m:flex m:flex-col m:min-w-0 m:flex-1">
-          <span className="m:truncate">{r.name}</span>
-          {r.existing > 0 && <span className="m:text-[12px] m:text-gray-600">{t('import already', { count: r.existing })}</span>}
-        </span>
-        <span className="m:font-semibold m:tabular-nums">{r.count.toLocaleString()}</span>
-      </li>
-    })}
-  </ul>
-}
-
-function download (name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv' }))
-  const a = document.createElement('a')
-  a.download = name
-  a.href = url
-  a.click()
-  a.remove()
-  setTimeout(() => { URL.revokeObjectURL(url) }, 0)
-}
-
-function Skipped (props: { rows: SkippedRow[], file: string }) {
-  const { t } = useTranslation()
-  const [all, setAll] = useState(false)
-  const shown = all ? props.rows : props.rows.slice(0, SHOWN)
-  const save = () => {
-    download(props.file.replace(/\.[^.]*$/, '') + '-' + t('import skipped file') + '.csv',
-      [t('import line header') + ';' + t('import reason header'), ...props.rows.map(r => r.line + ';"' + r.reason.replace(/"/g, '""') + '"')].join('\r\n'))
-  }
-
-  return <div role="status" className="m:flex m:flex-col m:gap-1 m:rounded-md m:border m:border-orange-200 m:bg-orange-50 m:px-3 m:py-2.5 m:text-[12.5px]">
-    <span className="m:flex m:items-center m:gap-2 m:font-semibold"><Icon name="warning" className="m:w-4 m:h-4 m:text-orange-700" />{t('import skipped', { count: props.rows.length })}</span>
-    <ul className={'m:flex m:flex-col m:gap-0.5 ' + (all ? 'm:max-h-60 m:overflow-y-auto' : '')}>
-      {shown.map(r => <li key={r.line}>{t('import line', { line: r.line, reason: r.reason })}</li>)}
-    </ul>
-    <span className="m:text-[12px] m:text-gray-600">{t('import skipped info')}</span>
-    <span className="m:flex m:gap-3">
-      {props.rows.length > SHOWN && <button type="button" className={link} onClick={() => { setAll(!all) }}>{all ? t('show fewer') : t('import show all', { count: props.rows.length })}</button>}
-      <button type="button" className={link} onClick={save}>{t('save list')}</button>
-    </span>
-  </div>
-}
-
 // The import in the tool panel: choose a template and a file, answer the questions of the template, see what is added and add it
 function TemplateImportTool () {
   const { t } = useTranslation()
-  const templates = useMemo(() => importTemplates(), [])
+  const own = useImportStore(s => s.own)
+  const templates = useMemo(() => importTemplates(own), [own])
+  // Templates are made by those who may, the others only use them
+  const makes = configService.getConfiguration().Menu?.Archive?.ImportTemplates !== false
+  const [making, setMaking] = useState(false)
 
   const template = useImportStore(s => s.template)
   const file = useImportStore(s => s.file)
@@ -144,8 +82,18 @@ function TemplateImportTool () {
     read(e.dataTransfer.files)
   }
 
+  const newTemplate = makes && <>
+    <button type="button" className={link + ' m:flex m:items-center m:gap-1 m:self-start'} onClick={() => { setMaking(true) }}>
+      <Icon name="add" className="m:w-4 m:h-4" />{t('new template')}…
+    </button>
+    {making && <NewTemplateDialog onClose={() => { setMaking(false) }} />}
+  </>
+
   if (templates.length === 0) {
-    return <p className="m:px-3 m:py-3 m:text-[13px] m:text-gray-600">{t('import no templates')}</p>
+    return <div className="m:flex m:flex-col m:gap-2 m:px-3 m:py-3">
+      <p className="m:text-[13px] m:text-gray-600">{t('import no templates')}</p>
+      {newTemplate}
+    </div>
   }
 
   const fileInput = <input ref={input} type="file" accept=".csv,.txt,text/csv" className="m:hidden" aria-label={t('choose file')}
@@ -200,12 +148,15 @@ function TemplateImportTool () {
             <span className={'m:mt-0.5 m:w-4 m:h-4 m:shrink-0 m:rounded-full m:border-gray-500 ' + (template?.Id === x.Id ? 'm:border-[5px] m:border-blue-600' : 'm:border-[1.5px]')} />
             <Icon name={x.Icon ?? 'upload_file'} className="m:w-[18px] m:h-[18px] m:shrink-0 m:text-primary" />
             <span className="m:flex m:flex-col m:gap-0.5 m:min-w-0">
-              <span className="m:text-[13px] m:font-semibold">{x.Name}</span>
+              <span className="m:flex m:items-center m:gap-1.5 m:text-[13px] m:font-semibold">{x.Name}
+                {own.includes(x) && <span className="m:rounded m:bg-gray-100 m:px-1.5 m:text-[11px] m:font-semibold m:text-gray-700">{t('own template')}</span>}
+              </span>
               <span className="m:text-[12px] m:text-gray-600">{x.Description}</span>
             </span>
           </button>
         ))}
       </div>
+      {newTemplate && <div className="m:flex m:px-3 m:pt-2">{newTemplate}</div>}
       {template != null && <div className="m:flex m:flex-col m:gap-2 m:px-3 m:py-3">
         <span className={sectionLabel}>{t('choose file')}</span>
         {reading == null

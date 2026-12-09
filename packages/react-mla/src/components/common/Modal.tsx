@@ -24,6 +24,8 @@ interface ModalProps {
   footerNote?: React.ReactNode
   // Before the buttons to save and cancel, such as another way to use what is in the dialog
   footerActions?: React.ReactNode
+  // Called for Esc instead of closing the dialog, so that the dialog can ask first
+  onEscape?: () => void
 }
 
 // A dialog inherits the font size of where it is rendered, smaller in the ribbon
@@ -63,7 +65,7 @@ function Modal (props: ModalProps) {
   }, [props.show, dialog])
 
   return (
-    <dialog ref={dialog} className={'m:p-0 m:animate-in m:fade-in m:duration-300 m:rounded-sm m:shadow-lg m:backdrop:bg-black/50 ' + (props.wide ? ' m:w-full ' : ' m:w-2/4 m:max-w-2xl ') + (props.fitScreen ? ' m:max-h-[92vh] m:overflow-hidden ' : '') + props.className}>
+    <dialog ref={dialog} onCancel={props.onEscape ? (e) => { e.preventDefault(); props.onEscape?.() } : undefined} className={'m:p-0 m:animate-in m:fade-in m:duration-300 m:rounded-sm m:shadow-lg m:backdrop:bg-black/50 ' + (props.wide ? ' m:w-full ' : ' m:w-2/4 m:max-w-2xl ') + (props.fitScreen ? ' m:max-h-[92vh] m:overflow-hidden ' : '') + props.className}>
       {props.show &&
         <form className={'m:w-full m:overflow-x-hidden ' + (props.fitScreen ? 'm:max-h-[92vh] m:flex m:flex-col m:overflow-y-hidden' : 'm:overflow-y-auto')} onSubmit={handleSubmit}>
           <div className={'m:relative m:w-full m:h-full m:mx-auto' + (props.fitScreen ? ' m:flex m:flex-col m:min-h-0' : '')}>

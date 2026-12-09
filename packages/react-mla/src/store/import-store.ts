@@ -9,6 +9,7 @@ import useMainStore from './main-store'
 import useAppStore from './app-store'
 import { inHistoryGroup, internalAdd } from './internal-actions'
 import { type ImportFile, type ReadResult, readCsvFile } from '../utils/import/read'
+import { loadOwnTemplates, storeOwnTemplates } from '../utils/import/own-templates'
 import type { ImportSummary } from '../utils/import/summary'
 import { getId } from '../utils/utils'
 
@@ -28,6 +29,8 @@ export interface ImportDone {
 }
 
 interface ImportState {
+  // The templates made in this browser, after those of the configuration
+  own: IImportTemplate[]
   template: IImportTemplate | undefined
   file: ImportedFile | undefined
   answers: Record<string, string>
@@ -42,16 +45,19 @@ interface ImportState {
   add: (result: ReadResult, summary: ImportSummary) => Promise<void>
   // Another file with the same template, the answers are asked again as they are about the file
   again: () => void
+  // Keeps a template made in this browser and chooses it
+  saveTemplate: (template: IImportTemplate) => void
 }
 
 const empty = { file: undefined, answers: {}, adding: false, done: undefined }
 
 // The templates the user can choose from
-export function importTemplates (): IImportTemplate[] {
-  return configService.getImportTemplates()
+export function importTemplates (own = useImportStore.getState().own): IImportTemplate[] {
+  return [...configService.getImportTemplates(), ...own]
 }
 
 const useImportStore = create<ImportState>((set, get) => ({
+  own: loadOwnTemplates(),
   template: undefined,
   ...empty,
 
@@ -118,6 +124,11 @@ const useImportStore = create<ImportState>((set, get) => ({
   },
   again: () => {
     set(() => ({ ...empty }))
+  },
+  saveTemplate: (template) => {
+    const own = [...get().own.filter(x => x.Id !== template.Id), template]
+    storeOwnTemplates(own)
+    set(() => ({ own, ...empty, template }))
   }
 }))
 

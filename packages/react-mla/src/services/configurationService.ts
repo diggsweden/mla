@@ -119,6 +119,10 @@ class ConfigurationService {
     return this.eventsConfiguration[TypeId]
   }
 
+  public getEventConfigurations (): IEventConfiguration[] {
+    return Object.values(this.eventsConfiguration)
+  }
+
   public getThingConfiguration (TypeId: string, GlobalType?: string): IBaseThing {
     const config = (
       this.getEntityConfiguration(TypeId, GlobalType) ??
