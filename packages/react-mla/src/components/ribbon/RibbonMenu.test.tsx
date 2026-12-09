@@ -5,7 +5,6 @@
 import { afterEach, expect, test } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
 import { page } from 'vitest/browser'
-import React from 'react'
 import { MLA } from '../../MLA'
 import useAnalysisStore from '../../store/analysis-store'
 import useAppStore from '../../store/app-store'

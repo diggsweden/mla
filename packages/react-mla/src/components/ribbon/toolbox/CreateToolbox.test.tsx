@@ -4,7 +4,6 @@
 
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { render } from 'vitest-browser-react'
-import React from 'react'
 import CreateToolbox from './CreateToolbox'
 import LinkMaker from '../../modal/LinkMaker'
 import useAppStore from '../../../store/app-store'

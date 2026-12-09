@@ -6,7 +6,6 @@ import { expect, test } from 'vitest'
 import { render } from 'vitest-browser-react'
 
 import Property from "./Property"
-import React from 'react';
 
 test("should handle string", async () => {
     const { getByLabelText } = await render(<Property config={{

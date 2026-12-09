@@ -5,7 +5,6 @@
 import '../../i18n'
 import { describe, expect, test } from 'vitest'
 import { render } from 'vitest-browser-react'
-import React from 'react'
 import Property from './Property'
 import type { IPropertyConfiguration } from '../../interfaces/configuration'
 

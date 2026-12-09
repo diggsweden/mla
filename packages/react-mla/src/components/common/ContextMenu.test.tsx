@@ -5,7 +5,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { userEvent } from 'vitest/browser'
-import React from 'react'
 import ContextMenu from './ContextMenu'
 import EntityMaker from '../modal/EntityMaker'
 import useAppStore from '../../store/app-store'

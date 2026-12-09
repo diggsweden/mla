@@ -4,7 +4,6 @@
 
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { type RenderResult, render } from 'vitest-browser-react'
-import React from 'react'
 import AnalysisView from './AnalysisView'
 import useMainStore from '../../store/main-store'
 import useAnalysisStore from '../../store/analysis-store'

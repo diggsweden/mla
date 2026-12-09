@@ -5,7 +5,6 @@
 import { afterEach, expect, test } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
 import { page } from 'vitest/browser'
-import React from 'react'
 import { initServices } from '../../test-utils/setup'
 import type { IImportTemplate } from '../../interfaces/configuration'
 import TemplateImportTool from './TemplateImportTool'

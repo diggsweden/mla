@@ -4,7 +4,6 @@
 
 import { afterEach, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { render } from 'vitest-browser-react'
-import React from 'react'
 import { DateTime } from 'luxon'
 import PropertiesPanel from './PropertiesPanel'
 import useMainStore from '../../store/main-store'

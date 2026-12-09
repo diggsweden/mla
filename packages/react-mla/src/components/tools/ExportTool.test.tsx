@@ -5,7 +5,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
 import { page } from 'vitest/browser'
-import React from 'react'
 import { DateTime } from 'luxon'
 import { initServices, person } from '../../test-utils/setup'
 import type { IExportTemplate } from '../../interfaces/configuration'

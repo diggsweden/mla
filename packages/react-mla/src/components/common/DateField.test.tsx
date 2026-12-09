@@ -6,7 +6,6 @@ import '../../i18n'
 import { describe, expect, test } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { userEvent } from 'vitest/browser'
-import React from 'react'
 import DateField from './DateField'
 
 describe('a field of a date', () => {

@@ -5,7 +5,6 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
 import { page } from 'vitest/browser'
-import React from 'react'
 import { MLA } from '../../MLA'
 import * as config from '../../../../../tools/test/default.json'
 
