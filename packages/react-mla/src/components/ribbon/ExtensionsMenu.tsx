@@ -4,11 +4,12 @@
 
 import useSearchStore from '../../store/search-state'
 import configService from '../../services/configurationService'
-import { Item, Section } from '../common/menu-parts'
+import { Item } from '../common/menu-parts'
 import { useTranslation } from 'react-i18next'
 import HeaderMenu from './HeaderMenu'
 
-// The menu Tillägg in the header: what the plugins of the configuration add. It is left out when there is none
+// The menu Tillägg in the header: what the plugins of the configuration add. It is left out when there is none.
+// There are only imports, so the menu has no headings
 function ExtensionsMenu () {
   const { t } = useTranslation()
   const setImportTool = useSearchStore(state => state.setImportTool)
@@ -22,7 +23,6 @@ function ExtensionsMenu () {
   return <div className="m:relative m:self-center">
     <HeaderMenu label={t('extensions')}>
       {run => <>
-        <Section label={t('import')} />
         {imports.map(e => (
           <Item key={e.Id} icon={e.Icon ?? 'upload_file'} label={e.Name} title={e.Description} onClick={run(() => { setImportTool(e.Id) })} />
         ))}
