@@ -53,7 +53,7 @@ function ImportTool () {
             className={'m:flex m:flex-col m:items-center m:gap-2 m:text-center m:px-3 m:py-5 m:rounded-lg m:border-2 m:border-dashed ' + (over ? 'm:border-primary m:bg-blue-50' : 'm:border-blue-200 m:bg-slate-50')}>
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="m:text-primary"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M12 12v6M9 15l3-3 3 3" /></svg>
             <span className="m:text-[13px] m:font-semibold">{t('drop file here')}</span>
-            <span className="m:text-[12px] m:text-gray-600">{t('or')} <button type="button" onClick={() => { input.current?.click() }} className="m:text-blue-700 m:hover:underline m:cursor-pointer">{t('choose a file')}</button></span>
+            <span className="m:text-[12px] m:text-gray-600">{t('or')} <button type="button" onClick={() => { input.current?.click() }} className="m:text-primary m:hover:underline m:cursor-pointer">{t('choose a file')}</button></span>
           </div>
           : <div className="m:flex m:items-center m:gap-2 m:rounded-md m:border m:border-gray-200 m:px-2.5 m:py-2">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2f6b2f" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="m:shrink-0"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 14l2 2 4-4" /></svg>
@@ -61,7 +61,7 @@ function ImportTool () {
               <span className="m:text-[13px] m:font-semibold m:truncate">{file.name}</span>
               <span className="m:text-[11px] m:text-gray-600">{size(file.size)}</span>
             </span>
-            <button type="button" onClick={() => { input.current?.click() }} className="m:text-[12px] m:text-blue-700 m:hover:underline m:cursor-pointer">{t('change file')}</button>
+            <button type="button" onClick={() => { input.current?.click() }} className="m:text-[12px] m:text-primary m:hover:underline m:cursor-pointer">{t('change file')}</button>
           </div>}
         <button type="button" disabled={file == null} onClick={() => { if (file) void importFile(file.contents) }} className={primaryButton}>{t('import')}</button>
       </div>
