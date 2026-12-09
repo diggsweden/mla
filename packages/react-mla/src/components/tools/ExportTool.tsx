@@ -114,7 +114,7 @@ function ExportChoice (props: ChoiceProps) {
   return <>
     <button ref={opener} type="button" aria-haspopup="menu" aria-expanded={open} aria-label={t('export choice', { name })}
       onClick={() => { setOpen(!open) }}
-      className="m:ms-auto m:flex m:min-w-0 m:max-w-[60%] m:items-center m:gap-1 m:rounded m:px-1 m:py-0.5 m:text-[12.5px] m:font-medium m:text-blue-800 m:cursor-pointer m:hover:bg-gray-100">
+      className="m:ms-auto m:flex m:min-w-0 m:max-w-[60%] m:items-center m:gap-1 m:rounded m:px-1 m:py-0.5 m:text-[12.5px] m:font-medium m:text-primary m:cursor-pointer m:hover:bg-gray-100">
       {props.template != null && <Icon name={props.template.Icon ?? 'download'} className="m:w-4 m:h-4 m:shrink-0" />}
       <span className="m:truncate">{props.template?.Name ?? t('export all')}</span>
       {chosenOwn != null && <OwnBadge />}
