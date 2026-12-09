@@ -69,7 +69,7 @@ export default function ColumnList (props: Props) {
             className="m:flex m:h-7 m:w-6 m:items-center m:justify-center m:text-gray-500 m:cursor-grab">
             <Icon name="drag_indicator" className="m:w-[18px] m:h-[18px]" />
           </button>
-          <input id={id} type="checkbox" checked={row.on} onChange={(e) => { change(index, { on: e.target.checked }) }} className="m:h-4 m:w-4" />
+          <input id={id} type="checkbox" checked={row.on} onChange={(e) => { change(index, { on: e.target.checked }) }} className="m:h-4 m:w-4 m:accent-primary" />
           <span className="m:flex m:items-center m:gap-1.5 m:min-w-0">
             <label htmlFor={id} className="m:truncate m:text-[13px] m:cursor-pointer">{row.name}</label>
             {row.mla && <span className="m:shrink-0 m:rounded m:bg-gray-100 m:px-1.5 m:text-[11px] m:font-semibold m:text-gray-700">{t('export from mla')}</span>}

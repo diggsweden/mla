@@ -132,7 +132,7 @@ export default function ExportTemplateDialog (props: Props) {
                     const name = key === 'dateFrom' ? t('export date from') : t('export date to')
                     return <li key={key} className="m:grid m:grid-cols-[24px_20px_minmax(0,1fr)_minmax(0,1fr)] m:items-center m:gap-2 m:px-1 m:py-1">
                       <span />
-                      <input id={'export-' + key} type="checkbox" checked={date.on} className="m:h-4 m:w-4"
+                      <input id={'export-' + key} type="checkbox" checked={date.on} className="m:h-4 m:w-4 m:accent-primary"
                         onChange={(e) => { change({ [key]: { ...date, on: e.target.checked } }) }} />
                       <label htmlFor={'export-' + key} className="m:text-[13px] m:cursor-pointer">{name}</label>
                       {date.on

@@ -42,7 +42,7 @@ export function FormatFields (props: FormatProps) {
     </div>
     <div className="m:flex m:flex-col m:gap-1"><span className={fieldLabel}>{t('headers')}</span>
       <label className="m:flex m:h-8 m:items-center m:gap-2 m:text-[13px]">
-        <input type="checkbox" checked={format.Header} onChange={(e) => { props.onFormat({ Header: e.target.checked }) }} />{t('template on first row')}
+        <input type="checkbox" checked={format.Header} onChange={(e) => { props.onFormat({ Header: e.target.checked }) }} className="m:h-4 m:w-4 m:accent-primary" />{t('template on first row')}
       </label>
     </div>
     <div className="m:flex m:flex-col m:gap-1"><label htmlFor={id + '-decimal'} className={fieldLabel}>{t('decimal sign')}</label>

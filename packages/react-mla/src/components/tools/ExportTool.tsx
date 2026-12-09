@@ -265,7 +265,7 @@ function ExportTool () {
     return <section key={group.kind + group.typeId} aria-label={name} className="m:relative m:flex m:flex-col m:gap-0.5 m:px-3 m:py-1.5">
       <span className="m:flex m:min-h-7 m:items-center m:gap-2 m:text-[13px]">
         <input id={id} type="checkbox" checked={included} aria-label={t('export include', { name })} onChange={(e) => { useExportStore.getState().include(group.typeId, e.target.checked) }}
-          className="m:h-4 m:w-4 m:shrink-0" />
+          className="m:h-4 m:w-4 m:shrink-0 m:accent-primary" />
         <Icon name={typeIcon(group)} className={'m:w-[18px] m:h-[18px] m:shrink-0 ' + (included ? 'm:text-primary' : 'm:text-gray-400')} />
         <label htmlFor={id} className={'m:flex m:min-w-0 m:items-baseline m:gap-1 m:cursor-pointer ' + (included ? '' : 'm:text-gray-500')}>
           <span className="m:truncate">{name}</span>
