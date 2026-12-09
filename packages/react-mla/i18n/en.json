@@ -513,8 +513,7 @@
   "import were skipped_one": "{{count}} row of the file was left out.",
   "import were skipped_other": "{{count}} rows of the file were left out.",
   "select new": "Select what is new",
-  "import another file": "Read in another file with {{name}}",
-  "import other template": "Choose another template",
+  "import another file": "Import another file",
   "import missing": "{{name}} is missing",
   "import not a number": "{{name}} \"{{value}}\" is not a number",
   "import not a date": "{{name}} \"{{value}}\" cannot be read as {{format}}",
@@ -522,6 +521,5 @@
   "import not an option": "{{name}} \"{{value}}\" is not one of the choices",
   "import unknown type": "The type {{type}} is not in the configuration",
   "template": "Template",
-  "import added title": "Added to the chart",
-  "import next": "More to import"
+  "import added title": "Added to the chart"
 }

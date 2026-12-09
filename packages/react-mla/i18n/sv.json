@@ -513,8 +513,7 @@
   "import were skipped_one": "{{count}} rad i filen hoppades över.",
   "import were skipped_other": "{{count}} rader i filen hoppades över.",
   "select new": "Markera det nya",
-  "import another file": "Läs in en fil till med {{name}}",
-  "import other template": "Välj en annan mall",
+  "import another file": "Importera en fil till",
   "import missing": "{{name}} saknas",
   "import not a number": "{{name}} \"{{value}}\" är inget tal",
   "import not a date": "{{name}} \"{{value}}\" kan inte läsas som {{format}}",
@@ -522,6 +521,5 @@
   "import not an option": "{{name}} \"{{value}}\" är inget av valen",
   "import unknown type": "Typen {{type}} finns inte i konfigurationen",
   "template": "Mall",
-  "import added title": "Tillagt i diagrammet",
-  "import next": "Mer att importera"
+  "import added title": "Tillagt i diagrammet"
 }

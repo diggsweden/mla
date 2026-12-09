@@ -151,7 +151,7 @@ function TemplateImportTool () {
   const fileInput = <input ref={input} type="file" accept=".csv,.txt,text/csv" className="m:hidden" aria-label={t('choose file')}
     onChange={(e) => { read(e.target.files); e.target.value = '' }} />
 
-  // After the import: what was added in a card, then what to do with it, and last what to do next
+  // After the import: what was added in a card, then what to do with it, and last another import
   if (done != null && template != null) {
     return <div className="m:flex m:flex-col m:gap-4 m:px-3 m:py-3">
       {fileInput}
@@ -169,18 +169,14 @@ function TemplateImportTool () {
         </span>}
       </div>
 
-      <div className="m:flex m:flex-col">
+      <div className="m:flex m:flex-col m:gap-2">
         <button type="button" className={wideButton + ' m:border-primary m:text-primary m:hover:bg-blue-50'} onClick={() => { setSelected(done.ids) }}>
           <Icon name="select_all" className="m:w-4 m:h-4" />{t('select new')}
         </button>
-      </div>
-
-      <div className="m:flex m:flex-col m:gap-2 m:border-t m:border-gray-200 m:pt-3">
-        <span className={sectionLabel}>{t('import next')}</span>
+        {/* Back to the templates and the file, with the same template chosen. Another template is chosen there */}
         <button type="button" className={plainWide} onClick={() => { again() }}>
-          <Icon name="upload_file" className="m:w-4 m:h-4 m:text-primary" />{t('import another file', { name: template.Name })}
+          <Icon name="upload_file" className="m:w-4 m:h-4 m:text-primary" />{t('import another file')}
         </button>
-        <button type="button" className={link + ' m:self-center'} onClick={() => { again(); chooseTemplate(undefined) }}>{t('import other template')}</button>
       </div>
     </div>
   }
