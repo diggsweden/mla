@@ -86,6 +86,7 @@
   "events": "Events",
   "evets as table": "Show events as table",
   "export csv": "Export as .csv",
+  "extensions": "Extensions",
   "fetch": "Fetch",
   "fetching for area": "Fetching for the area selected on the map",
   "fetching for_one": "Fetching for {{count}} selected",

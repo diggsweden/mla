@@ -5,6 +5,7 @@
 import { type ReactNode, useMemo } from 'react'
 
 import ArchiveMenu from './ArchiveMenu'
+import ExtensionsMenu from './ExtensionsMenu'
 import UndoRedo from './UndoRedo'
 import AnalysisTabPanel from './tab/AnalysisTabPanel'
 import LayoutTabPanel from './tab/LayoutTabPanel'
@@ -102,9 +103,10 @@ function RibbonMenu (props: Props) {
     {/* The title and the tabs on one row, with their text on the middle of it. The chosen tab has the grey of the panel and goes into it */}
     <div className="m:w-full m:h-11 m:flex m:items-center m:leading-6">
       {props.title}
-      {/* Arkiv, undo and redo come before the tabs, and a line keeps them apart */}
+      {/* Arkiv, Tillägg, undo and redo come before the tabs, and a line keeps them apart */}
       <div className="m:flex m:items-center m:gap-1">
         {configuration.Menu?.Archive?.Show !== false && <ArchiveMenu />}
+        {configuration.Menu?.Extensions?.Show !== false && <ExtensionsMenu />}
         {configuration.Menu?.Start?.Undo !== false && <UndoRedo />}
         <span aria-hidden="true" className="m:w-px m:h-5 m:bg-white/30 m:mx-2 m:self-center" />
       </div>

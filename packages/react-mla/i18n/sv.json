@@ -86,6 +86,7 @@
   "events": "Händelser",
   "evets as table": "Visa händelser som tabell",
   "export csv": "Exportera som .csv",
+  "extensions": "Tillägg",
   "fetch": "Hämta",
   "fetching for area": "Hämtar för det markerade området på kartan",
   "fetching for_one": "Hämtar för {{count}} markerad",

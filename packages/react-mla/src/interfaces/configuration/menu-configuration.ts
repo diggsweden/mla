@@ -5,6 +5,7 @@
 interface IMenuConfiguration {
   Start?: IStartMenuConfiguration
   Archive?: IArchiveMenuConfiguration
+  Extensions?: IExtensionsMenuConfiguration
   Search?: ISearchMenuConfiguration
   Draw?: IDrawMenuConfiguration
 }
@@ -19,9 +20,15 @@ interface IStartMenuConfiguration {
   ViewAll?: boolean
 }
 
+// Import false leaves out the imports that MLA reads itself, the imports made by a plugin are in Tillägg
 interface IArchiveMenuConfiguration {
   Show?: boolean
   Import?: boolean
+}
+
+// What the plugins add, as an import with a TransformFunction. Show false leaves out the menu
+interface IExtensionsMenuConfiguration {
+  Show?: boolean
 }
 interface ISearchMenuConfiguration {
   Show?: boolean
@@ -36,6 +43,7 @@ export type {
   IMenuConfiguration,
   IStartMenuConfiguration,
   IArchiveMenuConfiguration,
+  IExtensionsMenuConfiguration,
   ISearchMenuConfiguration,
   IDrawMenuConfiguration
 }
