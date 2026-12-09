@@ -9,7 +9,7 @@ import type { IExportTemplate } from '../../interfaces/configuration'
 import configService from '../../services/configurationService'
 import viewService from '../../services/viewService'
 import useMainStore from '../../store/main-store'
-import useExportStore, { ALL, NONE, choiceOf, exportTemplates } from '../../store/export-store'
+import useExportStore, { ALL, choiceOf, exportTemplates } from '../../store/export-store'
 import { type ExportGroup, allTemplate, exportGroups, fileName, templateHeaders, templatesFor, zipName } from '../../utils/export/build'
 import { checkExportTemplate } from '../../utils/export/own-templates'
 import { download } from '../../utils/import/download'
@@ -110,33 +110,25 @@ function ExportChoice (props: ChoiceProps) {
   // A template of this browser can be changed, shared and removed where it is chosen
   const chosenOwn = props.template != null && props.own.includes(props.template) ? props.template : undefined
 
-  const shown = props.choice === NONE
-    ? { icon: 'block', label: t('export none') }
-    : props.template != null
-      ? { icon: props.template.Icon ?? 'download', label: props.template.Name }
-      : { icon: 'select_all', label: t('export all') }
-
-  return <div className="m:relative">
+  // All data is what is written unless something else is chosen, so it has no icon; a template has its own
+  return <>
     <button ref={opener} type="button" aria-haspopup="menu" aria-expanded={open} aria-label={t('export choice', { name })}
       onClick={() => { setOpen(!open) }}
-      className={'m:flex m:h-8 m:w-full m:items-center m:gap-1.5 m:rounded-md m:border m:border-gray-300 m:px-2 m:text-left m:text-[13px] m:cursor-pointer m:hover:bg-gray-50 ' +
-        (props.choice === NONE ? 'm:bg-gray-50 m:text-gray-600' : 'm:bg-white')}>
-      <Icon name={shown.icon} className="m:w-4 m:h-4 m:shrink-0 m:text-primary" />
-      <span className="m:truncate">{shown.label}</span>
+      className="m:ms-auto m:flex m:min-w-0 m:max-w-[60%] m:items-center m:gap-1 m:rounded m:px-1 m:py-0.5 m:text-[12.5px] m:font-medium m:text-blue-800 m:cursor-pointer m:hover:bg-gray-100">
+      {props.template != null && <Icon name={props.template.Icon ?? 'download'} className="m:w-4 m:h-4 m:shrink-0" />}
+      <span className="m:truncate">{props.template?.Name ?? t('export all')}</span>
       {chosenOwn != null && <OwnBadge />}
-      <Icon name={open ? 'expand_less' : 'expand_more'} className="m:ms-auto m:w-[18px] m:h-[18px] m:shrink-0 m:text-gray-500" />
+      <Icon name={open ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} className="m:w-4 m:h-4 m:shrink-0" />
     </button>
     {open && <>
       <div className="m:fixed m:inset-0 m:z-10" onClick={() => { setOpen(false) }} />
       <ul role="menu" aria-label={t('export choice', { name })} onKeyDown={onMenuKey}
-        className="m:absolute m:left-0 m:right-0 m:top-9 m:z-20 m:rounded-md m:border m:border-gray-200 m:bg-white m:py-1 m:shadow-lg">
-        {option(ALL, 'select_all', t('export all'))}
+        className="m:absolute m:left-3 m:right-3 m:top-9 m:z-20 m:rounded-md m:border m:border-gray-200 m:bg-white m:py-1 m:shadow-lg">
+        {option(ALL, 'view_list', t('export all'))}
         {props.templates.length > 0 && <li role="presentation" className="m:px-3 m:pt-2 m:pb-1 m:text-[11px] m:font-bold m:uppercase m:tracking-wide m:text-gray-600">
           {t('export templates for', { name })}
         </li>}
         {props.templates.map(x => option(x.Id, x.Icon ?? 'download', x.Name, props.own.includes(x) ? <OwnBadge /> : undefined))}
-        <li role="separator" className="m:my-1 m:border-t m:border-gray-200" />
-        {option(NONE, 'block', t('export none'))}
         {chosenOwn != null && <>
           <li role="separator" className="m:my-1 m:border-t m:border-gray-200" />
           <li role="presentation" className="m:px-3 m:pt-1 m:pb-1 m:text-[11px] m:font-bold m:uppercase m:tracking-wide m:text-gray-600">{chosenOwn.Name}</li>
@@ -150,7 +142,7 @@ function ExportChoice (props: ChoiceProps) {
         </>}
       </ul>
     </>}
-  </div>
+  </>
 }
 
 // The export in the tool panel. It follows the selection of the chart: a row for each type, where the user chooses what is
@@ -160,6 +152,7 @@ function ExportTool () {
   const entities = useMainStore(s => s.selectedEntities)
   const links = useMainStore(s => s.selectedLinks)
   const choices = useExportStore(s => s.choices)
+  const left = useExportStore(s => s.left)
   const done = useExportStore(s => s.done)
   const own = useExportStore(s => s.own)
   const groups = useMemo(() => exportGroups(entities, links), [entities, links])
@@ -206,14 +199,14 @@ function ExportTool () {
     </span>}
   </div>
 
-  const extras = <>
-    {footer}
+  const dialogs = <>
     {dialog != null && <ExportTemplateDialog template={dialog.template} type={dialog.type} onClose={() => { setDialog(undefined) }} />}
     {removing != null && <Modal show mode="accept" title={t('template remove title')} positiveLabel={t('template remove')}
       onPositive={() => { useExportStore.getState().removeTemplate(removing.Id); setRemoving(undefined) }} onNegative={() => { setRemoving(undefined) }}>
       <p className="m:p-4 m:text-[14px]">{t('template remove text', { name: removing.Name })}</p>
     </Modal>}
   </>
+  const extras = <>{footer}{dialogs}</>
 
   if (done != null) {
     return <div className="m:flex m:flex-col m:min-h-full">
@@ -256,50 +249,76 @@ function ExportTool () {
     </div>
   }
 
-  const chosen = groups.map(group => ({ group, ...choiceOf(group, choices) }))
-  const included = chosen.filter(x => x.choice !== NONE)
+  const chosen = groups.map(group => ({ group, ...choiceOf(group, { choices, left }) }))
+  const included = chosen.filter(x => x.included)
   const count = included.reduce((sum, x) => sum + x.group.things.length, 0)
   const total = groups.reduce((sum, x) => sum + x.things.length, 0)
   const single = included.length === 1 ? fileName(typeName(included[0].group.typeId), included[0].template?.Name) : undefined
+  const leftOut = chosen.length - included.length
+
+  // A row for each type: whether it is written, and what of it, with its columns under in a quiet line
+  function row ({ group, template, choice, included }: typeof chosen[number]) {
+    const name = typeName(group.typeId)
+    const headers = templateHeaders(template ?? allTemplate(group))
+    const more = headers.length - SHOWN_COLUMNS
+    const id = 'export-include-' + group.kind + '-' + group.typeId
+    return <section key={group.kind + group.typeId} aria-label={name} className="m:relative m:flex m:flex-col m:gap-0.5 m:px-3 m:py-1.5">
+      <span className="m:flex m:min-h-7 m:items-center m:gap-2 m:text-[13px]">
+        <input id={id} type="checkbox" checked={included} aria-label={t('export include', { name })} onChange={(e) => { useExportStore.getState().include(group.typeId, e.target.checked) }}
+          className="m:h-4 m:w-4 m:shrink-0" />
+        <Icon name={typeIcon(group)} className={'m:w-[18px] m:h-[18px] m:shrink-0 ' + (included ? 'm:text-primary' : 'm:text-gray-400')} />
+        <label htmlFor={id} className={'m:flex m:min-w-0 m:items-baseline m:gap-1 m:cursor-pointer ' + (included ? '' : 'm:text-gray-500')}>
+          <span className="m:truncate">{name}</span>
+          <span className="m:shrink-0 m:text-gray-600 m:tabular-nums">· {group.things.length}</span>
+        </label>
+        {included
+          ? <ExportChoice group={group} templates={templatesFor(templates, group)} own={own} choice={choice} template={template} makes={makes}
+            onChoose={(x) => { useExportStore.getState().choose(group.typeId, x) }}
+            onNew={() => { setDialog({ type: group }) }} onEdit={(x) => { setDialog({ template: x }) }} onRemove={setRemoving} />
+          : <span className="m:ms-auto m:shrink-0 m:text-[12px] m:italic m:text-gray-500">{t('export none')}</span>}
+      </span>
+      {/* The number of the columns not shown stays in view when the names are cut */}
+      {included && <span className="m:flex m:gap-1 m:ps-[50px] m:text-[11.5px] m:text-gray-600" title={headers.join(', ')}>
+        <span className="m:truncate">{headers.slice(0, SHOWN_COLUMNS).join(', ')}</span>
+        {more > 0 && <span className="m:shrink-0">+{more}</span>}
+      </span>}
+    </section>
+  }
+
+  const things = chosen.filter(x => x.group.kind === 'entity')
+  const relations = chosen.filter(x => x.group.kind === 'link')
+  const groupLabel = 'm:px-3 m:pt-2 m:pb-0.5 m:text-[11px] m:font-bold m:uppercase m:tracking-wide m:text-gray-600'
 
   return <div className="m:flex m:flex-col m:min-h-full">
-    <span className={sectionLabel + ' m:px-3 m:pt-3 m:pb-1'}>{t('export selected')} · {total}</span>
-    {chosen.map(({ group, choice, template }) => {
-      const name = typeName(group.typeId)
-      const headers = templateHeaders(template ?? allTemplate(group))
-      return <section key={group.kind + group.typeId} aria-label={name} className="m:flex m:flex-col m:gap-1.5 m:px-3 m:py-2.5 m:border-b m:border-gray-200">
-        <span className="m:flex m:items-center m:gap-2 m:text-[13px]">
-          <Icon name={typeIcon(group)} className="m:w-[18px] m:h-[18px] m:shrink-0 m:text-primary" />
-          <span className="m:truncate">{name}</span>
-          <span className="m:ms-auto m:font-bold m:tabular-nums">{group.things.length}</span>
-        </span>
-        <ExportChoice group={group} templates={templatesFor(templates, group)} own={own} choice={choice} template={template} makes={makes}
-          onChoose={(x) => { useExportStore.getState().choose(group.typeId, x) }}
-          onNew={() => { setDialog({ type: group }) }} onEdit={(x) => { setDialog({ template: x }) }} onRemove={setRemoving} />
-        {choice !== NONE && <span className="m:flex m:flex-wrap m:gap-1" aria-label={t('export columns')}>
-          {headers.slice(0, SHOWN_COLUMNS).map((x, i) => <span key={i}
-            className="m:rounded m:border m:border-gray-200 m:bg-gray-50 m:px-1.5 m:text-[11.5px] m:text-gray-800">{x}</span>)}
-          {headers.length > SHOWN_COLUMNS && <span className="m:px-1 m:text-[11.5px] m:text-gray-600">+{headers.length - SHOWN_COLUMNS}</span>}
-        </span>}
-      </section>
-    })}
-    <div className="m:flex m:flex-col m:gap-3 m:px-3 m:py-3">
-      <span className={sectionLabel}>{t('export file')}</span>
-      {included.length === 0
-        ? <span className="m:text-[13px] m:text-gray-600">{t('export nothing chosen')}</span>
-        : <span className="m:flex m:items-start m:gap-2">
-          <Icon name={single != null ? 'description' : 'folder_zip'} className="m:w-5 m:h-5 m:shrink-0 m:text-primary" />
-          <span className="m:flex m:flex-col m:min-w-0">
-            <span className="m:text-[13px] m:font-semibold m:truncate">{single ?? zipName(DateTime.now())}</span>
-            <span className="m:text-[12px] m:text-gray-600">{t('export files', { count: included.length })}</span>
-          </span>
-        </span>}
-      <button type="button" className={primaryButton + ' m:flex m:items-center m:justify-center m:gap-2'} disabled={count === 0}
-        onClick={() => { useExportStore.getState().run(groups) }}>
-        <Icon name="download" className="m:w-[18px] m:h-[18px]" />{t('export count', { count })}
-      </button>
+    <span className={sectionLabel + ' m:px-3 m:pt-3'}>{t('export selected')} · {total}</span>
+    {things.length > 0 && <>
+      <span className={groupLabel}>{t('export entity types')}</span>
+      {things.map(row)}
+    </>}
+    {relations.length > 0 && <>
+      <span className={groupLabel + ' m:pt-3'}>{t('export link types')}</span>
+      {relations.map(row)}
+    </>}
+    {/* The file and the button stay at the bottom, so that only the types scroll */}
+    <div className="m:sticky m:bottom-0 m:mt-auto m:pt-3 m:bg-white">
+      <div className="m:flex m:flex-col m:gap-2.5 m:px-3 m:py-2.5 m:border-t m:border-gray-200 m:shadow-[0_-6px_12px_-10px_rgba(28,36,48,0.35)]">
+        {included.length === 0
+          ? <span className="m:text-[13px] m:text-gray-600">{t('export nothing chosen')}</span>
+          : <span className="m:flex m:items-start m:gap-2">
+            <Icon name={single != null ? 'description' : 'folder_zip'} className="m:w-5 m:h-5 m:shrink-0 m:text-primary" />
+            <span className="m:flex m:flex-col m:min-w-0">
+              <span className="m:text-[13px] m:font-semibold m:truncate">{single ?? zipName(DateTime.now())}</span>
+              <span className="m:text-[12px] m:text-gray-600">{t('export files', { count: included.length })}{leftOut > 0 && ' · ' + t('export left out', { count: leftOut })}</span>
+            </span>
+          </span>}
+        <button type="button" className={primaryButton + ' m:flex m:items-center m:justify-center m:gap-2'} disabled={count === 0}
+          onClick={() => { useExportStore.getState().run(groups) }}>
+          <Icon name="download" className="m:w-[18px] m:h-[18px]" />{t('export count', { count })}
+        </button>
+      </div>
+      {footer}
     </div>
-    {extras}
+    {dialogs}
   </div>
 }
 

@@ -37,7 +37,8 @@ function spyOnDownloads () {
 
 beforeEach(async () => {
   localStorage.removeItem('mla.export.choices')
-  useExportStore.setState({ choices: {}, done: undefined })
+  localStorage.removeItem('mla.export.left')
+  useExportStore.setState({ choices: {}, left: [], done: undefined })
   await initServices(config => { config.Export = { Templates: [plates] } })
   useMainStore.setState({ entities: {}, links: {}, selectedIds: [], selectedEntities: [], selectedLinks: [] })
   useMainStore.getState().addEntity(
@@ -53,7 +54,8 @@ afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
   localStorage.removeItem('mla.export.choices')
-  useExportStore.setState({ choices: {}, done: undefined })
+  localStorage.removeItem('mla.export.left')
+  useExportStore.setState({ choices: {}, left: [], done: undefined })
   useAppStore.getState().setTool(undefined)
 })
 
@@ -83,14 +85,19 @@ test('has a row for each type of the selection, and follows it', async () => {
   useMainStore.getState().setSelected(['annaperson', 'boperson'])
   render(<ExportTool />)
   const people = page.getByRole('region', { name: 'Person' })
-  await expect.element(people.getByText('2', { exact: true })).toBeInTheDocument()
+  await expect.element(people.getByText('· 2')).toBeInTheDocument()
+  await expect.element(people.getByRole('checkbox', { name: 'Include Person' })).toBeChecked()
   await expect.element(people.getByText('All data')).toBeInTheDocument()
+  await expect.element(people.getByText('Id, Person-/samordningsnummer, Kön, Förnamn, Efternamn')).toBeInTheDocument()
   await expect.element(people.getByText('+2')).toBeInTheDocument()
   await expect.element(page.getByText('person.csv')).toBeInTheDocument()
   await expect.element(page.getByRole('button', { name: 'Export 2' })).toBeEnabled()
 
   useMainStore.getState().setSelected(['annaperson', 'boperson', 'ABC123fordon', 'l1LT4'])
   await expect.element(page.getByRole('region', { name: 'Ägs/nyttjas av' })).toBeInTheDocument()
+  // The things first and then the relations, each under its heading
+  await expect.element(page.getByText('Things', { exact: true })).toBeInTheDocument()
+  await expect.element(page.getByText('Relations', { exact: true })).toBeInTheDocument()
   await expect.element(page.getByText(`mla-export-${DateTime.now().toFormat('yyyy-MM-dd')}.zip`)).toBeInTheDocument()
   await expect.element(page.getByText('3 CSV files, one per type')).toBeInTheDocument()
   await expect.element(page.getByRole('button', { name: 'Export 4' })).toBeInTheDocument()
@@ -107,10 +114,18 @@ test('writes a type with a template of the configuration, leaves a type out and 
   await page.getByRole('menuitemradio', { name: 'Registreringar' }).click()
   await expect.element(page.getByRole('region', { name: 'Bil' }).getByText('Regnr')).toBeInTheDocument()
 
-  await page.getByRole('button', { name: 'What is exported of Person' }).click()
-  await page.getByRole('menuitemradio', { name: 'Left out' }).click()
+  await page.getByRole('checkbox', { name: 'Include Person' }).click()
+  await expect.element(page.getByRole('region', { name: 'Person' }).getByText('Left out')).toBeInTheDocument()
+  expect(page.getByRole('button', { name: 'What is exported of Person' }).query()).toBeNull()
   await expect.element(page.getByText('bil-registreringar.csv')).toBeInTheDocument()
-  expect(JSON.parse(localStorage.getItem('mla.export.choices') ?? '')).toEqual({ fordon: 'plates', person: '#none' })
+  await expect.element(page.getByText('One CSV file · 1 type left out')).toBeInTheDocument()
+  expect(JSON.parse(localStorage.getItem('mla.export.choices') ?? '')).toEqual({ fordon: 'plates' })
+  expect(JSON.parse(localStorage.getItem('mla.export.left') ?? '')).toEqual(['person'])
+
+  // A type taken in again keeps what was chosen for it
+  await page.getByRole('checkbox', { name: 'Include Bil' }).click()
+  await page.getByRole('checkbox', { name: 'Include Bil' }).click()
+  await expect.element(page.getByRole('button', { name: 'What is exported of Bil' })).toHaveTextContent('Registreringar')
 
   await page.getByRole('button', { name: 'Export 1' }).click()
   expect(downloads.names()).toEqual(['bil-registreringar.csv'])

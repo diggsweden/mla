@@ -28,7 +28,8 @@ const owns: ILink = {
 function reset () {
   localStorage.removeItem('mla.export.choices')
   localStorage.removeItem('mla.export.templates')
-  useExportStore.setState({ own: [], choices: {}, done: undefined })
+  localStorage.removeItem('mla.export.left')
+  useExportStore.setState({ own: [], choices: {}, left: [], done: undefined })
 }
 
 beforeEach(async () => {
@@ -81,7 +82,7 @@ test('a new template for a type is made with the columns, their order and header
   const saved = useExportStore.getState().own[0]
   expect(saved.Entity).toEqual({ TypeId: 'fordon', Columns: [{ Value: 'fordonE2', Header: 'Regnr' }, { Value: 'fordonE1', Header: 'Bilmärke' }] })
   expect(localStorage.getItem('mla.export.templates')).not.toContain('Kind')
-  await expect.element(page.getByRole('region', { name: 'Bil' }).getByText('Regnr')).toBeInTheDocument()
+  await expect.element(page.getByRole('region', { name: 'Bil' }).getByText('Regnr, Bilmärke')).toBeInTheDocument()
 })
 
 test('a template for a relation has where it goes from and to, and the selected relations as a preview', async () => {

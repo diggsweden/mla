@@ -68,7 +68,7 @@ export function IconField (props: { icon?: string, fallback: string, onIcon: (ic
     <button type="button" aria-haspopup="true" aria-expanded={picking} onClick={() => { setPicking(!picking) }} className={field + ' m:flex m:items-center m:gap-2 m:text-left m:cursor-pointer'}>
       <Icon name={props.icon ?? props.fallback} className="m:w-[18px] m:h-[18px] m:text-primary" />
       <span className="m:flex-1">{props.icon ?? t('template no icon')}</span>
-      <Icon name={picking ? 'expand_less' : 'expand_more'} className="m:w-4 m:h-4 m:text-gray-600" />
+      <Icon name={picking ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} className="m:w-4 m:h-4 m:text-gray-600" />
     </button>
     {picking && <div className="m:absolute m:top-full m:left-0 m:z-10 m:mt-1 m:rounded-md m:border m:border-gray-300 m:bg-white m:shadow-lg">
       <IconPicker selected={props.icon} onSelect={(icon) => { props.onIcon(icon); setPicking(false) }} />

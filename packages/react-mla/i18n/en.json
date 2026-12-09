@@ -674,5 +674,8 @@
   "export preview of_other": "{{count}} of {{total}} selected",
   "export template saved where": "Saved in this browser and shown as Own for {{name}}. Save as file to share it, or to give it to the administrator.",
   "import new template": "New import template",
-  "import edit template": "Change import template"
+  "import edit template": "Change import template",
+  "export include": "Include {{name}}",
+  "export left out_one": "{{count}} type left out",
+  "export left out_other": "{{count}} types left out"
 }

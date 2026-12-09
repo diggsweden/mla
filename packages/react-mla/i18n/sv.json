@@ -674,5 +674,8 @@
   "export preview of_other": "{{count}} av {{total}} markerade",
   "export template saved where": "Sparas i den här webbläsaren och syns som Egen för {{name}}. Spara som fil för att dela den, eller ge filen till administratören.",
   "import new template": "Ny importmall",
-  "import edit template": "Ändra importmall"
+  "import edit template": "Ändra importmall",
+  "export include": "Ta med {{name}}",
+  "export left out_one": "{{count}} typ tas inte med",
+  "export left out_other": "{{count}} typer tas inte med"
 }
