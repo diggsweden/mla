@@ -941,8 +941,9 @@
         "Import": [
             {
                 "Id": "import-csv",
-                "Name": "csv import",
-                "Beskrinving": "Importerar från .csv fil",
+                "Name": "CSV-import",
+                "Description": "Importerar från en .csv-fil",
+                "Icon": "csv",
                 "TransformFunction": "global_csv_import"
             }
         ]

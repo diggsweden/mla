@@ -323,7 +323,8 @@
             {
                 "Id": "import-firewall",
                 "Name": "Brandväggslogg",
-                "Beskrinving": "importerar loggfil för windows brandvägg",
+                "Description": "Importerar en loggfil från Windows brandvägg",
+                "Icon": "security",
                 "TransformFunction": "global_firewall_import"
             }
         ]
