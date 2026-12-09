@@ -492,8 +492,8 @@
   "import file has": "The file has",
   "import check template": "Have you chosen the right template and the right file? If both are right, contact the administrator.",
   "import added to chart": "This is added to the chart",
-  "import already_one": "{{count}} is already in the chart",
-  "import already_other": "{{count}} are already in the chart",
+  "import already_one": "of which {{count}} was already there",
+  "import already_other": "of which {{count}} were already there",
   "import nothing": "There is nothing in the file to add.",
   "import skipped_one": "{{count}} row of the file cannot be read",
   "import skipped_other": "{{count}} rows of the file cannot be read",
@@ -510,7 +510,6 @@
   "import add": "Add {{count}} to the chart",
   "import add anyway": "Add anyway",
   "import adding": "Adding to the chart…",
-  "import added": "{{name}} is added",
   "import were skipped_one": "{{count}} row of the file was left out.",
   "import were skipped_other": "{{count}} rows of the file were left out.",
   "select new": "Select what is new",
@@ -523,5 +522,7 @@
   "import not yes or no": "{{name}} \"{{value}}\" is neither yes nor no",
   "import not an option": "{{name}} \"{{value}}\" is not one of the choices",
   "import unknown type": "The type {{type}} is not in the configuration",
-  "template": "Template"
+  "template": "Template",
+  "import added title": "Added to the chart",
+  "import next": "More to import"
 }

@@ -492,8 +492,8 @@
   "import file has": "Filen har",
   "import check template": "Har du valt rätt mall och rätt fil? Stämmer båda, kontakta administratören.",
   "import added to chart": "Det här läggs till i diagrammet",
-  "import already_one": "varav {{count}} redan finns",
-  "import already_other": "varav {{count}} redan finns",
+  "import already_one": "varav {{count}} fanns redan",
+  "import already_other": "varav {{count}} fanns redan",
   "import nothing": "Det finns inget i filen att lägga till.",
   "import skipped_one": "{{count}} rad i filen kan inte läsas in",
   "import skipped_other": "{{count}} rader i filen kan inte läsas in",
@@ -510,7 +510,6 @@
   "import add": "Lägg till {{count}} i diagrammet",
   "import add anyway": "Lägg till ändå",
   "import adding": "Lägger till i diagrammet…",
-  "import added": "{{name}} är tillagd",
   "import were skipped_one": "{{count}} rad i filen hoppades över.",
   "import were skipped_other": "{{count}} rader i filen hoppades över.",
   "select new": "Markera det nya",
@@ -523,5 +522,7 @@
   "import not yes or no": "{{name}} \"{{value}}\" är varken ja eller nej",
   "import not an option": "{{name}} \"{{value}}\" är inget av valen",
   "import unknown type": "Typen {{type}} finns inte i konfigurationen",
-  "template": "Mall"
+  "template": "Mall",
+  "import added title": "Tillagt i diagrammet",
+  "import next": "Mer att importera"
 }

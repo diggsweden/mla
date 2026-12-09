@@ -18,14 +18,20 @@ const MANY = 5000
 const SHOWN = 3
 
 const link = 'm:text-[12px] m:font-semibold m:text-blue-700 m:hover:underline m:cursor-pointer'
+const wideButton = 'm:w-full m:h-[34px] m:flex m:items-center m:justify-center m:gap-2 m:rounded-md m:border m:border-gray-300 m:bg-white m:text-[13px] m:font-semibold m:text-gray-900 m:hover:bg-gray-50 m:cursor-pointer'
 
+// The types as a small table, the name to the left and the number to the right, as the names of the configuration are
+// in the singular and cannot be put after a number
 function SummaryList (props: { rows: SummaryRow[] }) {
   const { t } = useTranslation()
-  return <ul className="m:flex m:flex-col m:gap-1">
+  return <ul className="m:flex m:flex-col m:divide-y m:divide-gray-100 m:rounded-md m:border m:border-gray-200 m:bg-white">
     {props.rows.map(r => (
-      <li key={r.kind + r.typeId} className="m:flex m:items-baseline m:gap-2 m:text-[13px]">
-        <span className="m:min-w-[52px] m:text-right m:font-bold m:tabular-nums">{r.count.toLocaleString()}</span>
-        <span>{r.name}{r.existing > 0 && <span className="m:text-gray-600">{', ' + t('import already', { count: r.existing })}</span>}</span>
+      <li key={r.kind + r.typeId} className="m:flex m:items-center m:gap-3 m:px-3 m:py-2 m:text-[13px]">
+        <span className="m:flex m:flex-col m:min-w-0 m:flex-1">
+          <span className="m:truncate">{r.name}</span>
+          {r.existing > 0 && <span className="m:text-[12px] m:text-gray-600">{t('import already', { count: r.existing })}</span>}
+        </span>
+        <span className="m:font-semibold m:tabular-nums">{r.count.toLocaleString()}</span>
       </li>
     ))}
   </ul>
@@ -131,19 +137,40 @@ function TemplateImportTool () {
   const fileInput = <input ref={input} type="file" accept=".csv,.txt,text/csv" className="m:hidden" aria-label={t('choose file')}
     onChange={(e) => { read(e.target.files); e.target.value = '' }} />
 
-  // After the import
+  // After the import: what was added in a card, then what to do with it, and last what to do next
   if (done != null && template != null) {
-    return <div className="m:flex m:flex-col m:gap-3 m:px-3 m:py-3">
+    return <div className="m:flex m:flex-col m:gap-4 m:px-3 m:py-3">
       {fileInput}
-      <span role="status" className="m:flex m:items-center m:gap-2 m:text-[14px] m:font-semibold"><Icon name="check_circle" className="m:w-5 m:h-5 m:text-green-700" />{t('import added', { name: done.file })}</span>
-      <SummaryList rows={done.summary.rows} />
-      {done.skipped > 0 && <span className="m:text-[12.5px] m:text-gray-700">{t('import were skipped', { count: done.skipped })}</span>}
-      <button type="button" className={secondaryButton + ' m:self-start m:flex m:items-center m:gap-1.5'} onClick={() => { setSelected(done.ids) }}>
-        <Icon name="select_all" className="m:w-4 m:h-4" />{t('select new')}
-      </button>
-      <span className="m:text-[12px] m:text-gray-600">{t('import undo hint')}</span>
-      <button type="button" className={secondaryButton + ' m:self-start'} onClick={() => { again() }}>{t('import another file', { name: template.Name })}</button>
-      <button type="button" className={link + ' m:self-start'} onClick={() => { again(); chooseTemplate(undefined) }}>{t('import other template')}</button>
+      <div role="status" className="m:flex m:flex-col m:gap-2.5 m:rounded-lg m:border m:border-green-200 m:bg-green-50 m:p-3">
+        <span className="m:flex m:items-start m:gap-2">
+          <Icon name="check_circle" className="m:w-5 m:h-5 m:shrink-0 m:text-green-700" />
+          <span className="m:flex m:flex-col m:min-w-0">
+            <span className="m:text-[14px] m:font-semibold m:leading-5">{t('import added title')}</span>
+            <span className="m:text-[12px] m:text-gray-700 m:truncate" title={done.file}>{done.file}</span>
+          </span>
+        </span>
+        <SummaryList rows={done.summary.rows} />
+        {done.skipped > 0 && <span className="m:flex m:items-center m:gap-1.5 m:text-[12px] m:text-gray-700">
+          <Icon name="warning" className="m:w-3.5 m:h-3.5 m:text-orange-700" />{t('import were skipped', { count: done.skipped })}
+        </span>}
+      </div>
+
+      <div className="m:flex m:flex-col m:gap-2">
+        <button type="button" className={wideButton} onClick={() => { setSelected(done.ids) }}>
+          <Icon name="select_all" className="m:w-4 m:h-4 m:text-primary" />{t('select new')}
+        </button>
+        <span className="m:flex m:items-start m:gap-1.5 m:text-[12px] m:text-gray-600">
+          <Icon name="undo" className="m:w-3.5 m:h-3.5 m:mt-px m:shrink-0" />{t('import undo hint')}
+        </span>
+      </div>
+
+      <div className="m:flex m:flex-col m:gap-2 m:border-t m:border-gray-200 m:pt-3">
+        <span className={sectionLabel}>{t('import next')}</span>
+        <button type="button" className={wideButton} onClick={() => { again() }}>
+          <Icon name="upload_file" className="m:w-4 m:h-4 m:text-primary" />{t('import another file', { name: template.Name })}
+        </button>
+        <button type="button" className={link + ' m:self-center'} onClick={() => { again(); chooseTemplate(undefined) }}>{t('import other template')}</button>
+      </div>
     </div>
   }
 

@@ -48,7 +48,8 @@ test('a file is read with the template, the question answered, and everything ad
 
   await expect.element(page.getByText('1 row of the file cannot be read')).toBeInTheDocument()
   await page.getByRole('button', { name: 'Add 2 to the chart' }).click()
-  await expect.element(page.getByText('people.csv is added')).toBeInTheDocument()
+  await expect.element(page.getByText('Added to the chart')).toBeInTheDocument()
+  await expect.element(page.getByText('people.csv')).toBeInTheDocument()
 
   const anna = useMainStore.getState().entities['import-1person']
   expect(anna).toBeDefined()
