@@ -56,7 +56,7 @@ test('a template is changed in the guide, filled in, and keeps its place', async
 
   await page.getByRole('button', { name: 'More for Mine' }).click()
   await page.getByRole('menuitem', { name: 'Change template…' }).click()
-  await expect.element(page.getByRole('heading', { name: 'Change template' })).toBeInTheDocument()
+  await expect.element(page.getByRole('heading', { name: 'Change import template' })).toBeInTheDocument()
   await page.getByLabelText('Choose file').last().upload(new File(['Pnr,Name\n1,Anna\n'], 'people.csv'))
   // The format of the template is kept, and not guessed from the file
   await expect.element(page.getByLabelText('Delimiter')).toHaveValue(';')
@@ -81,7 +81,7 @@ test('a file that does not fit a template of this browser offers to change the t
   useImportStore.getState().setFile('other.csv', 10, 'Personnummer;Name\n1;Anna\n')
 
   await page.getByRole('button', { name: 'Change the template' }).click()
-  await expect.element(page.getByRole('heading', { name: 'Change template' })).toBeInTheDocument()
+  await expect.element(page.getByRole('heading', { name: 'Change import template' })).toBeInTheDocument()
   await expect.element(page.getByRole('dialog').getByText('other.csv')).toBeInTheDocument()
 })
 
@@ -93,6 +93,8 @@ test('a template is read from a file, when this version of MLA can read it with 
   await expect.element(page.getByText('The template is of version 2, which this version of MLA cannot read.')).toBeInTheDocument()
   await input.upload(new File([JSON.stringify({ ...mine, Entity: { ...mine.Entity, TypeId: 'ship' } })], 'ship.json'))
   await expect.element(page.getByText('Mine uses types that are not in the configuration: ship.')).toBeInTheDocument()
+  await input.upload(new File([JSON.stringify({ ...mine, Entity: { ...mine.Entity, Properties: { ...mine.Entity?.Properties, wings: 'W' } } })], 'wings.json'))
+  await expect.element(page.getByText('Mine uses properties that are not in the configuration: wings.')).toBeInTheDocument()
 
   await input.upload(new File([JSON.stringify({ ...mine, Id: 'config' })], 'mine.json'))
   await expect.element(page.getByRole('radio', { name: /Mine/ })).toHaveAttribute('aria-checked', 'true')

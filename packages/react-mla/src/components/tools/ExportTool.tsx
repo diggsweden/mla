@@ -113,7 +113,7 @@ function ExportChoice (props: ChoiceProps) {
   const shown = props.choice === NONE
     ? { icon: 'block', label: t('export none') }
     : props.template != null
-      ? { icon: props.template.Icon ?? 'description', label: props.template.Name }
+      ? { icon: props.template.Icon ?? 'download', label: props.template.Name }
       : { icon: 'select_all', label: t('export all') }
 
   return <div className="m:relative">
@@ -134,7 +134,7 @@ function ExportChoice (props: ChoiceProps) {
         {props.templates.length > 0 && <li role="presentation" className="m:px-3 m:pt-2 m:pb-1 m:text-[11px] m:font-bold m:uppercase m:tracking-wide m:text-gray-600">
           {t('export templates for', { name })}
         </li>}
-        {props.templates.map(x => option(x.Id, x.Icon ?? 'description', x.Name, props.own.includes(x) ? <OwnBadge /> : undefined))}
+        {props.templates.map(x => option(x.Id, x.Icon ?? 'download', x.Name, props.own.includes(x) ? <OwnBadge /> : undefined))}
         <li role="separator" className="m:my-1 m:border-t m:border-gray-200" />
         {option(NONE, 'block', t('export none'))}
         {chosenOwn != null && <>

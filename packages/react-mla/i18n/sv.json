@@ -672,5 +672,7 @@
   "export preview none": "inget av {{name}} är markerat",
   "export preview of_one": "{{count}} av {{total}} markerade",
   "export preview of_other": "{{count}} av {{total}} markerade",
-  "export template saved where": "Sparas i webbläsaren och syns som Egen för {{name}}"
+  "export template saved where": "Sparas i den här webbläsaren och syns som Egen för {{name}}. Spara som fil för att dela den, eller ge filen till administratören.",
+  "import new template": "Ny importmall",
+  "import edit template": "Ändra importmall"
 }

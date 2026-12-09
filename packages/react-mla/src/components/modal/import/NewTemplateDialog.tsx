@@ -101,7 +101,7 @@ export default function NewTemplateDialog (props: Props) {
   const steps = [t('template step file'), t('template step map'), t('template step try')]
   const notes = [t('template note file'), t('template note map'), '']
 
-  return <Modal show title={editing ? t('edit template') : t('new template')} mode="save" wide fitScreen className="m:max-w-[1120px]" onNegative={close} onEscape={close}>
+  return <Modal show title={editing ? t('import edit template') : t('import new template')} mode="save" wide fitScreen className="m:max-w-[1120px]" onNegative={close} onEscape={close}>
     <ol className="m:flex m:gap-1 m:px-6 m:py-3 m:border-b m:border-gray-200">
       {steps.map((name, i) => (
         <li key={name} aria-current={i === step ? 'step' : undefined}
@@ -145,7 +145,7 @@ export default function NewTemplateDialog (props: Props) {
       {asking && <div className="m:absolute m:inset-0 m:flex m:items-center m:justify-center m:bg-white/70">
         <div role="alertdialog" aria-modal="true" aria-labelledby="template-close-title" aria-describedby="template-close-text"
           className="m:flex m:flex-col m:gap-3 m:w-[480px] m:max-w-full m:rounded-md m:border m:border-gray-200 m:bg-white m:p-5 m:shadow-xl">
-          <span id="template-close-title" className="m:text-[16px] m:font-semibold">{t('template close title', { name: editing ? t('edit template') : t('new template') })}</span>
+          <span id="template-close-title" className="m:text-[16px] m:font-semibold">{t('template close title', { name: editing ? t('import edit template') : t('import new template') })}</span>
           <span id="template-close-text" className="m:text-[13px] m:text-gray-700">{t('template close text')}</span>
           <span className="m:flex m:justify-end m:gap-2">
             <button type="button" className={plain} onClick={props.onClose}>{t('template close anyway')}</button>

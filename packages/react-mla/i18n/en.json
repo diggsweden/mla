@@ -672,5 +672,7 @@
   "export preview none": "nothing of {{name}} is selected",
   "export preview of_one": "{{count}} of {{total}} selected",
   "export preview of_other": "{{count}} of {{total}} selected",
-  "export template saved where": "Kept in this browser and shown as Own for {{name}}"
+  "export template saved where": "Saved in this browser and shown as Own for {{name}}. Save as file to share it, or to give it to the administrator.",
+  "import new template": "New import template",
+  "import edit template": "Change import template"
 }

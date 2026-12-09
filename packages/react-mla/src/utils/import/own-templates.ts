@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 
 import { t } from 'i18next'
-import type { IImportEntity, IImportTemplate } from '../../interfaces/configuration'
+import type { IImportEntity, IImportTemplate, IPropertyConfiguration } from '../../interfaces/configuration'
 import configService from '../../services/configurationService'
 
 // The templates made in this browser, kept in the same form as the templates of the configuration
@@ -88,6 +88,21 @@ export function checkTemplate (text: string): { template: IImportTemplate } | { 
   ]
   if (unknown.length > 0) {
     return { reason: t('template file unknown types', { name: template.Name, types: unknown.join(', ') }) }
+  }
+
+  // The properties it fills in, and those an entity is known by, are those of its type
+  const missing = (properties: string[], config: { Properties: IPropertyConfiguration[] } | undefined) =>
+    properties.filter(x => !(config?.Properties.some(p => p.TypeId === x) ?? false))
+  const ofEntity = (e: IImportEntity | undefined) => e == null ? [] : missing([...e.Id, ...Object.keys(e.Properties)], configService.getEntityConfiguration(e.TypeId))
+  const properties = [...new Set([
+    ...ofEntity(template.Entity),
+    ...ofEntity(template.Link?.From),
+    ...ofEntity(template.Link?.To),
+    ...(template.Link != null ? missing(Object.keys(template.Link.Properties), configService.getLinkConfiguration(template.Link.TypeId)) : []),
+    ...(template.Event != null ? missing(Object.keys(template.Event.Properties), configService.getEventConfiguration(template.Event.TypeId)) : [])
+  ])]
+  if (properties.length > 0) {
+    return { reason: t('template file unknown properties', { name: template.Name, properties: properties.join(', ') }) }
   }
   return { template }
 }

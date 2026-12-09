@@ -107,10 +107,10 @@ export default function ExportTemplateDialog (props: Props) {
             <label htmlFor="export-template-name" className={fieldLabel}>{t('template name')}<span aria-hidden="true" className="m:ml-0.5 m:font-bold m:text-red-700">*</span></label>
             <input id="export-template-name" type="text" aria-required="true" className={field} value={draft.name} onChange={(e) => { change({ name: e.target.value }) }} />
           </div>
-          <IconField icon={draft.icon} fallback="description" onIcon={(icon) => { change({ icon }) }} />
+          <IconField icon={draft.icon} fallback="download" onIcon={(icon) => { change({ icon }) }} />
           <div className="m:flex m:flex-col m:gap-1">
             <label htmlFor="export-template-description" className={fieldLabel}>{t('template description')}</label>
-            <input id="export-template-description" type="text" className={field} value={draft.description} onChange={(e) => { change({ description: e.target.value }) }} />
+            <textarea id="export-template-description" rows={2} className={field + ' m:h-auto m:py-1.5'} value={draft.description} onChange={(e) => { change({ description: e.target.value }) }} />
           </div>
         </div>
 
