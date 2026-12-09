@@ -182,11 +182,11 @@ test('the import has New template, and own templates, unless the configuration l
   useImportStore.getState().saveTemplate({ Id: 'own', Name: 'Mine', Description: 'Made here', Version: 1, Format: { Type: 'csv', Delimiter: ';', Encoding: 'utf-8', Header: true, Decimal: ',', Date: 'yyyy-MM-dd' }, Event: { TypeId: 'payment', Date: 'Date', Properties: {} } })
   const { unmount } = render(<TemplateImportTool />)
   await expect.element(page.getByRole('radio', { name: /Mine/ }).getByText('Own', { exact: true })).toBeInTheDocument()
-  await expect.element(page.getByRole('button', { name: 'New template…' })).toBeInTheDocument()
+  await expect.element(page.getByRole('button', { name: 'New template' })).toBeInTheDocument()
   unmount()
 
   await setup(config => { config.Menu = { Archive: { ImportTemplates: false } } })
   render(<TemplateImportTool />)
   await expect.element(page.getByRole('radio', { name: /Mine/ })).toBeInTheDocument()
-  expect(page.getByRole('button', { name: 'New template…' }).query()).toBeNull()
+  expect(page.getByRole('button', { name: 'New template' }).query()).toBeNull()
 })

@@ -82,17 +82,19 @@ function TemplateImportTool () {
     read(e.dataTransfer.files)
   }
 
-  const newTemplate = makes && <>
-    <button type="button" className={link + ' m:flex m:items-center m:gap-1 m:self-start'} onClick={() => { setMaking(true) }}>
-      <Icon name="add" className="m:w-4 m:h-4" />{t('new template')}…
+  // Quiet links at the bottom, so that no one thinks a template has to be made to import
+  const templateActions = makes && <div className="m:flex m:items-center m:gap-4 m:px-3 m:py-2.5 m:border-t m:border-gray-200">
+    <span className="m:text-[12px] m:font-semibold m:text-gray-600">{t('templates')}</span>
+    <button type="button" className="m:inline-flex m:items-center m:gap-1 m:text-[12.5px] m:font-medium m:text-blue-800 m:hover:underline m:cursor-pointer" onClick={() => { setMaking(true) }}>
+      <Icon name="add" className="m:w-4 m:h-4" />{t('new template')}
     </button>
     {making && <NewTemplateDialog onClose={() => { setMaking(false) }} />}
-  </>
+  </div>
 
   if (templates.length === 0) {
-    return <div className="m:flex m:flex-col m:gap-2 m:px-3 m:py-3">
-      <p className="m:text-[13px] m:text-gray-600">{t('import no templates')}</p>
-      {newTemplate}
+    return <div className="m:flex m:flex-col">
+      <p className="m:px-3 m:py-3 m:text-[13px] m:text-gray-600">{t('import no templates')}</p>
+      {templateActions}
     </div>
   }
 
@@ -144,7 +146,7 @@ function TemplateImportTool () {
       <div role="radiogroup" aria-label={t('import what')} className="m:flex m:flex-col">
         {templates.map(x => (
           <button key={x.Id} type="button" role="radio" aria-checked={template?.Id === x.Id} onClick={() => { chooseTemplate(x) }}
-            className={'m:flex m:items-start m:gap-2.5 m:px-3 m:py-2.5 m:border-b m:border-gray-100 m:text-left m:cursor-pointer ' + (template?.Id === x.Id ? 'm:bg-blue-50' : 'm:hover:bg-gray-50')}>
+            className={'m:flex m:items-start m:gap-2.5 m:px-3 m:py-2.5 m:border-b m:last:border-b-0 m:border-gray-100 m:text-left m:cursor-pointer ' + (template?.Id === x.Id ? 'm:bg-blue-50' : 'm:hover:bg-gray-50')}>
             <span className={'m:mt-0.5 m:w-4 m:h-4 m:shrink-0 m:rounded-full m:border-gray-500 ' + (template?.Id === x.Id ? 'm:border-[5px] m:border-blue-600' : 'm:border-[1.5px]')} />
             <Icon name={x.Icon ?? 'upload_file'} className="m:w-[18px] m:h-[18px] m:shrink-0 m:text-primary" />
             <span className="m:flex m:flex-col m:gap-0.5 m:min-w-0">
@@ -156,8 +158,7 @@ function TemplateImportTool () {
           </button>
         ))}
       </div>
-      {newTemplate && <div className="m:flex m:px-3 m:pt-2">{newTemplate}</div>}
-      {template != null && <div className="m:flex m:flex-col m:gap-2 m:px-3 m:py-3">
+      {template != null && <div className="m:flex m:flex-col m:gap-2 m:px-3 m:py-3 m:border-t m:border-gray-100">
         <span className={sectionLabel}>{t('choose file')}</span>
         {reading == null
           ? <div onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => { setOver(false) }} onDrop={onDrop}
@@ -174,6 +175,7 @@ function TemplateImportTool () {
         {error && <span role="alert" className="m:text-[12px] m:text-red-800">{error}</span>}
         <span className="m:text-[12px] m:text-gray-600">{t('import reads columns', { name: template.Name, columns: templateColumns(template).join(', ') })}</span>
       </div>}
+      {templateActions}
     </div>
   }
 

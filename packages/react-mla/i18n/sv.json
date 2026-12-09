@@ -611,5 +611,6 @@
   "template no link types": "Ingen relationstyp får gå mellan {{from}} och {{to}}.",
   "template sides swapped": "Sidorna har bytt plats, eftersom {{link}} går från {{from}} till {{to}}.",
   "template valid from": "Gäller från",
-  "template valid to": "Gäller till"
+  "template valid to": "Gäller till",
+  "templates": "Mallar"
 }

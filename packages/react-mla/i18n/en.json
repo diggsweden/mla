@@ -611,5 +611,6 @@
   "template no link types": "No relation type may go between {{from}} and {{to}}.",
   "template sides swapped": "The sides have changed places, as {{link}} goes from {{from}} to {{to}}.",
   "template valid from": "Valid from",
-  "template valid to": "Valid to"
+  "template valid to": "Valid to",
+  "templates": "Templates"
 }
