@@ -2,9 +2,10 @@
 //
 // SPDX-License-Identifier: EUPL-1.2
 
-import type { IEventConfiguration, IImportFormat, IImportTemplate, ImportSource } from '../../../interfaces/configuration'
+import type { IEventConfiguration, IImportEntity, IImportFormat, IImportLink, IImportTemplate, ILinkConfiguration, ImportSource } from '../../../interfaces/configuration'
 import configService from '../../../services/configurationService'
-import type { ImportFile } from '../../../utils/import/read'
+import { type ImportFile, templateColumns } from '../../../utils/import/read'
+import { compareWildcard } from '../../../utils/utils'
 
 export type RowKind = 'Entity' | 'Event' | 'Link'
 
@@ -21,16 +22,25 @@ export interface Draft {
   sample?: SampleFile
   format: IImportFormat
   kind?: RowKind
-  event: { TypeId: string, Date?: ImportSource, Properties: Record<string, ImportSource> }
+  entity: IImportEntity
+  link: DraftLink
+  event: DraftEvent
   name: string
   icon?: string
   description: string
 }
 
+export interface DraftEvent { TypeId: string, Date?: ImportSource, Properties: Record<string, ImportSource> }
+export type DraftLink = IImportLink
+
+export const emptyEntity = (): IImportEntity => ({ TypeId: '', Id: [], Properties: {} })
+
 export function newDraft (id: string): Draft {
   return {
     id,
     format: { Type: 'csv', Delimiter: ';', Encoding: 'utf-8', Header: true, Decimal: ',', Date: 'yyyy-MM-dd HH:mm' },
+    entity: emptyEntity(),
+    link: { TypeId: '', Properties: {}, From: emptyEntity(), To: emptyEntity() },
     event: { TypeId: '', Properties: {} },
     name: '',
     description: ''
@@ -48,6 +58,12 @@ export function draftTemplate (draft: Draft): IImportTemplate {
   }
   if (draft.icon) {
     template.Icon = draft.icon
+  }
+  if (draft.kind === 'Entity') {
+    template.Entity = draft.entity
+  }
+  if (draft.kind === 'Link') {
+    template.Link = draft.link
   }
   if (draft.kind === 'Event') {
     template.Event = { TypeId: draft.event.TypeId, Date: draft.event.Date ?? '', Properties: draft.event.Properties }
@@ -87,8 +103,46 @@ export function eventReady (draft: Draft, file: ImportFile): boolean {
   return config.Generate.length === 0 || generated(config, props).some(g => g.active)
 }
 
+// Whether a thing can be read from every row: a type, at least one property that makes the id, and the required properties
+export function entityReady (entity: IImportEntity, file: ImportFile): boolean {
+  const config = configService.getEntityConfiguration(entity.TypeId)
+  if (config == null || entity.Id.length === 0) return false
+  if (entity.Id.some(id => entity.Properties[id] == null)) return false
+  if (config.Properties.some(p => p.Required === true && !sourceReady(entity.Properties[p.TypeId], file))) return false
+  return Object.values(entity.Properties).every(s => sourceReady(s, file))
+}
+
+// How a link type may go between two entity types: as it is, the other way, or not at all
+export function linkWay (type: ILinkConfiguration, from: string, to: string): 'same' | 'reversed' | undefined {
+  if (type.AllowedRelations.some(r => compareWildcard(r.FromEntityTypeId, from) && compareWildcard(r.ToEntityTypeId, to))) return 'same'
+  if (type.AllowedRelations.some(r => compareWildcard(r.FromEntityTypeId, to) && compareWildcard(r.ToEntityTypeId, from))) return 'reversed'
+  return undefined
+}
+
+export function linkReady (link: DraftLink, file: ImportFile): boolean {
+  const config = configService.getLinkConfiguration(link.TypeId)
+  if (config == null || !entityReady(link.From, file) || !entityReady(link.To, file)) return false
+  if (linkWay(config, link.From.TypeId, link.To.TypeId) !== 'same') return false
+  if (config.Properties.some(p => p.Required === true && !sourceReady(link.Properties[p.TypeId], file))) return false
+  return [...Object.values(link.Properties), ...[link.DateFrom, link.DateTo].filter(s => s != null)].every(s => sourceReady(s, file))
+}
+
+export function draftReady (draft: Draft, file: ImportFile): boolean {
+  switch (draft.kind) {
+    case 'Entity': return entityReady(draft.entity, file)
+    case 'Link': return linkReady(draft.link, file)
+    case 'Event': return eventReady(draft, file)
+    default: return false
+  }
+}
+
 // The columns that no part of the template reads
 export function unusedColumns (draft: Draft, file: ImportFile): string[] {
-  const used = new Set([draft.event.Date, ...Object.values(draft.event.Properties)].filter((s): s is string => typeof s === 'string'))
+  const used = new Set(templateColumns(draftTemplate(draft)))
   return file.columns.filter(c => !used.has(c))
+}
+
+// The column with the same name as a property, as the maker most often has named it so
+export function sameName (name: string, file: ImportFile): string | undefined {
+  return file.columns.find(c => c.trim().toLowerCase() === name.trim().toLowerCase())
 }

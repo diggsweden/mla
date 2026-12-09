@@ -12,98 +12,8 @@ import type { ImportFile } from '../../../utils/import/read'
 import Icon from '../../common/Icon'
 import { sectionLabel } from '../../tools/ToolParts'
 import { field, fieldLabel } from './FileStep'
-import { type Draft, type RowKind, generated, unusedColumns } from './template-draft'
-
-// The column with the same name as a property, as the maker most often has named it so
-function sameName (name: string, file: ImportFile): string | undefined {
-  return file.columns.find(c => c.trim().toLowerCase() === name.trim().toLowerCase())
-}
-
-function encode (source: ImportSource | undefined): string {
-  if (source == null) return ''
-  if (typeof source === 'string') return 'column:' + source
-  return 'Value' in source ? '#value' : '#ask'
-}
-
-function decode (value: string, current: ImportSource | undefined): ImportSource | undefined {
-  if (value.startsWith('column:')) return value.substring('column:'.length)
-  if (value === '#value') return typeof current === 'object' && 'Value' in current ? current : { Value: '' }
-  if (value === '#ask') return typeof current === 'object' && 'Ask' in current ? current : { Ask: '', Help: '' }
-  return undefined
-}
-
-interface SourceProps {
-  id: string
-  label: string
-  required?: boolean
-  source: ImportSource | undefined
-  file: ImportFile
-  onChange: (source: ImportSource | undefined) => void
-}
-
-// Where a property is read from: a column of the file, shown with its value on the first row, or a value, a question or nothing
-export function SourceRow (props: SourceProps) {
-  const { t } = useTranslation()
-  const { source, file } = props
-  const first = file.records[0]?.cells ?? []
-
-  return <>
-    <label htmlFor={props.id} className="m:text-[13px] m:font-medium m:truncate">
-      {props.label}{props.required && <span aria-hidden="true" className="m:ml-0.5 m:font-bold m:text-red-700">*</span>}
-    </label>
-    <select id={props.id} aria-required={props.required} className={field} value={encode(source)} onChange={(e) => { props.onChange(decode(e.target.value, source)) }}>
-      <optgroup label={t('template columns in file')}>
-        {file.columns.map((c, i) => <option key={c} value={'column:' + c}>{c}{first[i] ? ' · ' + first[i] : ''}</option>)}
-      </optgroup>
-      <optgroup label={t('template other')}>
-        <option value="#value">{t('template fixed value')}…</option>
-        <option value="#ask">{t('template ask user')}</option>
-        <option value="">{t('template not in file')}</option>
-      </optgroup>
-    </select>
-    {typeof source === 'object' && 'Value' in source && <div className="m:col-start-2 m:flex m:flex-col m:gap-1">
-      <label className={fieldLabel} htmlFor={props.id + '-value'}>{t('value')}</label>
-      <input id={props.id + '-value'} type="text" className={field} value={source.Value} onChange={(e) => { props.onChange({ Value: e.target.value }) }} />
-    </div>}
-    {typeof source === 'object' && 'Ask' in source && <div className="m:col-start-2 m:flex m:flex-col m:gap-1.5 m:rounded-md m:bg-blue-50 m:border m:border-blue-200 m:px-3 m:py-2">
-      <label className={fieldLabel} htmlFor={props.id + '-ask'}>{t('template question')}</label>
-      <input id={props.id + '-ask'} type="text" className={field} value={source.Ask} onChange={(e) => { props.onChange({ ...source, Ask: e.target.value }) }} />
-      <label className={fieldLabel} htmlFor={props.id + '-help'}>{t('template question help')}</label>
-      <input id={props.id + '-help'} type="text" className={field} value={source.Help ?? ''} onChange={(e) => { props.onChange({ ...source, Help: e.target.value }) }} />
-      <span className="m:text-[12px] m:text-gray-600">{t('template asked once')}</span>
-    </div>}
-  </>
-}
-
-const kinds: Array<{ kind: RowKind, icon: string }> = [
-  { kind: 'Entity', icon: 'category' },
-  { kind: 'Event', icon: 'schedule' },
-  { kind: 'Link', icon: 'trending_flat' }
-]
-
-// The kinds of rows that the guide can make templates for
-const made: RowKind[] = ['Event']
-
-export function KindChoice (props: { kind?: RowKind, onKind: (kind: RowKind) => void }) {
-  const { t } = useTranslation()
-  return <div className="m:flex m:flex-col m:gap-1.5">
-    <span className={sectionLabel}>{t('template what is a row')}</span>
-    <div role="radiogroup" aria-label={t('template what is a row')} className="m:grid m:grid-cols-3 m:gap-3">
-      {kinds.map(k => {
-        const on = props.kind === k.kind
-        const enabled = made.includes(k.kind)
-        return <button key={k.kind} type="button" role="radio" aria-checked={on} disabled={!enabled} onClick={() => { props.onKind(k.kind) }}
-          className={'m:flex m:items-center m:gap-2.5 m:rounded-lg m:px-3 m:py-2.5 m:text-left ' + (on ? 'm:border-2 m:border-primary m:bg-blue-50' : 'm:border m:border-gray-300 m:bg-white') + (enabled ? ' m:cursor-pointer m:hover:border-primary' : ' m:opacity-50 m:cursor-default')}>
-          <Icon name={k.icon} className="m:w-5 m:h-5 m:shrink-0 m:text-primary" />
-          <span className="m:flex m:flex-col">
-            <span className="m:text-[13px] m:font-semibold">{t('template kind ' + k.kind)}</span>
-            <span className="m:text-[12px] m:text-gray-600">{t('template kind ' + k.kind + ' info')}</span>
-          </span>
-        </button>
-      })}
-    </div>
-  </div>
-}
+import { SourceRow, Unused } from './MapParts'
+import { type Draft, generated, sameName, unusedColumns } from './template-draft'
 
 // The entity types at one end of the generated links, and the properties of the event they are found by
 function side (targets: IEventTarget[], config: IEventConfiguration): { icon: string, text: string, by: string } {
@@ -158,7 +68,6 @@ export default function EventStep (props: Props) {
   }
 
   const list = new Intl.ListFormat(i18n.language, { type: 'conjunction' })
-  const unused = unusedColumns(draft, file)
 
   return <div className="m:flex m:flex-col m:gap-4">
     <div className="m:flex m:flex-col m:gap-1 m:max-w-80">
@@ -203,10 +112,7 @@ export default function EventStep (props: Props) {
           {!generated(config, event.Properties).some(g => g.active) && <span role="alert" className="m:text-[12px] m:font-semibold m:text-red-800">{t('template nothing generated')}</span>}
         </div>}
 
-        {unused.length > 0 && <div className="m:flex m:flex-col m:gap-1">
-          <span className={sectionLabel}>{t('template unused')}</span>
-          <span className="m:text-[13px] m:text-gray-700">{unused.join(', ')}</span>
-        </div>}
+        <Unused columns={unusedColumns(draft, file)} />
       </div>
     </div>}
   </div>

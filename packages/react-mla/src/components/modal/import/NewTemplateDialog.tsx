@@ -13,10 +13,13 @@ import { readCsvFile } from '../../../utils/import/read'
 import { generateUUID } from '../../../utils/utils'
 import Icon from '../../common/Icon'
 import Modal from '../../common/Modal'
-import EventStep, { KindChoice } from './EventStep'
+import EntityStep from './EntityStep'
+import EventStep from './EventStep'
+import LinkStep from './LinkStep'
+import { KindChoice } from './MapParts'
 import FileStep from './FileStep'
 import TrialStep from './TrialStep'
-import { type Draft, draftTemplate, eventReady, newDraft } from './template-draft'
+import { type Draft, draftReady, draftTemplate, newDraft } from './template-draft'
 
 const main = 'm:h-8 m:min-w-20 m:whitespace-nowrap m:px-4 m:rounded-sm m:bg-primary m:text-white m:text-[14px] m:font-medium m:cursor-pointer m:enabled:hover:brightness-110 m:disabled:opacity-50 m:disabled:cursor-default'
 const plain = 'm:h-8 m:min-w-20 m:whitespace-nowrap m:px-4 m:rounded-sm m:bg-gray-200 m:text-gray-900 m:text-[14px] m:font-medium m:cursor-pointer m:hover:bg-gray-300'
@@ -64,7 +67,7 @@ export default function NewTemplateDialog (props: Props) {
 
   const ready = [
     file != null && file.records.length > 0 && problem == null,
-    file != null && draft.kind === 'Event' && eventReady(draft, file),
+    file != null && draftReady(draft, file),
     draft.name.trim() !== ''
   ]
 
@@ -85,7 +88,7 @@ export default function NewTemplateDialog (props: Props) {
   const steps = [t('template step file'), t('template step map'), t('template step try')]
   const notes = [t('template note file'), t('template note map'), '']
 
-  return <Modal show title={t('new template')} mode="save" wide fitScreen className="m:max-w-[1000px]" onNegative={close} onEscape={close}>
+  return <Modal show title={t('new template')} mode="save" wide fitScreen className="m:max-w-[1120px]" onNegative={close} onEscape={close}>
     <ol className="m:flex m:gap-1 m:px-6 m:py-3 m:border-b m:border-gray-200">
       {steps.map((name, i) => (
         <li key={name} aria-current={i === step ? 'step' : undefined}
@@ -106,6 +109,8 @@ export default function NewTemplateDialog (props: Props) {
           onFile={(f) => { read(f, f.name, draft.format.Encoding, true) }} onFormat={setFormat} />}
         {step === 1 && file != null && <>
           <KindChoice kind={draft.kind} onKind={(kind) => { setDraft(d => ({ ...d, kind })) }} />
+          {draft.kind === 'Entity' && <EntityStep draft={draft} file={file} onChange={(entity) => { setDraft(d => ({ ...d, entity })) }} />}
+          {draft.kind === 'Link' && <LinkStep draft={draft} file={file} onChange={(link) => { setDraft(d => ({ ...d, link })) }} />}
           {draft.kind === 'Event' && <EventStep draft={draft} file={file} onChange={(event) => { setDraft(d => ({ ...d, event })) }} />}
         </>}
         {step === 2 && file != null && <TrialStep draft={draft} template={template} file={file} onChange={(changes) => { setDraft(d => ({ ...d, ...changes })) }} />}

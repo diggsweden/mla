@@ -594,5 +594,22 @@
   "template close text": "Det du har valt försvinner. Inget i diagrammet ändras.",
   "template close anyway": "Stäng utan att spara",
   "template keep going": "Fortsätt med mallen",
-  "comma delimiter": "Komma ( , )"
+  "comma delimiter": "Komma ( , )",
+  "template type": "Typ",
+  "template choose type": "Välj typ",
+  "template id": "Id",
+  "template id of": "Id: {{name}}",
+  "template same when": "Samma {{type}} när {{properties}} är skrivet likadant.",
+  "template no id": "Välj minst en uppgift som id för {{type}}.",
+  "template from": "Från",
+  "template to": "Till",
+  "template between": "Mellan dem",
+  "template link type": "Relationstyp",
+  "template choose link type": "Välj relationstyp",
+  "template choose sides first": "Välj typ för båda sidorna först.",
+  "template only link types": "Bara relationstyper som får gå mellan {{from}} och {{to}}.",
+  "template no link types": "Ingen relationstyp får gå mellan {{from}} och {{to}}.",
+  "template sides swapped": "Sidorna har bytt plats, eftersom {{link}} går från {{from}} till {{to}}.",
+  "template valid from": "Gäller från",
+  "template valid to": "Gäller till"
 }

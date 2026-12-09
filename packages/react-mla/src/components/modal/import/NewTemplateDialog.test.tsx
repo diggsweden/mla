@@ -96,6 +96,70 @@ test('a template for events is made from a sample file, tried and saved in the b
   expect(useImportStore.getState().template).toEqual(own[0])
 })
 
+test('a template for things has a type and the properties that make the id', async () => {
+  await setup()
+  render(<NewTemplateDialog onClose={() => {}} />)
+  await page.getByLabelText('Choose file').upload(new File(['Pnr;Förnamn;Telefon\n19800412-1234;Anna;070-1\n19900101-5678;Berit;070-2\n'], 'people.csv'))
+  await page.getByRole('button', { name: 'Next' }).click()
+
+  await page.getByRole('radio', { name: /A thing/ }).click()
+  await page.getByLabelText('Type', { exact: true }).selectOptions('person')
+  await expect.element(page.getByLabelText(/^Förnamn/)).toHaveValue('column:Förnamn')
+  // The first property of the type is not in the file, so nothing is the id yet
+  await expect.element(page.getByText('Choose at least one property as the id of Person.')).toBeInTheDocument()
+  await expect.element(page.getByRole('button', { name: 'Next' })).toBeDisabled()
+
+  await page.getByLabelText(/^Person-\/samordningsnummer/).selectOptions('column:Pnr')
+  await page.getByRole('button', { name: 'Id: Person-/samordningsnummer' }).click()
+  await expect.element(page.getByText('The same person when Person-/samordningsnummer are written the same way.')).toBeInTheDocument()
+  await expect.element(page.getByText('Telefon', { exact: true })).toBeInTheDocument()
+  await page.getByRole('button', { name: 'Next' }).click()
+
+  await expect.element(page.getByText('This is added to the chart')).toBeInTheDocument()
+  await page.getByRole('textbox', { name: 'Name' }).fill('People')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  expect(useImportStore.getState().own[0]).toMatchObject({
+    Entity: { TypeId: 'person', Id: ['personE1'], Properties: { personE1: 'Pnr', personE2: 'Förnamn' } }
+  })
+})
+
+test('a template for relations swaps the sides when the relation type goes the other way', async () => {
+  await setup()
+  render(<NewTemplateDialog onClose={() => {}} />)
+  await page.getByLabelText('Choose file').upload(new File(['Pnr;Gatuadress;Postnummer;Från\n19800412-1234;Storgatan 1;111 22;2020-01-01\n'], 'addresses.csv'))
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('radio', { name: /A relation/ }).click()
+
+  const from = page.getByRole('region', { name: 'From' })
+  const to = page.getByRole('region', { name: 'To' })
+  await expect.element(page.getByLabelText('Relation type')).toBeDisabled()
+  await from.getByLabelText('Type', { exact: true }).selectOptions('person')
+  await from.getByLabelText(/^Person-\/samordningsnummer/).selectOptions('column:Pnr')
+  await from.getByRole('button', { name: 'Id: Person-/samordningsnummer' }).click()
+  await to.getByLabelText('Type', { exact: true }).selectOptions('adress')
+  await expect.element(page.getByText('Only relation types that may go between Person and Adress.')).toBeInTheDocument()
+
+  await page.getByLabelText('Relation type').selectOptions('LT3')
+  await expect.element(page.getByText('The sides have changed places, as Adressrelation goes from Adress to Person.')).toBeInTheDocument()
+  // The address is now the side the relation goes from, with the street as its id, and the postal code is added to it
+  await expect.element(from.getByLabelText('Type', { exact: true })).toHaveValue('adress')
+  await from.getByRole('button', { name: 'Id: Postnummer' }).click()
+  await page.getByLabelText('Valid from').selectOptions('column:Från')
+  await page.getByRole('button', { name: 'Next' }).click()
+
+  await expect.element(page.getByText('Adressrelation')).toBeInTheDocument()
+  await page.getByRole('textbox', { name: 'Name' }).fill('Addresses')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  expect(useImportStore.getState().own[0]).toMatchObject({
+    Link: {
+      TypeId: 'LT3',
+      DateFrom: 'Från',
+      From: { TypeId: 'adress', Id: ['adressE1', 'adressE3'], Properties: { adressE1: 'Gatuadress', adressE3: 'Postnummer' } },
+      To: { TypeId: 'person', Id: ['personE1'], Properties: { personE1: 'Pnr' } }
+    }
+  })
+})
+
 test('closing in the middle asks first', async () => {
   await setup()
   let closed = false

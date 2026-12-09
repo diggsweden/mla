@@ -594,5 +594,22 @@
   "template close text": "What you have chosen is lost. Nothing in the chart changes.",
   "template close anyway": "Close without saving",
   "template keep going": "Continue with the template",
-  "comma delimiter": "Comma ( , )"
+  "comma delimiter": "Comma ( , )",
+  "template type": "Type",
+  "template choose type": "Choose a type",
+  "template id": "Id",
+  "template id of": "Id: {{name}}",
+  "template same when": "The same {{type}} when {{properties}} are written the same way.",
+  "template no id": "Choose at least one property as the id of {{type}}.",
+  "template from": "From",
+  "template to": "To",
+  "template between": "Between them",
+  "template link type": "Relation type",
+  "template choose link type": "Choose a relation type",
+  "template choose sides first": "Choose the type of both sides first.",
+  "template only link types": "Only relation types that may go between {{from}} and {{to}}.",
+  "template no link types": "No relation type may go between {{from}} and {{to}}.",
+  "template sides swapped": "The sides have changed places, as {{link}} goes from {{from}} to {{to}}.",
+  "template valid from": "Valid from",
+  "template valid to": "Valid to"
 }

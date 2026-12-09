@@ -119,8 +119,18 @@ class ConfigurationService {
     return this.eventsConfiguration[TypeId]
   }
 
+  // The event types of the configuration, without the types of the links they generate
   public getEventConfigurations (): IEventConfiguration[] {
-    return Object.values(this.eventsConfiguration)
+    return this.configuration?.Domain.EventTypes ?? []
+  }
+
+  // The entity and link types that can be added to the chart, without those used inside MLA
+  public getEntityConfigurations (): IEntityConfiguration[] {
+    return (this.configuration?.Domain.EntityTypes ?? []).filter(x => x.Internal !== true)
+  }
+
+  public getLinkConfigurations (): ILinkConfiguration[] {
+    return (this.configuration?.Domain.LinkTypes ?? []).filter(x => x.Internal !== true)
   }
 
   public getThingConfiguration (TypeId: string, GlobalType?: string): IBaseThing {
