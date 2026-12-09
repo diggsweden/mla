@@ -61,7 +61,7 @@ const useSearchStore = create<SearchState>((set, get) => ({
 
   setImportTool: (id: string) => {
     if (id !== get().importTool?.Id) {
-      useAppStore.getState().setTool('import')
+      useAppStore.getState().setTool('extension')
       set(() => ({ ...noTool, importTool: configService.getImportServices().find(x => x.Id === id) }))
     }
   },
@@ -103,7 +103,7 @@ const useSearchStore = create<SearchState>((set, get) => ({
     }
   },
   import: (fileContents: string) => {
-    useAppStore.getState().setTool('import')
+    useAppStore.getState().setTool('extension')
     set(() => ({ loading: true, result: undefined }))
 
     try {

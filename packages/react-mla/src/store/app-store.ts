@@ -12,7 +12,8 @@ import interactionOptions, { type InteractionOptions } from '../utils/interactio
 import type { ShapeType } from '../interfaces/data-models/shape'
 
 export type Tab = 'start' | 'search find' | 'analysis' | 'select' | 'show' | 'map'
-export type Tool = 'search' | 'explore' | 'import' | 'activity'
+// import is the import of Arkiv, extension an import made by a plugin in Tillägg
+export type Tool = 'search' | 'explore' | 'import' | 'extension' | 'activity'
 
 // Ids in the chart. A drawn relation points to where it ended. Without typeIds, any type that fits
 export interface LinkRequest { from: string, to: string, typeIds?: string[], drawn?: boolean }

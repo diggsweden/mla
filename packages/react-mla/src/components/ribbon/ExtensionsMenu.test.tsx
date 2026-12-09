@@ -26,13 +26,13 @@ async function renderMenus (imports: Array<Record<string, string>>) {
 const own = { Id: 'own', Name: 'MLA file', Description: 'A file saved by MLA', Icon: 'upload_file' }
 const plugin = { Id: 'plugin', Name: 'Plugin import', Description: 'Read by a plugin', Icon: 'extension', TransformFunction: 'plugin_import' }
 
-test('an import made by a plugin is in Extensions and not in Archive', async () => {
+test('an import made by a plugin is in Extensions and not in Archive, which has the import with templates', async () => {
   await renderMenus([own, plugin])
 
   const archive = page.getByRole('button', { name: 'Archive' })
   await expect.element(archive).toBeInTheDocument()
   await archive.click()
-  await expect.element(page.getByRole('menuitem', { name: 'MLA file' })).toBeInTheDocument()
+  await expect.element(page.getByRole('menuitem', { name: 'Import…' })).toBeInTheDocument()
   expect(page.getByRole('menuitem', { name: 'Plugin import' }).query()).toBeNull()
   await archive.click()
 

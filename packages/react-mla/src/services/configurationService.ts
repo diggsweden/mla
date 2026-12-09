@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 
 import { freeze } from 'immer'
-import type { IBaseThing, IConfiguration, IEntityConfiguration, IEventConfiguration, IImportConfiguration, ILinkConfiguration, IPropertyConfiguration, IQueryIntegration, IWorkflowConfiguration } from '../interfaces/configuration'
+import type { IBaseThing, IConfiguration, IEntityConfiguration, IEventConfiguration, IImportConfiguration, IImportTemplate, ILinkConfiguration, IPropertyConfiguration, IQueryIntegration, IWorkflowConfiguration } from '../interfaces/configuration'
 import type { IBase, IProperty } from '../interfaces/data-models'
 import { loadScript } from '../utils/script-loader'
 
@@ -101,6 +101,10 @@ class ConfigurationService {
 
   public getImportServices (): IImportConfiguration[] {
     return this.configuration?.Integrations?.Import ?? []
+  }
+
+  public getImportTemplates (): IImportTemplate[] {
+    return this.configuration?.Import?.Templates ?? []
   }
 
   public getEntityConfiguration (TypeId: string, GlobalType?: string): IEntityConfiguration | undefined {

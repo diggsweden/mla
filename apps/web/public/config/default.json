@@ -777,6 +777,108 @@
             ]
         }
     ],
+    "Import": {
+        "Templates": [
+            {
+                "Id": "personer",
+                "Name": "Personer",
+                "Description": "En person per rad, med namn och kön",
+                "Icon": "person",
+                "Version": 1,
+                "Format": {
+                    "Type": "csv",
+                    "Delimiter": ";",
+                    "Encoding": "utf-8",
+                    "Header": true,
+                    "Decimal": ",",
+                    "Date": "yyyy-MM-dd"
+                },
+                "Entity": {
+                    "TypeId": "person",
+                    "Id": [
+                        "personE1"
+                    ],
+                    "Properties": {
+                        "personE1": "Personnummer",
+                        "personE2": "Förnamn",
+                        "personE3": "Efternamn",
+                        "personE5": "Kön",
+                        "personE4": "Födelsedatum"
+                    }
+                }
+            },
+            {
+                "Id": "adresser",
+                "Name": "Adresser",
+                "Description": "Personer och adresserna de har bott på",
+                "Icon": "home",
+                "Version": 1,
+                "Format": {
+                    "Type": "csv",
+                    "Delimiter": ";",
+                    "Encoding": "utf-8",
+                    "Header": true,
+                    "Decimal": ",",
+                    "Date": "yyyy-MM-dd"
+                },
+                "Link": {
+                    "TypeId": "LT3",
+                    "Properties": {},
+                    "DateFrom": "Från",
+                    "DateTo": "Till",
+                    "From": {
+                        "TypeId": "adress",
+                        "Id": [
+                            "adressE1",
+                            "adressE3"
+                        ],
+                        "Properties": {
+                            "adressE1": "Gatuadress",
+                            "adressE3": "Postnummer",
+                            "adressE4": "Ort"
+                        }
+                    },
+                    "To": {
+                        "TypeId": "person",
+                        "Id": [
+                            "personE1"
+                        ],
+                        "Properties": {
+                            "personE1": "Personnummer"
+                        }
+                    }
+                }
+            },
+            {
+                "Id": "kontoutdrag",
+                "Name": "Kontoutdrag",
+                "Description": "Transaktioner från ett konto, från bankens fil",
+                "Icon": "account_balance",
+                "Version": 1,
+                "Format": {
+                    "Type": "csv",
+                    "Delimiter": ";",
+                    "Encoding": "utf-8",
+                    "Header": true,
+                    "Decimal": ",",
+                    "Date": "yyyy-MM-dd HH:mm"
+                },
+                "Event": {
+                    "TypeId": "EV1",
+                    "Date": "Datum",
+                    "Properties": {
+                        "EV1P1": "Belopp",
+                        "EV1P4": "Text",
+                        "EV1P6": "Motpartskonto",
+                        "EV1P5": {
+                            "Ask": "Vilket konto gäller utdraget?",
+                            "Help": "Kontonumret står överst i utdraget, t.ex. 5402-118733"
+                        }
+                    }
+                }
+            }
+        ]
+    },
     "Integrations": {
         "Search": [
             {

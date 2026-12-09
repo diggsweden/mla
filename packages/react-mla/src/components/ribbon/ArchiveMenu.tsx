@@ -5,19 +5,19 @@
 import { useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import useMainStore from '../../store/main-store'
-import useSearchStore from '../../store/search-state'
+import useImportStore from '../../store/import-store'
 import { getContextValue, setContextValue } from '../../utils/context'
 import queryService from '../../services/queryService'
 import Modal from '../common/Modal'
 import SaveImageDialog from '../modal/SaveImageDialog'
-import { Item, Section, Separator } from '../common/menu-parts'
+import { Item, Separator } from '../common/menu-parts'
 import configService from '../../services/configurationService'
 import { useTranslation } from 'react-i18next'
 import HeaderMenu from './HeaderMenu'
 
 const fileApiSupported = Boolean(window.File && window.FileReader && window.FileList && window.Blob)
 
-// The menu Arkiv in the header: open and save the chart, save it as a picture, and the imports of the configuration.
+// The menu Arkiv in the header: open and save the chart, save it as a picture, and the import with templates.
 // Imports made by a plugin are in Tillägg instead
 function ArchiveMenu () {
   const config = configService.getConfiguration()
@@ -39,8 +39,7 @@ function ArchiveMenu () {
 
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const setImportTool = useSearchStore(state => state.setImportTool)
-  const imports = config.Menu?.Archive?.Import === false ? [] : configService.getImportServices().filter(i => i.TransformFunction == null)
+  const showImport = config.Menu?.Archive?.Import !== false
 
   function saveRemote (name?: string) {
     if (loading) {
@@ -186,12 +185,9 @@ function ArchiveMenu () {
           <Separator />
           <Item icon="add_a_photo" label={t('save as picture')} onClick={run(saveImageAction)} />
         </>}
-        {imports.length > 0 && <>
+        {showImport && <>
           <Separator />
-          <Section label={t('import')} />
-          {imports.map(e => (
-            <Item key={e.Id} icon={e.Icon ?? 'upload_file'} label={e.Name} title={e.Description} onClick={run(() => { setImportTool(e.Id) })} />
-          ))}
+          <Item icon="upload_file" label={t('import') + '…'} onClick={run(() => { useImportStore.getState().open() })} />
         </>}
       </>}
     </HeaderMenu>

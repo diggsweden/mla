@@ -12,6 +12,7 @@ import { type IWorkflowConfiguration } from './workflow-configuration'
 import { type IMapConfiguration } from './map-configuration'
 import { type IMenuConfiguration } from './menu-configuration'
 import { type IEventConfiguration } from './event-configuration'
+import { type IImportConfigurationSection } from './import-template'
 
 interface IConfiguration {
   Version: string
@@ -30,6 +31,8 @@ interface IConfiguration {
     Save?: ISaveIntegration[]
     Import?: IImportConfiguration[]
   }
+  // The templates of the import in Arkiv
+  Import?: IImportConfigurationSection
   MapConfiguration?: IMapConfiguration
   Open: string
   Save: string

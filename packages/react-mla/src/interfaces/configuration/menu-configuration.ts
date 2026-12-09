@@ -20,10 +20,12 @@ interface IStartMenuConfiguration {
   ViewAll?: boolean
 }
 
-// Import false leaves out the imports that MLA reads itself, the imports made by a plugin are in Tillägg
+// Import false leaves out the import. ImportTemplates false leaves out making and reading in templates of its own, so that
+// only the templates of the configuration are used. The imports made by a plugin are in Tillägg
 interface IArchiveMenuConfiguration {
   Show?: boolean
   Import?: boolean
+  ImportTemplates?: boolean
 }
 
 // What the plugins add, as an import with a TransformFunction. Show false leaves out the menu
