@@ -5,15 +5,14 @@
 import { type DragEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { IImportFormat } from '../../../interfaces/configuration'
-import { DATE_FORMATS, DELIMITERS, ENCODINGS, type FormatProblem, dateExample, firstRow } from '../../../utils/import/format'
+import { ENCODINGS, type FormatProblem, dateExample, firstRow } from '../../../utils/import/format'
 import type { ImportFile } from '../../../utils/import/read'
 import Icon from '../../common/Icon'
 import { link } from '../../tools/ImportParts'
 import { sectionLabel } from '../../tools/ToolParts'
 import type { SampleFile } from './template-draft'
+import { FormatFields } from './TemplateFields'
 
-export const field = 'm:h-8 m:w-full m:rounded-md m:border m:border-gray-300 m:bg-white m:px-2 m:text-[13px]'
-export const fieldLabel = 'm:text-[12.5px] m:font-semibold'
 
 // The rows of the file that are shown
 const PREVIEW = 4
@@ -33,9 +32,6 @@ export default function FileStep (props: Props) {
   const input = useRef<HTMLInputElement>(null)
   const [over, setOver] = useState(false)
   const { format, file, problem } = props
-
-  const delimiterName: Record<string, string> = { ';': t('semicolon'), ',': t('comma delimiter'), '\t': t('tab'), '|': t('vertical bar') }
-  const encodingName: Record<string, string> = { 'utf-8': 'UTF-8', 'windows-1252': 'Windows-1252 (ANSI)', 'iso-8859-1': 'ISO-8859-1 (Latin-1)', 'utf-16le': 'UTF-16' }
 
   const choose = <input ref={input} type="file" accept=".csv,.txt,text/csv" className="m:hidden" aria-label={t('choose file')}
     onChange={(e) => { const f = e.target.files?.[0]; if (f) props.onFile(f); e.target.value = '' }} />
@@ -73,34 +69,7 @@ export default function FileStep (props: Props) {
       <button type="button" className={link} onClick={() => { input.current?.click() }}>{t('change file')}</button>
     </div>
 
-    <div className="m:grid m:grid-cols-5 m:gap-3">
-      <div className="m:flex m:flex-col m:gap-1"><label htmlFor="template-delimiter" className={fieldLabel}>{t('delimiter')}</label>
-        <select id="template-delimiter" className={field} value={format.Delimiter} onChange={(e) => { props.onFormat({ Delimiter: e.target.value }) }}>
-          {DELIMITERS.map(d => <option key={d} value={d}>{delimiterName[d]}</option>)}
-        </select>
-      </div>
-      <div className="m:flex m:flex-col m:gap-1"><label htmlFor="template-encoding" className={fieldLabel}>{t('encoding')}</label>
-        <select id="template-encoding" className={field} value={format.Encoding} onChange={(e) => { props.onFormat({ Encoding: e.target.value }) }}>
-          {ENCODINGS.map(d => <option key={d} value={d}>{encodingName[d]}</option>)}
-        </select>
-      </div>
-      <div className="m:flex m:flex-col m:gap-1"><span className={fieldLabel}>{t('headers')}</span>
-        <label className="m:flex m:h-8 m:items-center m:gap-2 m:text-[13px]">
-          <input type="checkbox" checked={format.Header} onChange={(e) => { props.onFormat({ Header: e.target.checked }) }} />{t('template on first row')}
-        </label>
-      </div>
-      <div className="m:flex m:flex-col m:gap-1"><label htmlFor="template-decimal" className={fieldLabel}>{t('decimal sign')}</label>
-        <select id="template-decimal" className={field} value={format.Decimal} onChange={(e) => { props.onFormat({ Decimal: e.target.value as ',' | '.' }) }}>
-          <option value=",">{t('comma')} (1 250,50)</option>
-          <option value=".">{t('point')} (1,250.50)</option>
-        </select>
-      </div>
-      <div className="m:flex m:flex-col m:gap-1"><label htmlFor="template-date-format" className={fieldLabel}>{t('template date written')}</label>
-        <select id="template-date-format" className={field + (problem ? ' m:border-red-600' : '')} value={format.Date} onChange={(e) => { props.onFormat({ Date: e.target.value }) }}>
-          {DATE_FORMATS.map(d => <option key={d} value={d}>{dateExample(d)}</option>)}
-        </select>
-      </div>
-    </div>
+    <FormatFields format={format} encodings={ENCODINGS} id="template" dateProblem={problem != null} onFormat={props.onFormat} />
 
     {file != null && <div className="m:flex m:flex-col m:gap-1.5">
       <span className={sectionLabel}>{t('preview')} <span className="m:normal-case m:font-normal m:tracking-normal">· {t('template first rows', { count: Math.min(PREVIEW, file.records.length) })}</span></span>

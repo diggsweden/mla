@@ -9,10 +9,9 @@ import useMainStore from '../../../store/main-store'
 import { type ImportFile, missingColumns, readCsvFile, readRows, templateQuestions } from '../../../utils/import/read'
 import { summarize } from '../../../utils/import/summary'
 import Icon from '../../common/Icon'
-import IconPicker from '../../common/IconPicker'
 import { Skipped, SummaryList, plainWide } from '../../tools/ImportParts'
 import { sectionLabel } from '../../tools/ToolParts'
-import { field, fieldLabel } from './FileStep'
+import { IconField, field, fieldLabel } from './TemplateFields'
 import type { Draft } from './template-draft'
 
 interface Props {
@@ -32,7 +31,6 @@ export default function TrialStep (props: Props) {
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [other, setOther] = useState<{ name: string, file: ImportFile }>()
   const [error, setError] = useState<string>()
-  const [picking, setPicking] = useState(false)
   const input = useRef<HTMLInputElement>(null)
 
   const file = other?.file ?? props.file
@@ -98,17 +96,7 @@ export default function TrialStep (props: Props) {
         <span className={fieldLabel}>{t('template name')}<span aria-hidden="true" className="m:ml-0.5 m:font-bold m:text-red-700">*</span></span>
         <input type="text" aria-required="true" className={field} value={draft.name} onChange={(e) => { props.onChange({ name: e.target.value }) }} />
       </label>
-      <div className="m:relative m:flex m:flex-col m:gap-1">
-        <span className={fieldLabel}>{t('icon')}</span>
-        <button type="button" aria-haspopup="true" aria-expanded={picking} onClick={() => { setPicking(!picking) }} className={field + ' m:flex m:items-center m:gap-2 m:text-left m:cursor-pointer'}>
-          <Icon name={draft.icon ?? 'upload_file'} className="m:w-[18px] m:h-[18px] m:text-primary" />
-          <span className="m:flex-1">{draft.icon ?? t('template no icon')}</span>
-          <Icon name={picking ? 'expand_less' : 'expand_more'} className="m:w-4 m:h-4 m:text-gray-600" />
-        </button>
-        {picking && <div className="m:absolute m:top-full m:left-0 m:z-10 m:mt-1 m:rounded-md m:border m:border-gray-300 m:bg-white m:shadow-lg">
-          <IconPicker selected={draft.icon} onSelect={(icon) => { props.onChange({ icon }); setPicking(false) }} />
-        </div>}
-      </div>
+      <IconField icon={draft.icon} fallback="upload_file" onIcon={(icon) => { props.onChange({ icon }) }} />
       <div className="m:flex m:flex-col m:gap-1">
         <label htmlFor="template-description" className={fieldLabel}>{t('template description')}</label>
         <textarea id="template-description" rows={2} className={field + ' m:h-auto m:py-1.5'} value={draft.description} onChange={(e) => { props.onChange({ description: e.target.value }) }} />

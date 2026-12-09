@@ -9,7 +9,7 @@ import viewService from '../../../services/viewService'
 import type { ImportFile } from '../../../utils/import/read'
 import Icon from '../../common/Icon'
 import { sectionLabel } from '../../tools/ToolParts'
-import { field, fieldLabel } from './FileStep'
+import { field, fieldLabel } from './TemplateFields'
 import { type RowKind, emptyEntity, sameName } from './template-draft'
 
 function encode (source: ImportSource | undefined): string {

@@ -11,6 +11,7 @@ import useMainStore from './main-store'
 import { type EntityOf, type ExportGroup, exportFile, templatesFor, zipName } from '../utils/export/build'
 import { writeZip } from '../utils/export/zip'
 import { download } from '../utils/import/download'
+import { loadOwnExportTemplates, storeOwnExportTemplates } from '../utils/export/own-templates'
 
 // What is chosen for a type: all of its data, a template by its id, or to leave the type out
 export const ALL = '#all'
@@ -35,6 +36,8 @@ export interface ExportDone {
 }
 
 interface ExportState {
+  // The templates made in this browser, after those of the configuration
+  own: IExportTemplate[]
   choices: Record<string, string>
   done: ExportDone | undefined
 
@@ -42,11 +45,19 @@ interface ExportState {
   choose: (typeId: string, choice: string) => void
   run: (groups: ExportGroup[]) => void
   again: () => void
+  // Keeps a template made in this browser, and chooses it for its type
+  saveTemplate: (template: IExportTemplate) => void
+  removeTemplate: (id: string) => void
 }
 
 // The templates the user can choose from
-export function exportTemplates (): IExportTemplate[] {
-  return configService.getExportTemplates()
+export function exportTemplates (own = useExportStore.getState().own): IExportTemplate[] {
+  return [...configService.getExportTemplates(), ...own]
+}
+
+// The type a template is for
+export function templateType (template: IExportTemplate): string {
+  return template.Entity?.TypeId ?? template.Link?.TypeId ?? ''
 }
 
 // What is chosen for a type. A template that is gone gives all of its data
@@ -60,9 +71,18 @@ export function choiceOf (group: ExportGroup, choices = useExportStore.getState(
 }
 
 // The entity at an end of a relation as it is in the chart, or only its id and type when it is not
-const entityOf: EntityOf = (id, typeId) => useMainStore.getState().getCurrentEntity(id + typeId) ?? { Id: id, TypeId: typeId, Properties: [] }
+export const entityOf: EntityOf = (id, typeId) => useMainStore.getState().getCurrentEntity(id + typeId) ?? { Id: id, TypeId: typeId, Properties: [] }
+
+function storeChoices (choices: Record<string, string>) {
+  try {
+    localStorage.setItem(CHOICES, JSON.stringify(choices))
+  } catch {
+    // The choice is kept for this visit when the browser does not keep it
+  }
+}
 
 const useExportStore = create<ExportState>((set, get) => ({
+  own: loadOwnExportTemplates(),
   choices: loadChoices(),
   done: undefined,
 
@@ -72,11 +92,7 @@ const useExportStore = create<ExportState>((set, get) => ({
   },
   choose: (typeId, choice) => {
     const choices = { ...get().choices, [typeId]: choice }
-    try {
-      localStorage.setItem(CHOICES, JSON.stringify(choices))
-    } catch {
-      // The choice is kept for this visit when the browser does not keep it
-    }
+    storeChoices(choices)
     set(() => ({ choices }))
   },
   // One type gives a csv file, more than one a zip with a file for each, as browsers stop many downloads in a row
@@ -100,6 +116,22 @@ const useExportStore = create<ExportState>((set, get) => ({
   },
   again: () => {
     set(() => ({ done: undefined }))
+  },
+  saveTemplate: (template) => {
+    const current = get().own
+    // A changed template keeps its place in the list
+    const own = current.some(x => x.Id === template.Id) ? current.map(x => x.Id === template.Id ? template : x) : [...current, template]
+    storeOwnExportTemplates(own)
+    set(() => ({ own }))
+    get().choose(templateType(template), template.Id)
+  },
+  // A type that had the template gets all of its data again
+  removeTemplate: (id) => {
+    const own = get().own.filter(x => x.Id !== id)
+    storeOwnExportTemplates(own)
+    const choices = Object.fromEntries(Object.entries(get().choices).filter(([, choice]) => choice !== id))
+    storeChoices(choices)
+    set(() => ({ own, choices }))
   }
 }))
 

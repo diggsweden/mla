@@ -8,7 +8,7 @@ import type { ImportSource } from '../../../interfaces/configuration'
 import configService from '../../../services/configurationService'
 import type { ImportFile } from '../../../utils/import/read'
 import Icon from '../../common/Icon'
-import { field, fieldLabel } from './FileStep'
+import { field, fieldLabel } from './TemplateFields'
 import { EntityMapping, SourceRow, TypeIcon, Unused } from './MapParts'
 import { type Draft, type DraftLink, linkWay, sameName, unusedColumns } from './template-draft'
 

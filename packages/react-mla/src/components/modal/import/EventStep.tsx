@@ -11,7 +11,7 @@ import { looksLikeDate } from '../../../utils/import/format'
 import type { ImportFile } from '../../../utils/import/read'
 import Icon from '../../common/Icon'
 import { sectionLabel } from '../../tools/ToolParts'
-import { field, fieldLabel } from './FileStep'
+import { field, fieldLabel } from './TemplateFields'
 import { SourceRow, Unused } from './MapParts'
 import { type Draft, generated, sameName, unusedColumns } from './template-draft'
 

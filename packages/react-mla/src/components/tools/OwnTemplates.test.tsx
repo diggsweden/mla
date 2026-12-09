@@ -10,6 +10,7 @@ import { initServices } from '../../test-utils/setup'
 import type { IImportTemplate } from '../../interfaces/configuration'
 import TemplateImportTool from './TemplateImportTool'
 import useImportStore from '../../store/import-store'
+import { templateFile } from '../../utils/import/own-templates'
 
 const format = { Type: 'csv' as const, Delimiter: ';', Encoding: 'utf-8', Header: true, Decimal: ',' as const, Date: 'yyyy-MM-dd' }
 const mine: IImportTemplate = {
@@ -97,6 +98,26 @@ test('a template is read from a file, when this version of MLA can read it with 
   await expect.element(page.getByRole('radio', { name: /Mine/ })).toHaveAttribute('aria-checked', 'true')
   // The template takes an id of its own, as the configuration has one with the same id
   expect(useImportStore.getState().own[0].Id).not.toBe('config')
+})
+
+test('a template file says it is for the import, and an export template is not read in as one', async () => {
+  const file = JSON.parse(templateFile(mine)) as Record<string, unknown>
+  expect(file.Kind).toBe('import')
+
+  render(<TemplateImportTool />)
+  const input = page.getByLabelText('Read template')
+  await input.upload(new File([JSON.stringify({ ...file, Kind: 'export' })], 'export.json'))
+  await expect.element(page.getByText('This is an export template. Read it in under Export.')).toBeInTheDocument()
+  // A file saved before Kind was written is known by its parts
+  const old = { Id: 'old', Name: 'Old', Description: '', Version: 1, Format: mine.Format, Entity: { TypeId: 'person', Columns: [{ Value: '$Id', Header: 'Id' }] } }
+  await input.upload(new File([JSON.stringify(old)], 'old.json'))
+  await expect.element(page.getByText('This is an export template. Read it in under Export.')).toBeInTheDocument()
+
+  await input.upload(new File([JSON.stringify(file)], 'mine.json'))
+  await expect.element(page.getByRole('radio', { name: /Mine/ })).toHaveAttribute('aria-checked', 'true')
+  // Where the template is kept says what it is for
+  expect(useImportStore.getState().own[0]).toEqual(mine)
+  expect(localStorage.getItem('mla.import.templates')).not.toContain('Kind')
 })
 
 test('many templates can be searched', async () => {
