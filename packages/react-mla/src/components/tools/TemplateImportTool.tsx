@@ -169,10 +169,7 @@ function TemplateImportTool () {
         </span>}
       </div>
 
-      <div className="m:flex m:flex-col m:gap-3 m:-mt-1">
-        <span className="m:flex m:items-start m:gap-1.5 m:text-[12px] m:text-gray-600">
-          <Icon name="undo" className="m:w-3.5 m:h-3.5 m:mt-px m:shrink-0" />{t('import undo hint')}
-        </span>
+      <div className="m:flex m:flex-col">
         <button type="button" className={wideButton + ' m:border-primary m:text-primary m:hover:bg-blue-50'} onClick={() => { setSelected(done.ids) }}>
           <Icon name="select_all" className="m:w-4 m:h-4" />{t('select new')}
         </button>

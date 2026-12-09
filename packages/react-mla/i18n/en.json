@@ -513,7 +513,6 @@
   "import were skipped_one": "{{count}} row of the file was left out.",
   "import were skipped_other": "{{count}} rows of the file were left out.",
   "select new": "Select what is new",
-  "import undo hint": "Undo (Ctrl+Z, ⌘Z on a Mac) removes the whole import.",
   "import another file": "Read in another file with {{name}}",
   "import other template": "Choose another template",
   "import missing": "{{name}} is missing",

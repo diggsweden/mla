@@ -513,7 +513,6 @@
   "import were skipped_one": "{{count}} rad i filen hoppades över.",
   "import were skipped_other": "{{count}} rader i filen hoppades över.",
   "select new": "Markera det nya",
-  "import undo hint": "Ångra (Ctrl+Z, på Mac ⌘Z) tar bort hela importen.",
   "import another file": "Läs in en fil till med {{name}}",
   "import other template": "Välj en annan mall",
   "import missing": "{{name}} saknas",
