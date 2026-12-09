@@ -14,7 +14,7 @@ import configService from '../../../services/configurationService'
 import { findId } from '../../../utils/utils'
 import type { IEntity, ILink } from '../../../interfaces/data-models'
 import { produce } from 'immer'
-import { internalAdd, internalRemove } from '../../../store/internal-actions'
+import { inHistoryGroup, internalAdd, internalRemove } from '../../../store/internal-actions'
 import { useTranslation } from 'react-i18next'
 
 interface JoinResult {
@@ -132,28 +132,35 @@ export default function GraphTools () {
     return res
   }, [entities, links, showJoin])
 
+  // The merge is one step in the history, so that undo gives back the entities, links and events as they were
   function join () {
-    internalRemove(true, joinResult.map(r => r.entity).filter((e): e is IEntity => e != null), joinResult.map(e => e.link).filter((e): e is ILink => e != null))
-    internalAdd(true, joinResult.map(r => r.updateEntity).filter((e): e is IEntity => e != null), joinResult.map(e => e.updateLink).filter((e): e is ILink => e != null), true)
+    inHistoryGroup(() => {
+      internalRemove(true, joinResult.map(r => r.entity).filter((e): e is IEntity => e != null), joinResult.map(e => e.link).filter((e): e is ILink => e != null))
+      internalAdd(true, joinResult.map(r => r.updateEntity).filter((e): e is IEntity => e != null), joinResult.map(e => e.updateLink).filter((e): e is ILink => e != null), true)
 
-    const eventUpdate = Object.values(events).map(e => {
-      return produce(e, draft => {
-        joinResult.forEach(j => {
-          Object.values(draft.LinkFrom).forEach(fr => {
-            if (fr.Id === j.entity?.Id && fr.TypeId === j.entity.TypeId) {
-              fr.Id = j.updateEntity!.Id
-            }
-          })
+      // Only the events that are linked to a merged entity change
+      const all = Object.values(events)
+      const eventUpdate = all.map(e => {
+        return produce(e, draft => {
+          joinResult.forEach(j => {
+            Object.values(draft.LinkFrom).forEach(fr => {
+              if (fr.Id === j.entity?.Id && fr.TypeId === j.entity.TypeId) {
+                fr.Id = j.updateEntity!.Id
+              }
+            })
 
-          Object.values(draft.LinkTo).forEach(fr => {
-            if (fr.Id === j.entity?.Id && fr.TypeId === j.entity.TypeId) {
-              fr.Id = j.updateEntity!.Id
-            }
+            Object.values(draft.LinkTo).forEach(fr => {
+              if (fr.Id === j.entity?.Id && fr.TypeId === j.entity.TypeId) {
+                fr.Id = j.updateEntity!.Id
+              }
+            })
           })
         })
-      })
+      }).filter((e, i) => e !== all[i])
+      if (eventUpdate.length > 0) {
+        updateEvents(...eventUpdate)
+      }
     })
-    updateEvents(...eventUpdate)
 
     setShowJoin(false)
   }

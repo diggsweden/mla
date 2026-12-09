@@ -8,9 +8,27 @@ import useMainStore from './main-store'
 import { initServices, person } from '../test-utils/setup'
 import type { IEvent } from '../interfaces/data-models'
 import { getId } from '../utils/utils'
+import { inHistoryGroup } from './internal-actions'
 
 beforeAll(async () => {
-  await initServices()
+  // A payment links the accounts it is between, and creates those that are not in the chart
+  await initServices(config => {
+    (config.Domain as Record<string, unknown>).EventTypes = [{
+      TypeId: 'payment',
+      Name: 'Payment',
+      Source: '',
+      Properties: [
+        { TypeId: 'payer', Name: 'Payer', FieldType: 'String' },
+        { TypeId: 'payee', Name: 'Payee', FieldType: 'String' }
+      ],
+      Generate: [{
+        TypeId: 'LT6',
+        Properties: [],
+        LinkFrom: [{ TypeId: 'konto', PropertyTypeId: 'payer', EntityPropertyTypeId: 'kontoE1' }],
+        LinkTo: [{ TypeId: 'konto', PropertyTypeId: 'payee', EntityPropertyTypeId: 'kontoE1' }]
+      }]
+    }]
+  })
 })
 
 describe('versions of an entity', () => {
@@ -130,5 +148,98 @@ describe('undo', () => {
     const redone = useMainStore.getState().getEntityHistory(key)![0]
     expect(redone.Properties[0].Value).toBe('After')
     expect(redone.SourceSystemId).not.toBe('System X')
+  })
+})
+
+describe('undo of events', () => {
+  const payment = (id: string, payer: string, payee: string, extra: Partial<IEvent> = {}): IEvent => ({
+    Id: id,
+    TypeId: 'payment',
+    Date: DateTime.fromISO('2021-03-01T12:00:00Z'),
+    Properties: [{ TypeId: 'payer', Value: payer }, { TypeId: 'payee', Value: payee }],
+    LinkFrom: {},
+    LinkTo: {},
+    ...extra
+  })
+
+  const accounts = (number: string) => Object.values(useMainStore.getState().entities).flat()
+    .filter(e => e.TypeId === 'konto' && e.Properties.some(p => p.TypeId === 'kontoE1' && p.Value === number))
+
+  test('takes away the events that were added and the entities they created, and redo puts them back', () => {
+    useMainStore.getState().setEvent(payment('undo-ev-1', '111-1', '222-2'), payment('undo-ev-2', '111-1', '333-3'))
+    expect(accounts('111-1')).toHaveLength(1)
+    expect(useMainStore.getState().computedLinks.length).toBeGreaterThan(0)
+
+    useMainStore.getState().undo()
+    expect(useMainStore.getState().events['undo-ev-1']).toBeUndefined()
+    expect(useMainStore.getState().events['undo-ev-2']).toBeUndefined()
+    expect(accounts('111-1')).toHaveLength(0)
+    expect(accounts('333-3')).toHaveLength(0)
+    expect(useMainStore.getState().computedLinks.some(l => l.Events.some(e => e.Id === 'undo-ev-1'))).toBe(false)
+
+    useMainStore.getState().redo()
+    expect(useMainStore.getState().events['undo-ev-1']).toBeDefined()
+    expect(accounts('111-1')).toHaveLength(1)
+    expect(accounts('333-3')).toHaveLength(1)
+    expect(useMainStore.getState().computedLinks.some(l => l.Events.some(e => e.Id === 'undo-ev-2'))).toBe(true)
+  })
+
+  test('gives back the event that was replaced', () => {
+    const linked = { LinkFrom: { LT1: { Id: 'a', TypeId: 'person' } }, LinkTo: { LT1: { Id: 'b', TypeId: 'person' } } }
+    useMainStore.getState().setEvent(payment('undo-ev-replace', 'x', 'y', { ...linked, Properties: [{ TypeId: 'payer', Value: 'Before' }] }))
+    useMainStore.getState().setEvent(payment('undo-ev-replace', 'x', 'y', { ...linked, Properties: [{ TypeId: 'payer', Value: 'After' }] }))
+
+    useMainStore.getState().undo()
+    expect(useMainStore.getState().events['undo-ev-replace'].Properties[0].Value).toBe('Before')
+
+    useMainStore.getState().redo()
+    expect(useMainStore.getState().events['undo-ev-replace'].Properties[0].Value).toBe('After')
+  })
+
+  test('gives back the events that were removed', () => {
+    useMainStore.getState().setEvent(payment('undo-ev-removed', '444-4', '555-5'))
+    const event = useMainStore.getState().events['undo-ev-removed']
+
+    useMainStore.getState().removeEvent(event)
+    expect(useMainStore.getState().events['undo-ev-removed']).toBeUndefined()
+
+    useMainStore.getState().undo()
+    expect(useMainStore.getState().events['undo-ev-removed']).toEqual(event)
+
+    useMainStore.getState().redo()
+    expect(useMainStore.getState().events['undo-ev-removed']).toBeUndefined()
+  })
+
+  test('takes away the entities and events that were added together in one step', () => {
+    inHistoryGroup(() => {
+      useMainStore.getState().addEntity(person('undo-group'))
+      useMainStore.getState().setEvent(payment('undo-ev-group', '666-6', '777-7'))
+    })
+    const key = getId(person('undo-group'))
+
+    useMainStore.getState().undo()
+    expect(useMainStore.getState().entities[key]).toBeUndefined()
+    expect(useMainStore.getState().events['undo-ev-group']).toBeUndefined()
+    expect(accounts('666-6')).toHaveLength(0)
+
+    useMainStore.getState().redo()
+    expect(useMainStore.getState().entities[key]).toBeDefined()
+    expect(useMainStore.getState().events['undo-ev-group']).toBeDefined()
+    expect(accounts('666-6')).toHaveLength(1)
+  })
+
+  test('is not possible for the events of a project that is opened', () => {
+    const before = useMainStore.getState().history.length
+    const position = useMainStore.getState().historyPosition
+    useMainStore.getState().open(JSON.stringify({
+      Entities: [],
+      Links: [],
+      Events: [payment('undo-ev-open', '888-8', '999-9')],
+      context: ''
+    }))
+
+    expect(useMainStore.getState().events['undo-ev-open']).toBeDefined()
+    expect(useMainStore.getState().history.length).toBe(before)
+    expect(useMainStore.getState().historyPosition).toBe(position)
   })
 })

@@ -5,14 +5,13 @@
 import { create } from 'zustand'
 
 import type { IEntity, IEvent, IEventLink, IHistory, ILink, IPhaseEvent, ITimeSpan } from '../interfaces/data-models'
-import { generateUUID } from '../utils/utils'
 import { mergeContext } from '../utils/context'
 import useAppStore from './app-store'
 import { type DataInterfaceEdges, type DataInterfaceNodes, type Edge, type Network, type Node } from 'vis-network'
 import { DataSet } from 'vis-data'
 import { produce } from 'immer'
-import { internalAdd, internalRemove, internalUpdate, internalUpdateLabels, updateSelected } from './internal-actions'
-import { assignLinks, computeLinks, filterEvents } from '../utils/event-utils'
+import { internalAdd, internalRemove, internalRemoveEvents, internalSetEvents, internalUpdate, internalUpdateLabels, redoChange, undoChange, updateSelected } from './internal-actions'
+import { computeLinks, filterEvents } from '../utils/event-utils'
 import type { IEventFilter } from '../interfaces/configuration/event-operations'
 import { DateTime } from 'luxon'
 import { fixDate, removeInternals } from '../utils/date'
@@ -24,19 +23,21 @@ import useAnalysisStore, { type AnalysisFile } from './analysis-store'
 export type IntervalType = 'day' | 'week' | 'month' | 'custom'
 
 type HistoryAction = 'ADD' | 'UPDATE' | 'REMOVE'
-export interface IChangeHistory {
-  action: HistoryAction
-  from: {
-    entities: IEntity[]
-    links: ILink[]
-    shapes: IShape[]
-  }
-  to: {
-    entities: IEntity[]
-    links: ILink[]
-    shapes: IShape[]
-  }
+export interface IChangeSet {
+  entities: IEntity[]
+  links: ILink[]
+  shapes: IShape[]
+  events: IEvent[]
 }
+
+export interface IChange {
+  action: HistoryAction
+  from: IChangeSet
+  to: IChangeSet
+}
+
+// Changes that are made together, as a merge, are undone and redone together
+export type IChangeHistory = IChange | { action: 'GROUP', changes: IChange[] }
 
 export interface MainState {
   entities: Record<string, IEntity[]>
@@ -337,61 +338,11 @@ const useMainStore = create<MainState>((set, get) => ({
     internalRemove(true, [], links)
   },
 
-  setEvent: (...newEvents: IEvent[]) => {
-    const { events, created } = assignLinks(newEvents, Object.values(get().entities).flat())
-    if (created.length > 0) {
-      internalAdd(false, created, [])
-    }
-
-    set((state) => {
-      let minDate = state.minDate
-      let maxDate = state.maxDate
-      const update = produce(state.events, eventsDraft => {
-        events.forEach(e => {
-          const draft = produce(e, eDraft => {
-            eDraft.Date = fixDate(e.Date)!
-            if (e.Id == null || e.Id === '') {
-              eDraft.Id = generateUUID()
-            }
-          })
-          
-          if (draft.Date < minDate) {
-            minDate = draft.Date
-          }
-
-          if (draft.Date > maxDate) {
-            maxDate = draft.Date
-          }
-
-          eventsDraft[draft.Id] = draft
-        })
-      })
-
-      return ({
-        dirty: true,
-        events: update,
-        minDate,
-        maxDate
-      })
-    })
-
-    get().updateComputedLinks()
+  setEvent: (...events: IEvent[]) => {
+    internalSetEvents(true, events)
   },
   removeEvent: (...events: IEvent[]) => {
-    set((state) => {
-      const update = produce(state.events, draft => {
-        events.forEach(e => {
-          delete draft[e.Id]
-        })
-      })
-
-      return ({
-        dirty: true,
-        events: update
-      })
-    })
-
-    get().updateComputedLinks()
+    internalRemoveEvents(true, events)
   },
   setEventFilter: (filter: Record<string, IEventFilter[] | undefined>) => {
     set(() => ({
@@ -502,7 +453,7 @@ const useMainStore = create<MainState>((set, get) => ({
       if (parsed.Events.some(e => (e as IPhaseEvent).Description != null)) {
         parsed.PhaseEvents = parsed.Events as IPhaseEvent[]
       } else {
-        get().setEvent(...parsed.Events as IEvent[])
+        internalSetEvents(false, parsed.Events as IEvent[])
       }
     }
 
@@ -551,48 +502,26 @@ const useMainStore = create<MainState>((set, get) => ({
   canUndo: false,
   canRedo: false,
   undo: () => {
-    if (get().canUndo) {
-      const history = get().history[get().historyPosition]
-      const nextIdx = get().historyPosition + 1
-
-      switch (history.action) {
-        case 'ADD':
-          internalRemove(false, history.to.entities, history.to.links, history.to.shapes)
-          break
-        case 'UPDATE':
-          internalUpdate(false, history.from.entities, history.from.links, history.from.shapes, false)
-          break
-        case 'REMOVE':
-          internalAdd(false, history.from.entities, history.from.links, false, history.from.shapes)
-          break
-      }
-
-      set((state) => ({
-        canUndo: nextIdx < state.history.length,
-        canRedo: true,
-        historyPosition: nextIdx
-      }))
+    if (!get().canUndo) {
+      return
     }
+
+    const nextIdx = get().historyPosition + 1
+    undoChange(get().history[get().historyPosition])
+
+    set((state) => ({
+      canUndo: nextIdx < state.history.length,
+      canRedo: true,
+      historyPosition: nextIdx
+    }))
   },
   redo: () => {
     if (!get().canRedo) {
       return
     }
 
-    const history = get().history[get().historyPosition - 1]
     const nextIdx = get().historyPosition - 1
-
-    switch (history.action) {
-      case 'ADD':
-        internalAdd(false, history.to.entities, history.to.links, false, history.to.shapes)
-        break
-      case 'UPDATE':
-        internalUpdate(false, history.to.entities, history.to.links, history.to.shapes)
-        break
-      case 'REMOVE':
-        internalRemove(false, history.from.entities, history.from.links, history.from.shapes)
-        break
-    }
+    redoChange(get().history[nextIdx])
 
     set(() => ({
       canRedo: nextIdx > 0,

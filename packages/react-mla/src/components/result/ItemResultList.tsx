@@ -15,7 +15,7 @@ import Icon from '../common/Icon'
 import Modal from '../common/Modal'
 import TableTool from '../tools/TableTool'
 import { toDateString } from '../../utils/date'
-import { internalAdd } from '../../store/internal-actions'
+import { inHistoryGroup, internalAdd } from '../../store/internal-actions'
 import { NoResults, ResultError, ResultNotice, secondaryButton, sectionLabel } from '../tools/ToolParts'
 import { useTranslation } from 'react-i18next'
 import { type EventGroup, buildEventGroups } from './event-groups'
@@ -152,21 +152,24 @@ function ItemResultList (props: ItemResultProps) {
     add(groupToAdd)
   }
 
+  // Everything is added in one step of the history, so that undo takes all of it away
   function addAll () {
-    if (Object.keys(mainEntities).length > 0) {
-      const entities: IEntity[] = []
-      const links: ILink[] = []
+    inHistoryGroup(() => {
+      if (Object.keys(mainEntities).length > 0) {
+        const entities: IEntity[] = []
+        const links: ILink[] = []
 
-      Object.values(mainEntities).flat().forEach(g => {
-        gatherGroup(g, entities, links)
-      })
+        Object.values(mainEntities).flat().forEach(g => {
+          gatherGroup(g, entities, links)
+        })
 
-      add(entities, links)
-    }
+        add(entities, links)
+      }
 
-    if (eventGroups.length > 0) {
-      setEvents(...Object.values(eventGroups).flatMap(e => e.Events))
-    }
+      if (eventGroups.length > 0) {
+        setEvents(...Object.values(eventGroups).flatMap(e => e.Events))
+      }
+    })
 
     setTool(undefined)
   }

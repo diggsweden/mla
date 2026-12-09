@@ -4,14 +4,15 @@
 
 import { type WritableDraft, produce } from 'immer'
 import type { DateTime } from 'luxon'
-import type { IChartBase, IEntity, IHistory, ILink } from '../interfaces/data-models'
+import type { IChartBase, IEntity, IEvent, IHistory, ILink } from '../interfaces/data-models'
 import type { IShape } from '../interfaces/data-models/shape'
 import configService from '../services/configurationService'
 import { generateUUID, getId, isLinked, mergeProps } from '../utils/utils'
-import useMainStore, { type IChangeHistory, type MainState } from './main-store'
+import useMainStore, { type IChange, type IChangeHistory, type IChangeSet, type MainState } from './main-store'
 import { setPositions } from '../utils/vis-data-utils'
 import viewService from '../services/viewService'
 import { fixDate } from '../utils/date'
+import { assignLinks } from '../utils/event-utils'
 import i18n from 'i18next'
 
 const MAX_HISTORY = 20
@@ -81,8 +82,42 @@ function replaceVersion<T extends IChartBase> (existing: T[], version: T): T[] {
   return [version, ...existing.filter(x => x.InternalId !== version.InternalId)].sort(sortByDate)
 }
 
+const noChange = (): IChangeSet => ({ entities: [], links: [], shapes: [], events: [] })
+
+// The changes of a group that is being made, they become one step in the history when the group is done
+let group: IChange[] | undefined
+
+// Makes the changes in one step of the history, so that they are undone and redone together
+export function inHistoryGroup (makeChanges: () => void) {
+  if (group != null) {
+    makeChanges()
+    return
+  }
+
+  const changes: IChange[] = []
+  group = changes
+  try {
+    makeChanges()
+  } finally {
+    group = undefined
+    if (changes.length > 0) {
+      useMainStore.setState(state => produce(state, draft => {
+        addToHistory(draft, changes.length === 1 ? changes[0] : { action: 'GROUP', changes })
+      }))
+    }
+  }
+}
+
+function pushHistory (draft: WritableDraft<MainState>, change: IChange) {
+  if (group != null) {
+    group.push(change)
+  } else {
+    addToHistory(draft, change)
+  }
+}
+
 // A change replaces the changes that were undone, so that undo and redo follow the new changes
-function pushHistory (draft: WritableDraft<MainState>, change: IChangeHistory) {
+function addToHistory (draft: WritableDraft<MainState>, change: IChangeHistory) {
   draft.history.splice(0, draft.historyPosition)
   draft.history.unshift(change)
   draft.historyPosition = 0
@@ -115,7 +150,8 @@ export const updateSelected = (selectedIds?: string[]) => {
   })
 }
 
-export const internalAdd = (addHistory: boolean, entities: IEntity[], links: ILink[], setSelected = false, shapes: IShape[] = []) => {
+// Gives back what was added, with the internal ids it got
+export const internalAdd = (addHistory: boolean, entities: IEntity[], links: ILink[], setSelected = false, shapes: IShape[] = []): { entities: IEntity[], links: ILink[] } => {
   const addedEntities: IEntity[] = []
   const addedLinks: ILink[] = []
   useMainStore.setState(state => {
@@ -185,8 +221,8 @@ export const internalAdd = (addHistory: boolean, entities: IEntity[], links: ILi
       if (addHistory) {
         pushHistory(draft, {
           action: 'ADD',
-          from: { entities: [], links: [], shapes: [] },
-          to: { entities: addedEntities, links: addedLinks, shapes }
+          from: noChange(),
+          to: { ...noChange(), entities: addedEntities, links: addedLinks, shapes }
         })
       }
 
@@ -213,6 +249,7 @@ export const internalAdd = (addHistory: boolean, entities: IEntity[], links: ILi
   })
 
   updateSelected()
+  return { entities: addedEntities, links: addedLinks }
 }
 
 // A change is marked as modified, unless it puts back what was there before, as undo does
@@ -260,8 +297,8 @@ export const internalUpdate = (addHistory: boolean, entities: IEntity[], links: 
 
         pushHistory(draft, {
           action: 'UPDATE',
-          from: { entities: restoreE, links: restoreL, shapes: restoreS },
-          to: { entities, links, shapes }
+          from: { ...noChange(), entities: restoreE, links: restoreL, shapes: restoreS },
+          to: { ...noChange(), entities, links, shapes }
         })
       }
 
@@ -283,12 +320,11 @@ export const internalUpdate = (addHistory: boolean, entities: IEntity[], links: 
 export const internalRemove = (addHistory: boolean, entities: IEntity[], links: ILink[], shapes: IShape[] = []) => {
   useMainStore.setState(state => {
     return produce(state, draft => {
-      if (addHistory) {
-        pushHistory(draft, {
-          action: 'REMOVE',
-          from: { entities, links, shapes },
-          to: { entities: [], links: [], shapes: [] }
-        })
+      // The links that are removed with their entities are added to the change, so that undo gives them back
+      const change: IChange = {
+        action: 'REMOVE',
+        from: { ...noChange(), entities, links: [...links], shapes },
+        to: noChange()
       }
 
       for (const entity of entities) {
@@ -307,9 +343,9 @@ export const internalRemove = (addHistory: boolean, entities: IEntity[], links: 
 
           for (const link of Object.values(draft.links).map(l => l[0])) {
             if (isLinked(entity, link)) {
-              copyLinks[getId(link)].forEach(remove => {
-                if (addHistory && !draft.history[0].from.links.some(l => l.InternalId === remove.InternalId)) {
-                  draft.history[0].from.links.push(remove)
+              state.links[getId(link)]?.forEach(remove => {
+                if (!change.from.links.some(l => l.InternalId === remove.InternalId)) {
+                  change.from.links.push(remove)
                 }
               })
 
@@ -348,10 +384,150 @@ export const internalRemove = (addHistory: boolean, entities: IEntity[], links: 
         draft.selectedShapeIds = draft.selectedShapeIds.filter(x => !removed.has(x))
         draft.dirty = true
       }
+
+      if (addHistory) {
+        pushHistory(draft, change)
+      }
     })
   })
 
   updateSelected()
+}
+
+function widenByEvent (draft: WritableDraft<MainState>, event: IEvent) {
+  if (event.Date < draft.minDate) {
+    draft.minDate = event.Date
+  }
+
+  if (draft.maxDate < event.Date) {
+    draft.maxDate = event.Date
+  }
+}
+
+// An event with an id that is already there replaces it. The entities that the events are linked to and that are not
+// in the chart are created, in the same change, so that undo removes them with the events
+export const internalSetEvents = (addHistory: boolean, newEvents: IEvent[]) => {
+  const { events, created } = assignLinks(newEvents, Object.values(useMainStore.getState().entities).flat())
+  const added = created.length > 0 ? internalAdd(false, created, []).entities : []
+
+  useMainStore.setState(state => produce(state, draft => {
+    const previous: IEvent[] = []
+    const set: IEvent[] = []
+    for (const e of events) {
+      const event = produce(e, eDraft => {
+        eDraft.Date = fixDate(e.Date)!
+        if (e.Id == null || e.Id === '') {
+          eDraft.Id = generateUUID()
+        }
+      })
+
+      const before = state.events[event.Id]
+      if (before != null && !previous.includes(before)) {
+        previous.push(before)
+      }
+
+      set.push(event)
+      widenByEvent(draft, event)
+      draft.events[event.Id] = event
+    }
+
+    if (addHistory && (set.length > 0 || added.length > 0)) {
+      pushHistory(draft, {
+        action: added.length > 0 || previous.length === 0 ? 'ADD' : 'UPDATE',
+        from: { ...noChange(), events: previous },
+        to: { ...noChange(), entities: added, events: set }
+      })
+    }
+
+    draft.dirty = true
+  }))
+
+  useMainStore.getState().updateComputedLinks()
+}
+
+export const internalRemoveEvents = (addHistory: boolean, events: IEvent[]) => {
+  useMainStore.setState(state => produce(state, draft => {
+    const removed = [...new Set(events.map(e => state.events[e.Id]).filter((e): e is IEvent => e != null))]
+    for (const event of removed) {
+      delete draft.events[event.Id]
+    }
+
+    if (addHistory && removed.length > 0) {
+      pushHistory(draft, {
+        action: 'REMOVE',
+        from: { ...noChange(), events: removed },
+        to: noChange()
+      })
+    }
+
+    draft.dirty = true
+  }))
+
+  useMainStore.getState().updateComputedLinks()
+}
+
+// Takes away the events that a change put there and puts back those it took away
+function swapEvents (remove: IEvent[], put: IEvent[]) {
+  if (remove.length === 0 && put.length === 0) {
+    return
+  }
+
+  useMainStore.setState(state => produce(state, draft => {
+    for (const event of remove) {
+      delete draft.events[event.Id]
+    }
+
+    for (const event of put) {
+      draft.events[event.Id] = event
+      widenByEvent(draft, event)
+    }
+
+    draft.dirty = true
+  }))
+
+  useMainStore.getState().updateComputedLinks()
+}
+
+export function undoChange (change: IChangeHistory) {
+  if (change.action === 'GROUP') {
+    [...change.changes].reverse().forEach(c => { undoChange(c) })
+    return
+  }
+
+  switch (change.action) {
+    case 'ADD':
+      internalRemove(false, change.to.entities, change.to.links, change.to.shapes)
+      break
+    case 'UPDATE':
+      internalUpdate(false, change.from.entities, change.from.links, change.from.shapes, false)
+      break
+    case 'REMOVE':
+      internalAdd(false, change.from.entities, change.from.links, false, change.from.shapes)
+      break
+  }
+
+  swapEvents(change.to.events, change.from.events)
+}
+
+export function redoChange (change: IChangeHistory) {
+  if (change.action === 'GROUP') {
+    change.changes.forEach(c => { redoChange(c) })
+    return
+  }
+
+  switch (change.action) {
+    case 'ADD':
+      internalAdd(false, change.to.entities, change.to.links, false, change.to.shapes)
+      break
+    case 'UPDATE':
+      internalUpdate(false, change.to.entities, change.to.links, change.to.shapes)
+      break
+    case 'REMOVE':
+      internalRemove(false, change.from.entities, change.from.links, change.from.shapes)
+      break
+  }
+
+  swapEvents(change.from.events, change.to.events)
 }
 
 export const internalUpdateLabels = () => {
