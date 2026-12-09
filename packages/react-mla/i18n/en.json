@@ -590,7 +590,7 @@
   "template step try": "Try and save",
   "template note file": "Change the settings until the preview looks right",
   "template note map": "* must have a value before Next",
-  "template close title": "Close New template without saving?",
+  "template close title": "Close {{name}} without saving?",
   "template close text": "What you have chosen is lost. Nothing in the chart changes.",
   "template close anyway": "Close without saving",
   "template keep going": "Continue with the template",
@@ -612,5 +612,17 @@
   "template sides swapped": "The sides have changed places, as {{link}} goes from {{from}} to {{to}}.",
   "template valid from": "Valid from",
   "template valid to": "Valid to",
-  "templates": "Templates"
+  "templates": "Templates",
+  "edit template": "Change template",
+  "template read": "Read template",
+  "template change": "Change the template",
+  "template more": "More for {{name}}",
+  "template remove": "Remove",
+  "template remove title": "Remove the template?",
+  "template remove text": "The template {{name}} is removed from this browser. Nothing in the chart changes.",
+  "template search": "Search templates",
+  "template no match": "No template matches \"{{query}}\".",
+  "template file not a template": "The file is not an import template.",
+  "template file version": "The template is of version {{version}}, which this version of MLA cannot read.",
+  "template file unknown types": "{{name}} uses types that are not in the configuration: {{types}}."
 }

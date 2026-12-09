@@ -47,6 +47,23 @@ export function newDraft (id: string): Draft {
   }
 }
 
+// A saved template opened again in the guide, with a file to try it on when there is one
+export function templateDraft (template: IImportTemplate, sample?: SampleFile): Draft {
+  const empty = newDraft(template.Id)
+  return {
+    ...empty,
+    sample,
+    format: template.Format,
+    kind: template.Entity ? 'Entity' : template.Link ? 'Link' : template.Event ? 'Event' : undefined,
+    entity: template.Entity ?? empty.entity,
+    link: template.Link ?? empty.link,
+    event: template.Event ? { ...template.Event, Date: template.Event.Date === '' ? undefined : template.Event.Date } : empty.event,
+    name: template.Name,
+    icon: template.Icon,
+    description: template.Description
+  }
+}
+
 // The template the draft gives, in the form it is saved and put in the configuration
 export function draftTemplate (draft: Draft): IImportTemplate {
   const template: IImportTemplate = {

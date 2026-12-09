@@ -45,8 +45,9 @@ interface ImportState {
   add: (result: ReadResult, summary: ImportSummary) => Promise<void>
   // Another file with the same template, the answers are asked again as they are about the file
   again: () => void
-  // Keeps a template made in this browser and chooses it
+  // Keeps a template made in this browser and chooses it, with the file that was chosen read again with it
   saveTemplate: (template: IImportTemplate) => void
+  removeTemplate: (id: string) => void
 }
 
 const empty = { file: undefined, answers: {}, adding: false, done: undefined }
@@ -126,9 +127,18 @@ const useImportStore = create<ImportState>((set, get) => ({
     set(() => ({ ...empty }))
   },
   saveTemplate: (template) => {
-    const own = [...get().own.filter(x => x.Id !== template.Id), template]
+    const current = get().own
+    const at = current.findIndex(x => x.Id === template.Id)
+    // A changed template keeps its place in the list
+    const own = at < 0 ? [...current, template] : current.map(x => x.Id === template.Id ? template : x)
     storeOwnTemplates(own)
-    set(() => ({ own, ...empty, template }))
+    const file = get().file
+    set(() => ({ own, ...empty, template, file: file != null ? { ...file, parsed: readCsvFile(file.text, template) } : undefined }))
+  },
+  removeTemplate: (id) => {
+    const own = get().own.filter(x => x.Id !== id)
+    storeOwnTemplates(own)
+    set(state => state.template?.Id === id ? { own, ...empty, template: undefined } : { own })
   }
 }))
 

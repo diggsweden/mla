@@ -590,7 +590,7 @@
   "template step try": "Prova och spara",
   "template note file": "Byt inställning tills förhandsvisningen ser rätt ut",
   "template note map": "* måste ha ett värde innan Nästa går",
-  "template close title": "Stänga Ny mall utan att spara?",
+  "template close title": "Stänga {{name}} utan att spara?",
   "template close text": "Det du har valt försvinner. Inget i diagrammet ändras.",
   "template close anyway": "Stäng utan att spara",
   "template keep going": "Fortsätt med mallen",
@@ -612,5 +612,17 @@
   "template sides swapped": "Sidorna har bytt plats, eftersom {{link}} går från {{from}} till {{to}}.",
   "template valid from": "Gäller från",
   "template valid to": "Gäller till",
-  "templates": "Mallar"
+  "templates": "Mallar",
+  "edit template": "Ändra mall",
+  "template read": "Läs in mall",
+  "template change": "Ändra mallen",
+  "template more": "Mer för {{name}}",
+  "template remove": "Ta bort",
+  "template remove title": "Ta bort mallen?",
+  "template remove text": "Mallen {{name}} tas bort från den här webbläsaren. Inget i diagrammet ändras.",
+  "template search": "Sök mall",
+  "template no match": "Ingen mall passar \"{{query}}\".",
+  "template file not a template": "Filen är ingen importmall.",
+  "template file version": "Mallen har version {{version}}, som den här versionen av MLA inte kan läsa.",
+  "template file unknown types": "{{name}} använder typer som inte finns i konfigurationen: {{types}}."
 }

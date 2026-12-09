@@ -8,6 +8,10 @@ import useImportStore, { importTemplates } from '../../store/import-store'
 import useMainStore from '../../store/main-store'
 import configService from '../../services/configurationService'
 import NewTemplateDialog from '../modal/import/NewTemplateDialog'
+import type { IImportTemplate } from '../../interfaces/configuration'
+import { checkTemplate } from '../../utils/import/own-templates'
+import { generateUUID } from '../../utils/utils'
+import TemplateList from './TemplateList'
 import { missingColumns, readRows, templateColumns, templateQuestions } from '../../utils/import/read'
 import { summarize } from '../../utils/import/summary'
 import Icon from '../common/Icon'
@@ -24,7 +28,10 @@ function TemplateImportTool () {
   const templates = useMemo(() => importTemplates(own), [own])
   // Templates are made by those who may, the others only use them
   const makes = configService.getConfiguration().Menu?.Archive?.ImportTemplates !== false
-  const [making, setMaking] = useState(false)
+  // The guide, for a new template or to change one of this browser with the file it did not fit
+  const [guide, setGuide] = useState<{ template?: IImportTemplate, sample?: { name: string, text: string } }>()
+  const [templateError, setTemplateError] = useState<string>()
+  const templateInput = useRef<HTMLInputElement>(null)
 
   const template = useImportStore(s => s.template)
   const file = useImportStore(s => s.file)
@@ -82,19 +89,47 @@ function TemplateImportTool () {
     read(e.dataTransfer.files)
   }
 
+  // A template from a file, which is kept as one of this browser. One with the id of a template of the configuration gets an id of its own
+  function readTemplate (chosen: File | undefined) {
+    if (chosen == null) return
+    setTemplateError(undefined)
+    void chosen.text().then(text => {
+      const checked = checkTemplate(text)
+      if ('reason' in checked) {
+        setTemplateError(checked.reason)
+        return
+      }
+      const fromConfig = configService.getImportTemplates().some(x => x.Id === checked.template.Id)
+      useImportStore.getState().saveTemplate(fromConfig ? { ...checked.template, Id: generateUUID() } : checked.template)
+    }, () => { setTemplateError(t('import could not read file')) })
+  }
+
+  const quiet = 'm:inline-flex m:items-center m:gap-1 m:text-[12.5px] m:font-medium m:text-blue-800 m:hover:underline m:cursor-pointer'
+  const dialog = guide != null && <NewTemplateDialog template={guide.template} sample={guide.sample} onClose={() => { setGuide(undefined) }} />
+
   // Quiet links at the bottom, so that no one thinks a template has to be made to import
-  const templateActions = makes && <div className="m:flex m:items-center m:gap-4 m:px-3 m:py-2.5 m:border-t m:border-gray-200">
-    <span className="m:text-[12px] m:font-semibold m:text-gray-600">{t('templates')}</span>
-    <button type="button" className="m:inline-flex m:items-center m:gap-1 m:text-[12.5px] m:font-medium m:text-blue-800 m:hover:underline m:cursor-pointer" onClick={() => { setMaking(true) }}>
-      <Icon name="add" className="m:w-4 m:h-4" />{t('new template')}
-    </button>
-    {making && <NewTemplateDialog onClose={() => { setMaking(false) }} />}
+  const templateActions = makes && <div className="m:flex m:flex-col m:gap-2 m:px-3 m:py-2.5 m:border-t m:border-gray-200">
+    <input ref={templateInput} type="file" accept=".json,application/json" className="m:hidden" aria-label={t('template read')}
+      onChange={(e) => { readTemplate(e.target.files?.[0]); e.target.value = '' }} />
+    <span className="m:flex m:flex-wrap m:items-center m:gap-x-3 m:gap-y-1">
+      <span className="m:text-[12px] m:font-semibold m:text-gray-600">{t('templates')}</span>
+      <button type="button" className={quiet} onClick={() => { setGuide({}) }}>
+        <Icon name="add" className="m:w-4 m:h-4" />{t('new template')}
+      </button>
+      <button type="button" className={quiet} onClick={() => { templateInput.current?.click() }}>
+        <Icon name="file_open" className="m:w-4 m:h-4" />{t('template read')}
+      </button>
+    </span>
+    {templateError && <span role="alert" className="m:flex m:items-start m:gap-1.5 m:text-[12px] m:text-red-800">
+      <Icon name="error" className="m:w-4 m:h-4 m:shrink-0 m:text-red-700" />{templateError}
+    </span>}
   </div>
 
   if (templates.length === 0) {
     return <div className="m:flex m:flex-col">
       <p className="m:px-3 m:py-3 m:text-[13px] m:text-gray-600">{t('import no templates')}</p>
       {templateActions}
+      {dialog}
     </div>
   }
 
@@ -142,22 +177,7 @@ function TemplateImportTool () {
   if (template == null || file == null) {
     return <div className="m:flex m:flex-col">
       {fileInput}
-      <span className={sectionLabel + ' m:px-3 m:pt-3 m:pb-1'}>{t('import what')}</span>
-      <div role="radiogroup" aria-label={t('import what')} className="m:flex m:flex-col">
-        {templates.map(x => (
-          <button key={x.Id} type="button" role="radio" aria-checked={template?.Id === x.Id} onClick={() => { chooseTemplate(x) }}
-            className={'m:flex m:items-start m:gap-2.5 m:px-3 m:py-2.5 m:border-b m:last:border-b-0 m:border-gray-100 m:text-left m:cursor-pointer ' + (template?.Id === x.Id ? 'm:bg-blue-50' : 'm:hover:bg-gray-50')}>
-            <span className={'m:mt-0.5 m:w-4 m:h-4 m:shrink-0 m:rounded-full m:border-gray-500 ' + (template?.Id === x.Id ? 'm:border-[5px] m:border-blue-600' : 'm:border-[1.5px]')} />
-            <Icon name={x.Icon ?? 'upload_file'} className="m:w-[18px] m:h-[18px] m:shrink-0 m:text-primary" />
-            <span className="m:flex m:flex-col m:gap-0.5 m:min-w-0">
-              <span className="m:flex m:items-center m:gap-1.5 m:text-[13px] m:font-semibold">{x.Name}
-                {own.includes(x) && <span className="m:rounded m:bg-gray-100 m:px-1.5 m:text-[11px] m:font-semibold m:text-gray-700">{t('own template')}</span>}
-              </span>
-              <span className="m:text-[12px] m:text-gray-600">{x.Description}</span>
-            </span>
-          </button>
-        ))}
-      </div>
+      <TemplateList templates={templates} own={own} chosen={template} makes={makes} onChoose={chooseTemplate} onEdit={(x) => { setGuide({ template: x }) }} />
       {template != null && <div className="m:flex m:flex-col m:gap-2 m:px-3 m:py-3 m:border-t m:border-gray-100">
         <span className={sectionLabel}>{t('choose file')}</span>
         {reading == null
@@ -176,6 +196,7 @@ function TemplateImportTool () {
         <span className="m:text-[12px] m:text-gray-600">{t('import reads columns', { name: template.Name, columns: templateColumns(template).join(', ') })}</span>
       </div>}
       {templateActions}
+      {dialog}
     </div>
   }
 
@@ -198,8 +219,13 @@ function TemplateImportTool () {
       <span className="m:flex m:items-center m:gap-2 m:font-semibold"><Icon name="block" className="m:w-4 m:h-4 m:text-red-700" />{t('import cannot read', { name: template.Name })}</span>
       <span className="m:flex m:flex-col"><b className="m:text-[12px]">{t('import missing in file')}</b><span>{missing.join(', ')}</span></span>
       <span className="m:flex m:flex-col m:text-gray-600"><span className="m:text-[12px] m:font-semibold">{t('import file has')}</span><span>{file.parsed.columns.join(', ')}</span></span>
-      <span>{t('import check template')}</span>
+      {makes && own.includes(template)
+        ? <button type="button" className={secondaryButton + ' m:self-start m:flex m:items-center m:gap-1.5'} onClick={() => { setGuide({ template, sample: { name: file.name, text: file.text } }) }}>
+          <Icon name="edit" className="m:w-4 m:h-4" />{t('template change')}
+        </button>
+        : <span>{t('import check template')}</span>}
     </div>}
+    {dialog}
 
     {missing.length === 0 && questions.length > 0 && <div className="m:flex m:flex-col m:gap-2 m:rounded-md m:border m:border-blue-200 m:bg-blue-50 m:px-3 m:py-2.5">
       {questions.map(q => (

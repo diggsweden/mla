@@ -4,7 +4,7 @@
 
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { IImportFormat } from '../../../interfaces/configuration'
+import type { IImportFormat, IImportTemplate } from '../../../interfaces/configuration'
 import useImportStore from '../../../store/import-store'
 import { dateProblem, guessDateFormat, guessDelimiter } from '../../../utils/import/format'
 import { download } from '../../../utils/import/download'
@@ -19,7 +19,7 @@ import LinkStep from './LinkStep'
 import { KindChoice } from './MapParts'
 import FileStep from './FileStep'
 import TrialStep from './TrialStep'
-import { type Draft, draftReady, draftTemplate, newDraft } from './template-draft'
+import { type Draft, draftReady, draftTemplate, newDraft, templateDraft } from './template-draft'
 
 const main = 'm:h-8 m:min-w-20 m:whitespace-nowrap m:px-4 m:rounded-sm m:bg-primary m:text-white m:text-[14px] m:font-medium m:cursor-pointer m:enabled:hover:brightness-110 m:disabled:opacity-50 m:disabled:cursor-default'
 const plain = 'm:h-8 m:min-w-20 m:whitespace-nowrap m:px-4 m:rounded-sm m:bg-gray-200 m:text-gray-900 m:text-[14px] m:font-medium m:cursor-pointer m:hover:bg-gray-300'
@@ -27,12 +27,23 @@ const outlined = 'm:h-8 m:px-3 m:inline-flex m:items-center m:gap-1.5 m:rounded-
 
 interface Props {
   onClose: () => void
+  // A template of this browser to change, and the file it did not fit
+  template?: IImportTemplate
+  sample?: { name: string, text: string }
 }
 
-// Makes an import template in three steps: the file and how it is written, what a row is, and a trial with the name of the template
+// Makes an import template in three steps: the file and how it is written, what a row is, and a trial with the name of the template.
+// Changes a template in the same steps, filled in
 export default function NewTemplateDialog (props: Props) {
   const { t } = useTranslation()
-  const [draft, setDraft] = useState<Draft>(() => newDraft(generateUUID()))
+  const editing = props.template != null
+  const [draft, setDraft] = useState<Draft>(() => {
+    if (props.template == null) return newDraft(generateUUID())
+    const sample = props.sample ? { name: props.sample.name, size: props.sample.text.length, text: props.sample.text } : undefined
+    return templateDraft(props.template, sample)
+  })
+  // What the template was when the guide opened, to know whether anything has changed
+  const [initial] = useState(() => JSON.stringify(draftTemplate(draft)))
   const [step, setStep] = useState(0)
   const [asking, setAsking] = useState(false)
   const [error, setError] = useState<string>()
@@ -49,9 +60,11 @@ export default function NewTemplateDialog (props: Props) {
       const text = e.target?.result
       if (typeof text !== 'string') return
       setDraft(d => {
-        const format = first ? { ...d.format, Delimiter: guessDelimiter(text) } : d.format
+        // The format of a template that is changed is kept as it is
+        const guess = first && !editing
+        const format = guess ? { ...d.format, Delimiter: guessDelimiter(text) } : d.format
         const parsed = readCsvFile(text, { ...template, Format: format })
-        return { ...d, sample: { name, size: blob.size, blob, text }, format: first ? { ...format, Date: guessDateFormat(parsed, format.Date) } : format }
+        return { ...d, sample: { name, size: blob.size, blob, text }, format: guess ? { ...format, Date: guessDateFormat(parsed, format.Date) } : format }
       })
     }
     reader.onerror = () => { setError(t('import could not read file')) }
@@ -73,7 +86,7 @@ export default function NewTemplateDialog (props: Props) {
 
   // Closing in the middle asks first, unless nothing has been chosen
   function close () {
-    if (draft.sample != null) {
+    if (draft.sample != null || JSON.stringify(template) !== initial) {
       setAsking(true)
     } else {
       props.onClose()
@@ -88,7 +101,7 @@ export default function NewTemplateDialog (props: Props) {
   const steps = [t('template step file'), t('template step map'), t('template step try')]
   const notes = [t('template note file'), t('template note map'), '']
 
-  return <Modal show title={t('new template')} mode="save" wide fitScreen className="m:max-w-[1120px]" onNegative={close} onEscape={close}>
+  return <Modal show title={editing ? t('edit template') : t('new template')} mode="save" wide fitScreen className="m:max-w-[1120px]" onNegative={close} onEscape={close}>
     <ol className="m:flex m:gap-1 m:px-6 m:py-3 m:border-b m:border-gray-200">
       {steps.map((name, i) => (
         <li key={name} aria-current={i === step ? 'step' : undefined}
@@ -132,7 +145,7 @@ export default function NewTemplateDialog (props: Props) {
       {asking && <div className="m:absolute m:inset-0 m:flex m:items-center m:justify-center m:bg-white/70">
         <div role="alertdialog" aria-modal="true" aria-labelledby="template-close-title" aria-describedby="template-close-text"
           className="m:flex m:flex-col m:gap-3 m:w-[480px] m:max-w-full m:rounded-md m:border m:border-gray-200 m:bg-white m:p-5 m:shadow-xl">
-          <span id="template-close-title" className="m:text-[16px] m:font-semibold">{t('template close title')}</span>
+          <span id="template-close-title" className="m:text-[16px] m:font-semibold">{t('template close title', { name: editing ? t('edit template') : t('new template') })}</span>
           <span id="template-close-text" className="m:text-[13px] m:text-gray-700">{t('template close text')}</span>
           <span className="m:flex m:justify-end m:gap-2">
             <button type="button" className={plain} onClick={props.onClose}>{t('template close anyway')}</button>
