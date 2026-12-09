@@ -624,5 +624,6 @@
   "template no match": "No template matches \"{{query}}\".",
   "template file not a template": "The file is not an import template.",
   "template file version": "The template is of version {{version}}, which this version of MLA cannot read.",
-  "template file unknown types": "{{name}} uses types that are not in the configuration: {{types}}."
+  "template file unknown types": "{{name}} uses types that are not in the configuration: {{types}}.",
+  "import choose template first": "First choose a template above"
 }

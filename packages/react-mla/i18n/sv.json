@@ -624,5 +624,6 @@
   "template no match": "Ingen mall passar \"{{query}}\".",
   "template file not a template": "Filen är ingen importmall.",
   "template file version": "Mallen har version {{version}}, som den här versionen av MLA inte kan läsa.",
-  "template file unknown types": "{{name}} använder typer som inte finns i konfigurationen: {{types}}."
+  "template file unknown types": "{{name}} använder typer som inte finns i konfigurationen: {{types}}.",
+  "import choose template first": "Välj först en mall ovan"
 }

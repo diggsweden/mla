@@ -27,7 +27,7 @@ interface Props {
   onEdit: (template: IImportTemplate) => void
 }
 
-// The templates to choose from. Those of this browser have a menu to change, share and remove them; those of the configuration have none
+// The templates to choose from, the chosen one marked by its background and a line to the left. Those of this browser have a menu to change, share and remove them; those of the configuration have none
 export default function TemplateList (props: Props) {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
@@ -61,7 +61,7 @@ export default function TemplateList (props: Props) {
   }
 
   return <>
-    <span className={sectionLabel + ' m:px-3 m:pt-3 m:pb-1'}>{t('import what')}</span>
+    <span className={sectionLabel + ' m:px-3 m:pt-3 m:pb-1'}>{t('template')}</span>
     {props.templates.length >= SEARCH_FROM && <div className="m:px-3 m:pb-2">
       <input type="search" value={query} onChange={(e) => { setQuery(e.target.value) }} aria-label={t('template search')} placeholder={t('template search')}
         className="m:h-8 m:w-full m:rounded-md m:border m:border-gray-300 m:bg-white m:px-2 m:text-[13px]" />
@@ -71,10 +71,9 @@ export default function TemplateList (props: Props) {
       {shown.map(x => {
         const on = props.chosen?.Id === x.Id
         const own = props.own.includes(x)
-        return <div key={x.Id} className="m:relative m:border-b m:last:border-b-0 m:border-gray-100">
+        return <div key={x.Id} className="m:relative m:border-b m:last:border-b-0 m:border-gray-200">
           <button type="button" role="radio" aria-checked={on} onClick={() => { props.onChoose(x) }}
-            className={'m:flex m:w-full m:items-start m:gap-2.5 m:px-3 m:py-2.5 m:text-left m:cursor-pointer ' + (own ? 'm:pr-10 ' : '') + (on ? 'm:bg-blue-50' : 'm:hover:bg-gray-50')}>
-            <span className={'m:mt-0.5 m:w-4 m:h-4 m:shrink-0 m:rounded-full m:border-gray-500 ' + (on ? 'm:border-[5px] m:border-blue-600' : 'm:border-[1.5px]')} />
+            className={'m:flex m:w-full m:items-start m:gap-2.5 m:pl-2.5 m:pr-3 m:py-2.5 m:border-l-[3px] m:text-left m:cursor-pointer ' + (own ? 'm:pr-10 ' : '') + (on ? 'm:border-l-primary m:bg-blue-50' : 'm:border-l-transparent m:hover:bg-gray-50')}>
             <Icon name={x.Icon ?? 'upload_file'} className="m:w-[18px] m:h-[18px] m:shrink-0 m:text-primary" />
             <span className="m:flex m:flex-col m:gap-0.5 m:min-w-0">
               <span className="m:flex m:items-center m:gap-1.5 m:text-[13px] m:font-semibold">{x.Name}

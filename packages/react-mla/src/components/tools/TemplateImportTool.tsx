@@ -108,16 +108,16 @@ function TemplateImportTool () {
   const dialog = guide != null && <NewTemplateDialog template={guide.template} sample={guide.sample} onClose={() => { setGuide(undefined) }} />
 
   // Quiet links at the bottom, so that no one thinks a template has to be made to import
-  const templateActions = makes && <div className="m:flex m:flex-col m:gap-2 m:px-3 m:py-2.5 m:border-t m:border-gray-200">
+  const templateActions = makes && <div className="m:mt-auto m:flex m:flex-col m:gap-2 m:px-3 m:py-2.5 m:border-t m:border-gray-200">
     <input ref={templateInput} type="file" accept=".json,application/json" className="m:hidden" aria-label={t('template read')}
       onChange={(e) => { readTemplate(e.target.files?.[0]); e.target.value = '' }} />
     <span className="m:flex m:flex-wrap m:items-center m:gap-x-3 m:gap-y-1">
-      <span className="m:text-[12px] m:font-semibold m:text-gray-600">{t('templates')}</span>
+      <span className="m:text-[12px] m:font-medium m:text-gray-500">{t('templates')}</span>
       <button type="button" className={quiet} onClick={() => { setGuide({}) }}>
         <Icon name="add" className="m:w-4 m:h-4" />{t('new template')}
       </button>
       <button type="button" className={quiet} onClick={() => { templateInput.current?.click() }}>
-        <Icon name="file_open" className="m:w-4 m:h-4" />{t('template read')}
+        <Icon name="folder_open" className="m:w-4 m:h-4" />{t('template read')}
       </button>
     </span>
     {templateError && <span role="alert" className="m:flex m:items-start m:gap-1.5 m:text-[12px] m:text-red-800">
@@ -126,7 +126,7 @@ function TemplateImportTool () {
   </div>
 
   if (templates.length === 0) {
-    return <div className="m:flex m:flex-col">
+    return <div className="m:flex m:flex-col m:min-h-full">
       <p className="m:px-3 m:py-3 m:text-[13px] m:text-gray-600">{t('import no templates')}</p>
       {templateActions}
       {dialog}
@@ -175,10 +175,18 @@ function TemplateImportTool () {
 
   // Choose a template and a file
   if (template == null || file == null) {
-    return <div className="m:flex m:flex-col">
+    return <div className="m:flex m:flex-col m:min-h-full">
       {fileInput}
       <TemplateList templates={templates} own={own} chosen={template} makes={makes} onChoose={chooseTemplate} onEdit={(x) => { setGuide({ template: x }) }} />
-      {template != null && <div className="m:flex m:flex-col m:gap-2 m:px-3 m:py-3 m:border-t m:border-gray-100">
+      {/* The file is shown before a template is chosen too, dimmed, so that the next step is seen */}
+      {template == null && <div className="m:flex m:flex-col m:gap-2 m:px-3 m:py-3 m:border-t m:border-gray-200">
+        <span className={sectionLabel + ' m:text-gray-400'}>{t('choose file')}</span>
+        <div aria-disabled="true" className="m:flex m:flex-col m:items-center m:gap-2 m:text-center m:px-3 m:py-5 m:rounded-lg m:border-2 m:border-dashed m:border-gray-200 m:bg-gray-50">
+          <Icon name="upload_file" className="m:w-7 m:h-7 m:text-gray-400" />
+          <span className="m:text-[13px] m:text-gray-500">{t('import choose template first')}</span>
+        </div>
+      </div>}
+      {template != null && <div className="m:flex m:flex-col m:gap-2 m:px-3 m:py-3 m:border-t m:border-gray-200">
         <span className={sectionLabel}>{t('choose file')}</span>
         {reading == null
           ? <div onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => { setOver(false) }} onDrop={onDrop}
