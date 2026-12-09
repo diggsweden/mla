@@ -2,9 +2,9 @@
 //
 // SPDX-License-Identifier: EUPL-1.2
 
-// Saves a text as a file the browser downloads
-export function download (name: string, text: string, type = 'text/csv') {
-  const url = URL.createObjectURL(new Blob([text], { type }))
+// Saves a text, or the bytes of a file, as a file the browser downloads
+export function download (name: string, content: BlobPart, type = 'text/csv') {
+  const url = URL.createObjectURL(new Blob([content], { type }))
   const a = document.createElement('a')
   a.download = name
   a.href = url

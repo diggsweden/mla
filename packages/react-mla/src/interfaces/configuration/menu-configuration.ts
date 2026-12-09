@@ -21,11 +21,14 @@ interface IStartMenuConfiguration {
 }
 
 // Import false leaves out the import. ImportTemplates false leaves out making and reading in templates of its own, so that
-// only the templates of the configuration are used. The imports made by a plugin are in Tillägg
+// only the templates of the configuration are used. The imports made by a plugin are in Tillägg.
+// Export and ExportTemplates do the same for the export
 interface IArchiveMenuConfiguration {
   Show?: boolean
   Import?: boolean
   ImportTemplates?: boolean
+  Export?: boolean
+  ExportTemplates?: boolean
 }
 
 // What the plugins add, as an import with a TransformFunction. Show false leaves out the menu

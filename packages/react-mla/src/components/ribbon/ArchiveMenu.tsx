@@ -6,6 +6,7 @@ import { useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import useMainStore from '../../store/main-store'
 import useImportStore from '../../store/import-store'
+import useExportStore from '../../store/export-store'
 import { getContextValue, setContextValue } from '../../utils/context'
 import queryService from '../../services/queryService'
 import Modal from '../common/Modal'
@@ -17,7 +18,7 @@ import HeaderMenu from './HeaderMenu'
 
 const fileApiSupported = Boolean(window.File && window.FileReader && window.FileList && window.Blob)
 
-// The menu Arkiv in the header: open and save the chart, save it as a picture, and the import with templates.
+// The menu Arkiv in the header: open and save the chart, save it as a picture, and the import and export with templates.
 // Imports made by a plugin are in Tillägg instead
 function ArchiveMenu () {
   const config = configService.getConfiguration()
@@ -40,6 +41,7 @@ function ArchiveMenu () {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const showImport = config.Menu?.Archive?.Import !== false
+  const showExport = config.Menu?.Archive?.Export !== false
 
   function saveRemote (name?: string) {
     if (loading) {
@@ -185,10 +187,9 @@ function ArchiveMenu () {
           <Separator />
           <Item icon="add_a_photo" label={t('save as picture')} onClick={run(saveImageAction)} />
         </>}
-        {showImport && <>
-          <Separator />
-          <Item icon="upload_file" label={t('import') + '…'} onClick={run(() => { useImportStore.getState().open() })} />
-        </>}
+        {(showImport || showExport) && <Separator />}
+        {showImport && <Item icon="upload_file" label={t('import') + '…'} onClick={run(() => { useImportStore.getState().open() })} />}
+        {showExport && <Item icon="download" label={t('export') + '…'} onClick={run(() => { useExportStore.getState().open() })} />}
       </>}
     </HeaderMenu>
     <Modal mode="save" show={showSave} title={t('save as')} onNegative={closeSave} onPositive={() => { saveRemote(newFilename) }}>

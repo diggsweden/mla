@@ -13,6 +13,7 @@ import { type IMapConfiguration } from './map-configuration'
 import { type IMenuConfiguration } from './menu-configuration'
 import { type IEventConfiguration } from './event-configuration'
 import { type IImportConfigurationSection } from './import-template'
+import { type IExportConfigurationSection } from './export-template'
 
 interface IConfiguration {
   Version: string
@@ -33,6 +34,8 @@ interface IConfiguration {
   }
   // The templates of the import in Arkiv
   Import?: IImportConfigurationSection
+  // The templates of the export in Arkiv
+  Export?: IExportConfigurationSection
   MapConfiguration?: IMapConfiguration
   Open: string
   Save: string

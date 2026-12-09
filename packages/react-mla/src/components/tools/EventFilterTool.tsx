@@ -14,6 +14,9 @@ import type { IEventFilter } from '../../interfaces/configuration/event-operatio
 import { filterEvents } from '../../utils/event-utils'
 import { produce } from 'immer'
 import { useTranslation } from 'react-i18next'
+import { encodeText, writeCsv } from '../../utils/export/csv'
+import { fileName } from '../../utils/export/build'
+import { download } from '../../utils/import/download'
 
 interface Props {
   items: IEvent[]
@@ -73,20 +76,6 @@ function EventFilterTool (props: Props) {
     return newList
   }, [props.items, selectedType, sortAsc, sortColumn, updatedFilter])
 
-  function downloadFile (data: string, fileName: string, fileType: string) {
-    const blob = new Blob([data], { type: fileType })
-    const a = document.createElement('a')
-    a.download = fileName
-    a.href = window.URL.createObjectURL(blob)
-    const clickEvt = new MouseEvent('click', {
-      view: window,
-      bubbles: true,
-      cancelable: true
-    })
-    a.dispatchEvent(clickEvt)
-    a.remove()
-  }
-
   function setSort (column: string) {
     if (column === sortColumn) {
       setSortDirection(!sortAsc)
@@ -114,27 +103,16 @@ function EventFilterTool (props: Props) {
     props.onChange(update)
   }
 
+  // As the table shows it, written as the export of Arkiv writes it
   function exportToCsv (e: { preventDefault: () => void }) {
     e.preventDefault()
 
     const config = configService.getThingConfiguration(selectedType)
-    const content = getfileContent()
-    const fileName = `${config.Name.toLowerCase()}.csv`
-    const mime = 'text/csv'
-    downloadFile(content, fileName, mime)
-  }
-
-  function getfileContent () {
-    const config = configService.getThingConfiguration(selectedType)
-    function getHeader (): string {
-      return [t('Date'), ...config.Properties.map(p => `"${p.Name}"`)].join(';')
-    }
-    function getBody (): string {
-      return showList.map(i => {
-        return [toDateAndTimeString(i.Date), ...config.Properties.map(p => `"${viewService.getPropertyValue(i, p.TypeId) ?? ''}"`)].join(';')
-      }).join('\n')
-    }
-    return `\uFEFF${getHeader()}${'\n'}${getBody()}`
+    const rows = [
+      [t('Date'), ...config.Properties.map(p => p.Name)],
+      ...showList.map(i => [toDateAndTimeString(i.Date) ?? '', ...config.Properties.map(p => viewService.getPropertyValue(i, p.TypeId) ?? '')])
+    ]
+    download(fileName(config.Name), encodeText(writeCsv(rows)), 'text/csv')
   }
 
   return <div>

@@ -9,15 +9,13 @@ import Table from '../common/Table'
 import Icon from '../common/Icon'
 import viewService from '../../services/viewService'
 import { useTranslation } from 'react-i18next'
+import { encodeText, writeCsv } from '../../utils/export/csv'
+import { fileName } from '../../utils/export/build'
+import { download } from '../../utils/import/download'
 
 interface Props {
   items: IBase[]
   showExport?: boolean
-}
-
-// A quote in a csv value is written as two quotes
-function csvCell (value: string): string {
-  return `"${value.replaceAll('"', '""')}"`
 }
 
 function TableTool (props: Props) {
@@ -67,20 +65,6 @@ function TableTool (props: Props) {
     return newList
   }, [props.items, selectedType, sortAsc, sortColumn])
 
-  function downloadFile (data: string, fileName: string, fileType: string) {
-    const blob = new Blob([data], { type: fileType })
-    const a = document.createElement('a')
-    a.download = fileName
-    a.href = window.URL.createObjectURL(blob)
-    const clickEvt = new MouseEvent('click', {
-      view: window,
-      bubbles: true,
-      cancelable: true
-    })
-    a.dispatchEvent(clickEvt)
-    a.remove()
-  }
-
   function setSort (column: string) {
     if (column === sortColumn) {
       setSortDirection(!sortAsc)
@@ -90,27 +74,16 @@ function TableTool (props: Props) {
     }
   }
 
+  // As the table shows it, written as the export of Arkiv writes it
   function exportToCsv (e: { preventDefault: () => void }) {
     e.preventDefault()
 
     const config = configService.getThingConfiguration(selectedType)
-    const content = getfileContent()
-    const fileName = `${config.Name.toLowerCase()}.csv`
-    const mime = 'text/csv'
-    downloadFile(content, fileName, mime)
-  }
-
-  function getfileContent () {
-    const config = configService.getThingConfiguration(selectedType)
-    function getHeader (): string {
-      return config.Properties.map(p => csvCell(p.Name)).join(';')
-    }
-    function getBody (): string {
-      return showList.map(i => {
-        return config.Properties.map(p => csvCell(viewService.getPropertyValue(i, p.TypeId) ?? '')).join(';')
-      }).join('\n')
-    }
-    return `\uFEFF${getHeader()}${'\n'}${getBody()}`
+    const rows = [
+      config.Properties.map(p => p.Name),
+      ...showList.map(i => config.Properties.map(p => viewService.getPropertyValue(i, p.TypeId) ?? ''))
+    ]
+    download(fileName(config.Name), encodeText(writeCsv(rows)), 'text/csv')
   }
 
   return <div>

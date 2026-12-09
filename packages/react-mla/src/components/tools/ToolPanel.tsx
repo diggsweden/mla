@@ -6,6 +6,7 @@ import useAppStore from '../../store/app-store'
 import ExploreTool from './ExploreTool'
 import ImportTool from './ImportTool'
 import TemplateImportTool from './TemplateImportTool'
+import ExportTool from './ExportTool'
 import SearchTool from './SearchTool'
 import ActivityTool from './ActivityTool'
 import useSearchStore from '../../store/search-state'
@@ -30,6 +31,7 @@ function ToolPanel (props: Props) {
       case 'search': return <SearchTool />
       case 'explore': return <ExploreTool />
       case 'import': return <TemplateImportTool />
+      case 'export': return <ExportTool />
       case 'extension': return <ImportTool />
       case 'activity': return <ActivityTool />
       case undefined: return null
@@ -41,6 +43,7 @@ function ToolPanel (props: Props) {
       case 'search': return { name: searchTool?.Name ?? t('search'), kind: searchTool?.Description || t('search'), icon: searchTool?.Icon ?? 'manage_search' }
       case 'explore': return { name: exploreTool?.Name ?? t('fetch'), kind: exploreTool?.Description || t('fetch'), icon: exploreTool?.Icon ?? 'manage_search' }
       case 'import': return { name: t('import'), kind: t('import desc'), icon: 'upload_file' }
+      case 'export': return { name: t('export'), kind: t('export desc'), icon: 'download' }
       case 'extension': return { name: importTool?.Name ?? t('import'), kind: importTool?.Description || t('import'), icon: importTool?.Icon ?? 'upload_file' }
       case 'activity': return { name: t('activity flow'), kind: t('timeline'), icon: 'straighten' }
       case undefined: return undefined
