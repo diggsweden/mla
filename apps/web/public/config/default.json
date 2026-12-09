@@ -1039,18 +1039,7 @@
                     ]
                 }
             }
-        ],
-        "Import": [
-            {
-                "Id": "import-csv",
-                "Name": "CSV-import",
-                "Description": "Importerar från en .csv-fil",
-                "Icon": "csv",
-                "TransformFunction": "global_csv_import"
-            }
         ]
     },
-    "Plugins": [
-        "./plugins/import/csv_importer.js"
-    ]
+    "Plugins": []
 }
