@@ -9,6 +9,7 @@ import useMainStore from '../../store/main-store'
 import { type SkippedRow, missingColumns, readRows, templateColumns, templateQuestions } from '../../utils/import/read'
 import { type SummaryRow, summarize } from '../../utils/import/summary'
 import Icon from '../common/Icon'
+import viewService from '../../services/viewService'
 import { primaryButton, secondaryButton, sectionLabel } from './ToolParts'
 
 // More new entities than this make the chart hard to read, so the user is asked first
@@ -18,22 +19,35 @@ const MANY = 5000
 const SHOWN = 3
 
 const link = 'm:text-[12px] m:font-semibold m:text-blue-700 m:hover:underline m:cursor-pointer'
-const wideButton = 'm:w-full m:h-[34px] m:flex m:items-center m:justify-center m:gap-2 m:rounded-md m:border m:border-gray-300 m:bg-white m:text-[13px] m:font-semibold m:text-gray-900 m:hover:bg-gray-50 m:cursor-pointer'
+const wideButton = 'm:w-full m:h-[34px] m:flex m:items-center m:justify-center m:gap-2 m:rounded-md m:border m:bg-white m:text-[13px] m:font-semibold m:cursor-pointer'
+const plainWide = wideButton + ' m:border-gray-300 m:text-gray-900 m:hover:bg-gray-50'
 
-// The types as a small table, the name to the left and the number to the right, as the names of the configuration are
-// in the singular and cannot be put after a number
-function SummaryList (props: { rows: SummaryRow[] }) {
+// The icon of what is added: the one of the entity type, and a sign for links and events, which have none of their own
+function iconOf (row: SummaryRow): { icon: string, color?: string } {
+  if (row.kind === 'entity') {
+    const view = viewService.getView(row.typeId)
+    return { icon: view.Icon ?? 'help', color: view.Color }
+  }
+  return { icon: row.kind === 'link' ? 'trending_flat' : 'schedule' }
+}
+
+// The types as rows with lines between them, the icon and the name to the left and the number to the right, as the names of
+// the configuration are in the singular and cannot be put after a number
+function SummaryList (props: { rows: SummaryRow[], done?: boolean }) {
   const { t } = useTranslation()
-  return <ul className="m:flex m:flex-col m:divide-y m:divide-gray-100 m:rounded-md m:border m:border-gray-200 m:bg-white">
-    {props.rows.map(r => (
-      <li key={r.kind + r.typeId} className="m:flex m:items-center m:gap-3 m:px-3 m:py-2 m:text-[13px]">
+  const line = props.done ? 'm:divide-green-200' : 'm:divide-gray-200 m:border-y m:border-gray-200'
+  return <ul className={'m:flex m:flex-col m:divide-y ' + line}>
+    {props.rows.map(r => {
+      const { icon, color } = iconOf(r)
+      return <li key={r.kind + r.typeId} className="m:flex m:items-center m:gap-2.5 m:py-2 m:text-[13px]">
+        <Icon name={icon} color={color} className="m:w-[18px] m:h-[18px] m:shrink-0 m:text-primary" />
         <span className="m:flex m:flex-col m:min-w-0 m:flex-1">
           <span className="m:truncate">{r.name}</span>
           {r.existing > 0 && <span className="m:text-[12px] m:text-gray-600">{t('import already', { count: r.existing })}</span>}
         </span>
         <span className="m:font-semibold m:tabular-nums">{r.count.toLocaleString()}</span>
       </li>
-    ))}
+    })}
   </ul>
 }
 
@@ -149,24 +163,24 @@ function TemplateImportTool () {
             <span className="m:text-[12px] m:text-gray-700 m:truncate" title={done.file}>{done.file}</span>
           </span>
         </span>
-        <SummaryList rows={done.summary.rows} />
+        <SummaryList rows={done.summary.rows} done />
         {done.skipped > 0 && <span className="m:flex m:items-center m:gap-1.5 m:text-[12px] m:text-gray-700">
           <Icon name="warning" className="m:w-3.5 m:h-3.5 m:text-orange-700" />{t('import were skipped', { count: done.skipped })}
         </span>}
       </div>
 
-      <div className="m:flex m:flex-col m:gap-2">
-        <button type="button" className={wideButton} onClick={() => { setSelected(done.ids) }}>
-          <Icon name="select_all" className="m:w-4 m:h-4 m:text-primary" />{t('select new')}
-        </button>
+      <div className="m:flex m:flex-col m:gap-3 m:-mt-1">
         <span className="m:flex m:items-start m:gap-1.5 m:text-[12px] m:text-gray-600">
           <Icon name="undo" className="m:w-3.5 m:h-3.5 m:mt-px m:shrink-0" />{t('import undo hint')}
         </span>
+        <button type="button" className={wideButton + ' m:border-primary m:text-primary m:hover:bg-blue-50'} onClick={() => { setSelected(done.ids) }}>
+          <Icon name="select_all" className="m:w-4 m:h-4" />{t('select new')}
+        </button>
       </div>
 
       <div className="m:flex m:flex-col m:gap-2 m:border-t m:border-gray-200 m:pt-3">
         <span className={sectionLabel}>{t('import next')}</span>
-        <button type="button" className={wideButton} onClick={() => { again() }}>
+        <button type="button" className={plainWide} onClick={() => { again() }}>
           <Icon name="upload_file" className="m:w-4 m:h-4 m:text-primary" />{t('import another file', { name: template.Name })}
         </button>
         <button type="button" className={link + ' m:self-center'} onClick={() => { again(); chooseTemplate(undefined) }}>{t('import other template')}</button>
