@@ -12,7 +12,7 @@ allowBuilds:
   esbuild: false
   lefthook: false
 
-# minimatch before 11.0.1 has a denial of service (GHSA-g3hv-75wg-m249). @microsoft/api-extractor, which builds the types, pins 10.2.3.
-# Remove this when it uses a version that is patched
+# minimatch before 11.0.1 has a denial of service (GHSA-g3hv-75wg-m249), and before 11.0.10 a bypass of its cache
+# (GHSA-3924-r96c-gp9w). @microsoft/api-extractor, which builds the types, pins 10.2.3. Remove this when it uses a version that is patched
 overrides:
-  "minimatch@>=7.0.0 <11.0.1": "^11.0.1"
+  "minimatch@>=7.0.0 <11.0.10": "^11.0.10"
