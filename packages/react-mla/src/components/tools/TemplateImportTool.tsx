@@ -104,7 +104,7 @@ function TemplateImportTool () {
     }, () => { setTemplateError(t('import could not read file')) })
   }
 
-  const quiet = 'm:inline-flex m:items-center m:gap-1 m:text-[12.5px] m:font-medium m:text-blue-800 m:hover:underline m:cursor-pointer'
+  const quiet = 'm:inline-flex m:items-center m:gap-1 m:text-[12.5px] m:font-medium m:text-primary m:hover:underline m:cursor-pointer'
   const dialog = guide != null && <NewTemplateDialog template={guide.template} sample={guide.sample} onClose={() => { setGuide(undefined) }} />
 
   // Quiet links at the bottom, so that no one thinks a template has to be made to import
@@ -193,7 +193,7 @@ function TemplateImportTool () {
             className={'m:flex m:flex-col m:items-center m:gap-2 m:text-center m:px-3 m:py-5 m:rounded-lg m:border-2 m:border-dashed ' + (over ? 'm:border-primary m:bg-blue-50' : 'm:border-blue-200 m:bg-slate-50')}>
             <Icon name="upload_file" className="m:w-7 m:h-7 m:text-primary" />
             <span className="m:text-[13px] m:font-semibold">{t('drop file here')}</span>
-            <span className="m:text-[12px] m:text-gray-600">{t('or')} <button type="button" onClick={() => { input.current?.click() }} className="m:text-blue-700 m:hover:underline m:cursor-pointer">{t('choose a file')}</button></span>
+            <span className="m:text-[12px] m:text-gray-600">{t('or')} <button type="button" onClick={() => { input.current?.click() }} className="m:text-primary m:hover:underline m:cursor-pointer">{t('choose a file')}</button></span>
           </div>
           : <div role="status" className="m:flex m:flex-col m:gap-1.5">
             <span className="m:text-[12px] m:text-gray-600">{t('import reading')}</span>

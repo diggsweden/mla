@@ -179,7 +179,7 @@ function ExportTool () {
     }, () => { setTemplateError(t('import could not read file')) })
   }
 
-  const quiet = 'm:inline-flex m:items-center m:gap-1 m:text-[12.5px] m:font-medium m:text-blue-800 m:hover:underline m:cursor-pointer'
+  const quiet = 'm:inline-flex m:items-center m:gap-1 m:text-[12.5px] m:font-medium m:text-primary m:hover:underline m:cursor-pointer'
   // Quiet links at the bottom, so that no one thinks a template has to be made to export. A new template is for the first type
   // of the selection
   const footer = makes && <div className="m:mt-auto m:flex m:flex-col m:gap-2 m:px-3 m:py-2.5 m:border-t m:border-gray-200">

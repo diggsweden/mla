@@ -23,7 +23,7 @@ import { type Draft, draftReady, draftTemplate, newDraft, templateDraft } from '
 
 const main = 'm:h-8 m:min-w-20 m:whitespace-nowrap m:px-4 m:rounded-sm m:bg-primary m:text-white m:text-[14px] m:font-medium m:cursor-pointer m:enabled:hover:brightness-110 m:disabled:opacity-50 m:disabled:cursor-default'
 const plain = 'm:h-8 m:min-w-20 m:whitespace-nowrap m:px-4 m:rounded-sm m:bg-gray-200 m:text-gray-900 m:text-[14px] m:font-medium m:cursor-pointer m:hover:bg-gray-300'
-const outlined = 'm:h-8 m:px-3 m:inline-flex m:items-center m:gap-1.5 m:rounded-md m:border m:border-gray-300 m:bg-white m:text-blue-800 m:text-[13px] m:font-medium m:cursor-pointer m:hover:bg-gray-50 m:disabled:opacity-50'
+const outlined = 'm:h-8 m:px-3 m:inline-flex m:items-center m:gap-1.5 m:rounded-md m:border m:border-gray-300 m:bg-white m:text-primary m:text-[13px] m:font-medium m:cursor-pointer m:hover:bg-gray-50 m:disabled:opacity-50'
 
 interface Props {
   onClose: () => void

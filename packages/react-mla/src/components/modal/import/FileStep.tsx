@@ -50,7 +50,7 @@ export default function FileStep (props: Props) {
         className={'m:flex m:flex-col m:items-center m:gap-2 m:text-center m:px-3 m:py-10 m:rounded-lg m:border-2 m:border-dashed ' + (over ? 'm:border-primary m:bg-blue-50' : 'm:border-blue-200 m:bg-slate-50')}>
         <Icon name="upload_file" className="m:w-8 m:h-8 m:text-primary" />
         <span className="m:text-[13px] m:font-semibold">{t('template drop sample')}</span>
-        <span className="m:text-[12px] m:text-gray-600">{t('or')} <button type="button" onClick={() => { input.current?.click() }} className="m:text-blue-700 m:hover:underline m:cursor-pointer">{t('choose a file')}</button></span>
+        <span className="m:text-[12px] m:text-gray-600">{t('or')} <button type="button" onClick={() => { input.current?.click() }} className="m:text-primary m:hover:underline m:cursor-pointer">{t('choose a file')}</button></span>
       </div>
     </div>
   }

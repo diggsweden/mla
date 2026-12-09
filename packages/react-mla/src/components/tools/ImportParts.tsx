@@ -13,7 +13,7 @@ import { download } from '../../utils/import/download'
 // The rows that are shown before Show all
 const SHOWN = 3
 
-export const link = 'm:text-[12px] m:font-semibold m:text-blue-700 m:hover:underline m:cursor-pointer'
+export const link = 'm:text-[12px] m:font-semibold m:text-primary m:hover:underline m:cursor-pointer'
 export const wideButton = 'm:w-full m:h-[34px] m:flex m:items-center m:justify-center m:gap-2 m:rounded-md m:border m:bg-white m:text-[13px] m:font-semibold m:cursor-pointer'
 export const plainWide = wideButton + ' m:border-gray-300 m:text-gray-900 m:hover:bg-gray-50'
 
